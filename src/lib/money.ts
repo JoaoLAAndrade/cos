@@ -20,7 +20,7 @@ function toSafeNumber(value: bigint): number {
 }
 
 /** numerator / divisor, rounding halves away from zero. `divisor` must be positive. */
-function divHalfUp(numerator: bigint, divisor: bigint): number {
+export function divHalfUp(numerator: bigint, divisor: bigint): number {
   const abs = numerator < 0n ? -numerator : numerator;
   const rounded = (abs * 2n + divisor) / (divisor * 2n);
   return toSafeNumber(numerator < 0n ? -rounded : rounded);
