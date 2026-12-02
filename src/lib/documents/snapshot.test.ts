@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProposalSnapshot, canonicalHash, type ProposalInput } from "./snapshot";
+import { buildChangeOrderSnapshot, buildProposalSnapshot, canonicalHash, type ProposalInput } from "./snapshot";
 
 // Database rows carry more columns than a client may see.
 const leaky = { organizationId: "secret-org", id: "secret-id" };
@@ -78,5 +78,26 @@ describe("buildProposalSnapshot", () => {
     const bad = input();
     bad.lines.push(line("Ghost", "other-estimate-area", 9, 1, false));
     expect(() => buildProposalSnapshot(bad)).toThrow(/area/);
+  });
+});
+
+describe("buildChangeOrderSnapshot", () => {
+  const changeOrder = (description: string | null) => {
+    const { org, customer, job, lines, language, issuedOn, validDays, taxBp, terms } = input();
+    const base = { org, customer, job, lines, language, issuedOn, validDays, taxBp, terms };
+    return buildChangeOrderSnapshot({ ...base, number: "CO-1001", title: "Add tile", description });
+  };
+
+  it("never carries cost, markup or internal ids, and totals with tax", () => {
+    const s = changeOrder("Bathroom floor");
+    expect(JSON.stringify(s)).not.toMatch(/unitCostCents|markupBp|costCents"|777|3333|secret-|organizationId|areaId|areas|depositBp/);
+    expect(s.looseLines.map((l) => l.description)).toEqual(["Material", "Tile", "Haul away", "Install"]);
+    expect(s.totals).toEqual({ subtotalCents: 150000, taxCents: 7000, totalCents: 157000 });
+    expect(s).toMatchObject({ number: "CO-1001", validUntil: "2027-01-01", description: "Add tile\n\nBathroom floor" });
+  });
+
+  it("uses the title alone when there is no description", () => {
+    expect(changeOrder("  ").description).toBe("Add tile");
+    expect(changeOrder(null).description).toBe("Add tile");
   });
 });

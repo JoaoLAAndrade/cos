@@ -70,6 +70,12 @@ export type ProposalInput = {
   terms: string | null;
 };
 
+export type ChangeOrderInput = Omit<ProposalInput, "estimate" | "areas" | "lines" | "depositBp"> & {
+  title: string;
+  description: string | null;
+  lines: Omit<ProposalInput["lines"][number], "areaId">[];
+};
+
 function addDays(date: string, days: number): string {
   const day = new Date(`${date}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() + days);
@@ -78,27 +84,14 @@ function addDays(date: string, days: number): string {
 
 const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder;
 
-export function buildProposalSnapshot(input: ProposalInput): ProposalSnapshot {
+function clientLine(l: ChangeOrderInput["lines"][number]): ClientLine {
+  return { description: l.description, qty: l.qty, unit: l.unit, unitPriceCents: l.unitPriceCents, amountCents: l.priceCents };
+}
+
+/** Everything both documents share. */
+function documentBase(input: ProposalInput | ChangeOrderInput) {
   const { org, customer, job } = input;
-  const areaIds = new Set(input.areas.map((a) => a.id));
-  if (input.lines.some((l) => l.areaId !== null && !areaIds.has(l.areaId))) {
-    throw new Error("line belongs to an area that is not part of this estimate");
-  }
-
-  const sorted = [...input.lines].sort(bySortOrder);
-  const clientLines = (areaId: string | null): ClientLine[] =>
-    sorted
-      .filter((l) => l.areaId === areaId)
-      .map((l) => ({
-        description: l.description,
-        qty: l.qty,
-        unit: l.unit,
-        unitPriceCents: l.unitPriceCents,
-        amountCents: l.priceCents,
-      }));
-
   const totals = estimateTotals(input.lines, input.taxBp);
-
   return {
     org: { name: org.name, address: org.address, phone: org.phone, license: org.license, logoPath: org.logoPath },
     customer: { name: customer.name, address: customer.address, email: customer.email, phone: customer.phone },
@@ -107,14 +100,36 @@ export function buildProposalSnapshot(input: ProposalInput): ProposalSnapshot {
     language: input.language,
     issuedOn: input.issuedOn,
     validUntil: addDays(input.issuedOn, input.validDays),
+    totals: { subtotalCents: totals.priceCents, taxCents: totals.taxCents, totalCents: totals.totalCents },
+    terms: input.terms,
+  };
+}
+
+export function buildChangeOrderSnapshot(input: ChangeOrderInput): ChangeOrderSnapshot {
+  return {
+    ...documentBase(input),
+    description: [input.title, input.description].map((t) => t?.trim()).filter(Boolean).join("\n\n"),
+    looseLines: [...input.lines].sort(bySortOrder).map(clientLine),
+  };
+}
+
+export function buildProposalSnapshot(input: ProposalInput): ProposalSnapshot {
+  const areaIds = new Set(input.areas.map((a) => a.id));
+  if (input.lines.some((l) => l.areaId !== null && !areaIds.has(l.areaId))) {
+    throw new Error("line belongs to an area that is not part of this estimate");
+  }
+
+  const sorted = [...input.lines].sort(bySortOrder);
+  const clientLines = (areaId: string | null) => sorted.filter((l) => l.areaId === areaId).map(clientLine);
+
+  return {
+    ...documentBase(input),
     areas: [...input.areas]
       .sort(bySortOrder)
       .map((a) => ({ name: a.name, lines: clientLines(a.id) }))
       .filter((a) => a.lines.length > 0),
     looseLines: clientLines(null),
-    totals: { subtotalCents: totals.priceCents, taxCents: totals.taxCents, totalCents: totals.totalCents },
     depositBp: input.depositBp,
-    terms: input.terms,
   };
 }
 
