@@ -1,0 +1,60 @@
+{
+  "common": {
+    "appName": "C.O.S",
+    "tagline": "Sistema Operacional da Construção",
+    "welcome": "Gestão para empresas de construção, do orçamento ao pagamento.",
+    "language": "Idioma",
+    "languages": {
+      "en": "English",
+      "pt-BR": "Português"
+    }
+  },
+  "nav": {
+    "title": "Navegação"
+  },
+  "auth": {
+    "title": "Entrar"
+  },
+  "settings": {
+    "title": "Configurações"
+  },
+  "contacts": {
+    "title": "Contatos"
+  },
+  "jobs": {
+    "title": "Obras"
+  },
+  "catalog": {
+    "title": "Catálogo"
+  },
+  "estimates": {
+    "title": "Orçamentos"
+  },
+  "proposals": {
+    "title": "Propostas"
+  },
+  "changeOrders": {
+    "title": "Aditivos"
+  },
+  "invoices": {
+    "title": "Faturas"
+  },
+  "expenses": {
+    "title": "Despesas"
+  },
+  "costing": {
+    "title": "Custos da obra"
+  },
+  "dailyLogs": {
+    "title": "Diário de obra"
+  },
+  "documents": {
+    "units": {
+      "sqft": "sq ft",
+      "lf": "lf",
+      "each": "un",
+      "box": "cx",
+      "hour": "h"
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import en from "../../messages/en.json";
+import ptBR from "../../messages/pt-BR.json";
 import type { AppLocale } from "./locale";
 import type { Cents } from "./money";
 
@@ -14,8 +16,8 @@ const newYorkDate = new Intl.DateTimeFormat("en-US", {
 });
 
 const UNIT_LABELS: Record<AppLocale, Record<Unit, string>> = {
-  en: { sqft: "sq ft", lf: "lf", each: "each", box: "box", hour: "hour" },
-  "pt-BR": { sqft: "sq ft", lf: "lf", each: "un", box: "cx", hour: "h" },
+  en: en.documents.units,
+  "pt-BR": ptBR.documents.units,
 };
 
 export function formatUSD(cents: Cents, locale: AppLocale): string {

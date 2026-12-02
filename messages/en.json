@@ -1,0 +1,60 @@
+{
+  "common": {
+    "appName": "C.O.S",
+    "tagline": "Construction Operating System",
+    "welcome": "Management for construction companies, from estimate to payment.",
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "pt-BR": "Português"
+    }
+  },
+  "nav": {
+    "title": "Navigation"
+  },
+  "auth": {
+    "title": "Sign in"
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "contacts": {
+    "title": "Contacts"
+  },
+  "jobs": {
+    "title": "Jobs"
+  },
+  "catalog": {
+    "title": "Catalog"
+  },
+  "estimates": {
+    "title": "Estimates"
+  },
+  "proposals": {
+    "title": "Proposals"
+  },
+  "changeOrders": {
+    "title": "Change orders"
+  },
+  "invoices": {
+    "title": "Invoices"
+  },
+  "expenses": {
+    "title": "Expenses"
+  },
+  "costing": {
+    "title": "Job costing"
+  },
+  "dailyLogs": {
+    "title": "Daily logs"
+  },
+  "documents": {
+    "units": {
+      "sqft": "sq ft",
+      "lf": "lf",
+      "each": "each",
+      "box": "box",
+      "hour": "hour"
+    }
+  }
+}
