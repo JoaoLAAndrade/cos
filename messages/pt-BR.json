@@ -49,6 +49,7 @@
     "title": "Diário de obra"
   },
   "documents": {
+    "depositLine": "Sinal",
     "units": {
       "sqft": "sq ft",
       "lf": "lf",

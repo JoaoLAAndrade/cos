@@ -1,0 +1,113 @@
+// What a client sees and signs. Frozen when the document is generated.
+// Every field is copied by name: extra database columns (cost, markup, ids) never leak.
+import { createHash } from "node:crypto";
+import { estimateTotals } from "../estimating/calc";
+import type { Unit } from "../format";
+import type { AppLocale } from "../locale";
+import type { Cents } from "../money";
+
+export type ClientLine = { description: string; qty: number; unit: Unit; unitPriceCents: Cents; amountCents: Cents };
+
+type Org = { name: string; address: string | null; phone: string | null; license: string | null; logoPath: string | null };
+type Customer = { name: string; address: string | null; email: string | null; phone: string | null };
+type Job = { name: string; address: string | null };
+
+export type ProposalSnapshot = {
+  org: Org;
+  customer: Customer;
+  job: Job;
+  number: string;
+  language: AppLocale;
+  issuedOn: string;
+  validUntil: string;
+  areas: { name: string; lines: ClientLine[] }[];
+  looseLines: ClientLine[];
+  totals: { subtotalCents: Cents; taxCents: Cents; totalCents: Cents };
+  depositBp: number;
+  terms: string | null;
+};
+
+export type ProposalInput = {
+  org: Org;
+  customer: Customer;
+  job: Job;
+  estimate: { id: string; number: string; version: number };
+  areas: { id: string; name: string; sortOrder: number }[];
+  lines: {
+    areaId: string | null;
+    description: string;
+    qty: number;
+    unit: Unit;
+    unitPriceCents: Cents;
+    costCents: Cents;
+    priceCents: Cents;
+    taxable: boolean;
+    sortOrder: number;
+  }[];
+  number: string;
+  language: AppLocale;
+  /** YYYY-MM-DD */
+  issuedOn: string;
+  validDays: number;
+  taxBp: number | null;
+  depositBp: number;
+  terms: string | null;
+};
+
+function addDays(date: string, days: number): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder;
+
+export function buildProposalSnapshot(input: ProposalInput): ProposalSnapshot {
+  const { org, customer, job } = input;
+  const areaIds = new Set(input.areas.map((a) => a.id));
+  if (input.lines.some((l) => l.areaId !== null && !areaIds.has(l.areaId))) {
+    throw new Error("line belongs to an area that is not part of this estimate");
+  }
+
+  const sorted = [...input.lines].sort(bySortOrder);
+  const clientLines = (areaId: string | null): ClientLine[] =>
+    sorted
+      .filter((l) => l.areaId === areaId)
+      .map((l) => ({
+        description: l.description,
+        qty: l.qty,
+        unit: l.unit,
+        unitPriceCents: l.unitPriceCents,
+        amountCents: l.priceCents,
+      }));
+
+  const totals = estimateTotals(input.lines, input.taxBp);
+
+  return {
+    org: { name: org.name, address: org.address, phone: org.phone, license: org.license, logoPath: org.logoPath },
+    customer: { name: customer.name, address: customer.address, email: customer.email, phone: customer.phone },
+    job: { name: job.name, address: job.address },
+    number: input.number,
+    language: input.language,
+    issuedOn: input.issuedOn,
+    validUntil: addDays(input.issuedOn, input.validDays),
+    areas: [...input.areas]
+      .sort(bySortOrder)
+      .map((a) => ({ name: a.name, lines: clientLines(a.id) }))
+      .filter((a) => a.lines.length > 0),
+    looseLines: clientLines(null),
+    totals: { subtotalCents: totals.priceCents, taxCents: totals.taxCents, totalCents: totals.totalCents },
+    depositBp: input.depositBp,
+    terms: input.terms,
+  };
+}
+
+/** SHA-256 of the JSON with sorted keys: jsonb does not keep key order. */
+export function canonicalHash(value: unknown): string {
+  const json = JSON.stringify(value, (_key, v: unknown) =>
+    v !== null && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
+  return createHash("sha256").update(json).digest("hex");
+}

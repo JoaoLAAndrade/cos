@@ -49,6 +49,7 @@
     "title": "Daily logs"
   },
   "documents": {
+    "depositLine": "Deposit",
     "units": {
       "sqft": "sq ft",
       "lf": "lf",
