@@ -56,6 +56,33 @@
       "each": "un",
       "box": "cx",
       "hour": "h"
-    }
+    },
+    "proposalTitle": "Proposta",
+    "changeOrderTitle": "Aditivo",
+    "invoiceTitles": {
+      "deposit": "Fatura de sinal",
+      "final": "Fatura final",
+      "change_order": "Fatura de aditivo"
+    },
+    "date": "Data",
+    "validUntil": "Válida até",
+    "dueDate": "Vencimento",
+    "license": "Licença",
+    "preparedFor": "Cliente",
+    "project": "Obra",
+    "description": "Descrição",
+    "quantity": "Qtd.",
+    "unitPrice": "Preço unit.",
+    "amount": "Valor",
+    "otherItems": "Outros itens",
+    "subtotal": "Subtotal",
+    "salesTax": "Imposto sobre vendas",
+    "total": "Total",
+    "amountPaid": "Valor pago",
+    "balanceDue": "Saldo a pagar",
+    "depositDue": "Sinal devido no aceite ({percent}%)",
+    "terms": "Termos",
+    "signedBy": "Aceito e assinado eletronicamente por {name} em {date}",
+    "page": "Página {page} de {pages}"
   }
 }

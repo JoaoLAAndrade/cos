@@ -3,14 +3,15 @@
 import { createHash } from "node:crypto";
 import { estimateTotals } from "../estimating/calc";
 import type { Unit } from "../format";
+import type { InvoiceKind } from "../invoicing/calc";
 import type { AppLocale } from "../locale";
 import type { Cents } from "../money";
 
 export type ClientLine = { description: string; qty: number; unit: Unit; unitPriceCents: Cents; amountCents: Cents };
 
-type Org = { name: string; address: string | null; phone: string | null; license: string | null; logoPath: string | null };
-type Customer = { name: string; address: string | null; email: string | null; phone: string | null };
-type Job = { name: string; address: string | null };
+export type Org = { name: string; address: string | null; phone: string | null; license: string | null; logoPath: string | null };
+export type Customer = { name: string; address: string | null; email: string | null; phone: string | null };
+export type Job = { name: string; address: string | null };
 
 export type ProposalSnapshot = {
   org: Org;
@@ -25,6 +26,21 @@ export type ProposalSnapshot = {
   totals: { subtotalCents: Cents; taxCents: Cents; totalCents: Cents };
   depositBp: number;
   terms: string | null;
+};
+
+export type ChangeOrderSnapshot = Omit<ProposalSnapshot, "areas" | "depositBp"> & { description: string };
+
+export type InvoiceSnapshot = {
+  org: Org;
+  customer: Customer;
+  job: Job;
+  number: string;
+  kind: InvoiceKind;
+  language: AppLocale;
+  issuedOn: string;
+  dueOn: string;
+  lines: ClientLine[];
+  totals: { subtotalCents: Cents; taxCents: Cents; totalCents: Cents; paidCents: Cents; balanceCents: Cents };
 };
 
 export type ProposalInput = {

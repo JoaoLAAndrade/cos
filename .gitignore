@@ -45,3 +45,6 @@ next-env.d.ts
 # local agent skills (links to .agents/) and scratch
 .claude/skills/
 .superpowers/
+
+# sample documents
+/tmp/

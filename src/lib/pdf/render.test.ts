@@ -1,0 +1,102 @@
+import { PDFParse } from "pdf-parse";
+import { describe, expect, it } from "vitest";
+import { renderChangeOrderPdf, renderInvoicePdf, renderProposalPdf } from "./render";
+import { changeOrder, invoice, logoPng, proposal } from "./sample-data";
+
+async function textOf(pdf: Uint8Array): Promise<string> {
+  const parser = new PDFParse({ data: new Uint8Array(pdf) });
+  try {
+    return (await parser.getText()).text.replace(/\s+/g, " ");
+  } finally {
+    await parser.destroy();
+  }
+}
+
+const startsAsPdf = (pdf: Uint8Array) => Buffer.from(pdf.subarray(0, 4)).toString("latin1") === "%PDF";
+const hasImage = (pdf: Uint8Array) => Buffer.from(pdf).toString("latin1").includes("/Subtype /Image");
+
+describe("renderProposalPdf", () => {
+  it("renders the client document with items, totals, deposit and terms", async () => {
+    const pdf = await renderProposalPdf(proposal());
+    expect(startsAsPdf(pdf)).toBe(true);
+    const text = await textOf(pdf);
+    for (const expected of [
+      "Proposal", "PRO-1001", "12/02/2026", "01/01/2027", "Acme Construction", "License GA-12345",
+      "Jane Client", "Kitchen remodel", "Living Room", "LVP flooring", "236.4 sq ft", "$4.50", "$1,063.80",
+      "Haul away debris", "Subtotal", "Sales tax", "Total", "$1,570.00", "Deposit due on acceptance (50%)",
+      "$785.00", "Payment is due as invoiced.",
+    ]) {
+      expect(text).toContain(expected);
+    }
+    expect(text).not.toContain("Accepted and signed");
+  });
+
+  it("shows the signer, the New York date and the drawn signature", async () => {
+    const pdf = await renderProposalPdf(proposal(), {
+      name: "Maria Oliveira",
+      // 01:30 UTC is still the previous day in New York.
+      signedAt: "2026-12-04T01:30:00Z",
+      imagePng: logoPng,
+    });
+    const text = await textOf(pdf);
+    expect(text).toContain("Accepted and signed electronically by Maria Oliveira on 12/03/2026");
+    expect(hasImage(pdf)).toBe(true);
+  });
+
+  it("keeps an English document free of Portuguese words", async () => {
+    const text = await textOf(await renderProposalPdf(proposal()));
+    expect(text).not.toMatch(/Proposta|Cliente:|Obra|Imposto|Descrição/);
+  });
+
+  it("follows the snapshot language when it is pt-BR", async () => {
+    const text = await textOf(await renderProposalPdf({ ...proposal(), language: "pt-BR" }));
+    expect(text).toContain("Proposta");
+    expect(text).toContain("Descrição");
+    expect(text).toContain("$1,570.00");
+  });
+
+  it("embeds the company logo when given and ignores an unsupported file", async () => {
+    expect(hasImage(await renderProposalPdf(proposal()))).toBe(false);
+    expect(hasImage(await renderProposalPdf(proposal(), undefined, { logoImage: logoPng }))).toBe(true);
+    const webp = new TextEncoder().encode("RIFF0000WEBPVP8 ");
+    const pdf = await renderProposalPdf(proposal(), undefined, { logoImage: webp });
+    expect(hasImage(pdf)).toBe(false);
+    expect(await textOf(pdf)).toContain("Acme Construction");
+  });
+
+  it("paginates a long proposal without losing lines", async () => {
+    const long = proposal();
+    long.looseLines = Array.from({ length: 90 }, (_, i) => ({
+      description: `Extra item ${i + 1}`, qty: 1, unit: "each" as const, unitPriceCents: 100, amountCents: 100,
+    }));
+    const text = await textOf(await renderProposalPdf(long));
+    expect(text).toContain("Extra item 90");
+    expect(text).toMatch(/Page 2 of \d/);
+  });
+});
+
+describe("renderChangeOrderPdf", () => {
+  it("renders the description, lines, total and signature", async () => {
+    const pdf = await renderChangeOrderPdf(changeOrder(), { name: "Jane Client", signedAt: "2026-12-10T15:00:00Z" });
+    expect(startsAsPdf(pdf)).toBe(true);
+    const text = await textOf(pdf);
+    for (const expected of ["Change Order", "CO-1001", "Add a closet in the hallway.", "Extra closet", "$1,200.00", "Jane Client on 12/10/2026"]) {
+      expect(text).toContain(expected);
+    }
+    expect(text).not.toContain("Deposit due");
+  });
+});
+
+describe("renderInvoicePdf", () => {
+  it("renders kind, dates, tax, amount paid and balance due", async () => {
+    const pdf = await renderInvoicePdf(invoice());
+    expect(startsAsPdf(pdf)).toBe(true);
+    const text = await textOf(pdf);
+    for (const expected of [
+      "Deposit Invoice", "INV-1001", "12/02/2026", "12/16/2026", "Deposit - PRO-1001",
+      "$750.00", "$35.00", "$785.00", "Amount paid", "$300.00", "Balance due", "$485.00",
+    ]) {
+      expect(text).toContain(expected);
+    }
+  });
+});

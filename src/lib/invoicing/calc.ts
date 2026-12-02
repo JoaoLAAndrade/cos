@@ -1,5 +1,6 @@
 import { applyBp, type Cents } from "../money";
 
+export type InvoiceKind = "deposit" | "final" | "change_order";
 export type InvoiceStatus = "draft" | "sent" | "partially_paid" | "paid" | "void";
 
 function wholeCents(value: number, name: string): number {

@@ -56,6 +56,33 @@
       "each": "each",
       "box": "box",
       "hour": "hour"
-    }
+    },
+    "proposalTitle": "Proposal",
+    "changeOrderTitle": "Change Order",
+    "invoiceTitles": {
+      "deposit": "Deposit Invoice",
+      "final": "Final Invoice",
+      "change_order": "Change Order Invoice"
+    },
+    "date": "Date",
+    "validUntil": "Valid until",
+    "dueDate": "Due date",
+    "license": "License",
+    "preparedFor": "Prepared for",
+    "project": "Project",
+    "description": "Description",
+    "quantity": "Qty",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "otherItems": "Other items",
+    "subtotal": "Subtotal",
+    "salesTax": "Sales tax",
+    "total": "Total",
+    "amountPaid": "Amount paid",
+    "balanceDue": "Balance due",
+    "depositDue": "Deposit due on acceptance ({percent}%)",
+    "terms": "Terms",
+    "signedBy": "Accepted and signed electronically by {name} on {date}",
+    "page": "Page {page} of {pages}"
   }
 }
