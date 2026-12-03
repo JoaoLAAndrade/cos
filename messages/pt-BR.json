@@ -473,6 +473,8 @@
     "copy": "Copiar link",
     "copied": "Copiado.",
     "linkHelp": "Copie agora: ele não será mostrado de novo. Se perder, gere um novo link.",
+    "revoke": "Revogar link",
+    "revokeHelp": "O link atual para de funcionar na hora.",
     "void": "Anular fatura",
     "voidHelp": "Uma fatura anulada não pode ser reaberta.",
     "recordPayment": "Registrar pagamento",

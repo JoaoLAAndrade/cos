@@ -87,8 +87,6 @@ export function proposalState(status: string, expiresAt: string, now: Date = new
 /** 32 random bytes in base64url. */
 export const isToken = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 
-export const clientIp = (forwardedFor: string | null) => forwardedFor?.split(",")[0].trim() || null;
-
 const PNG_PREFIX = "data:image/png;base64,";
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 

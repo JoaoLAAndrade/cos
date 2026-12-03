@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProposalSnapshot } from "../documents/snapshot";
-import { addressLines, clientIp, isToken, parseAccept, parseDecline, proposalInput, proposalState, todayIn, endOfDayIn } from "./rules";
+import { addressLines, isToken, parseAccept, parseDecline, proposalInput, proposalState, todayIn, endOfDayIn } from "./rules";
 import { generateToken } from "../tokens";
 
 const rows = {
@@ -85,10 +85,8 @@ describe("public input", () => {
     expect(parseDecline({ signerName: "Ann", reason: "x".repeat(2001) })).toEqual({ ok: false, error: "reasonTooLong" });
   });
 
-  it("recognises the shape of a token and the first forwarded address", () => {
+  it("recognises the shape of a token", () => {
     expect(isToken(generateToken())).toBe(true);
     expect(isToken("abc")).toBe(false);
-    expect(clientIp("203.0.113.7, 10.0.0.1")).toBe("203.0.113.7");
-    expect(clientIp(null)).toBeNull();
   });
 });

@@ -21,6 +21,10 @@
 7. Clique em **Deploy** e espere (2 a 4 minutos).
 8. Copie o endereço que termina em `.vercel.app`.
 
+## IP de quem assina (depende da Vercel)
+
+Ao assinar por link, o C.O.S guarda o IP da pessoa. Ele confia no cabeçalho `x-vercel-forwarded-for` (depois `x-real-ip`, depois `x-forwarded-for`), que a **Vercel** preenche e o visitante não consegue falsificar. Se um dia o sistema for para outra hospedagem, revise `src/lib/signing/client-ip.ts`: fora da Vercel esses cabeçalhos podem ser forjados.
+
 ## Instalar no celular
 
 - **iPhone (Safari):** abra o endereço → botão Compartilhar → **Adicionar à Tela de Início**.

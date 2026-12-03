@@ -111,7 +111,7 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
         </details>
       )}
 
-      {open && (writes ? <SendInvoiceForm id={invoice.id} draft={invoice.status === "draft"} /> : <p className="text-sm text-muted-foreground">{t("errors.forbidden")}</p>)}
+      {open && (writes ? <SendInvoiceForm id={invoice.id} draft={invoice.status === "draft"} linked={invoice.public_token_hash !== null} /> : <p className="text-sm text-muted-foreground">{t("errors.forbidden")}</p>)}
       {open && can(role, "invoices.void") && invoice.kind !== "deposit" && invoice.paid_cents === 0 && <VoidInvoiceForm id={invoice.id} />}
     </div>
   );

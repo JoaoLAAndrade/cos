@@ -473,6 +473,8 @@
     "copy": "Copy link",
     "copied": "Copied.",
     "linkHelp": "Copy it now: it is not shown again. If you lose it, generate a new link.",
+    "revoke": "Revoke link",
+    "revokeHelp": "The current link stops working at once.",
     "void": "Void invoice",
     "voidHelp": "A voided invoice cannot be reopened.",
     "recordPayment": "Record payment",

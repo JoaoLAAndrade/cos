@@ -95,6 +95,20 @@ export async function sendInvoice(invoiceId: string): Promise<ActionResult & { u
   return { ok: true, url: `${(await headers()).get("origin") ?? ""}/i/${token}` };
 }
 
+/** The public link stops working at once. A new one can be made by sending again. */
+export async function revokeInvoiceLink(invoiceId: string): Promise<ActionResult> {
+  const context = await load(invoiceId, "invoices.write");
+  if (!context.ok) return context;
+  const saved = await createAdminSupabase()
+    .from("invoices")
+    .update({ public_token_hash: null })
+    .eq("organization_id", context.orgId)
+    .eq("id", invoiceId)
+    .select("id");
+  if (saved.error || saved.data.length === 0) return failed("generic");
+  return done();
+}
+
 export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
   const context = await load(invoiceId, "invoices.void");
   if (!context.ok) return context;

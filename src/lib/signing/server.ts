@@ -5,9 +5,10 @@ import { headers } from "next/headers";
 import type { ActionResult } from "@/lib/action-result";
 import type { Org } from "@/lib/documents/snapshot";
 import type { Signature } from "@/lib/pdf/render";
-import { clientIp, parseAccept, parseDecline, type ProposalState } from "@/lib/proposals/rules";
+import { parseAccept, parseDecline, type ProposalState } from "@/lib/proposals/rules";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { hashToken } from "@/lib/tokens";
+import { clientIp } from "./client-ip";
 
 /** The company logo as it is now. A replaced logo no longer exists, so a document may have none. */
 export async function loadLogo(snapshot: { org: Org }): Promise<Uint8Array | undefined> {
@@ -88,7 +89,7 @@ const failed = (error: string): ActionResult => ({ ok: false, error });
 async function visitor() {
   const list = await headers();
   // The database accepts null for both; the generated types do not say so.
-  return { p_ip: clientIp(list.get("x-forwarded-for")) as string, p_user_agent: list.get("user-agent")?.slice(0, 500) as string };
+  return { p_ip: clientIp(list) as string, p_user_agent: list.get("user-agent")?.slice(0, 500) as string };
 }
 
 const statusOf = (data: unknown) => (data as { status?: string } | null)?.status;

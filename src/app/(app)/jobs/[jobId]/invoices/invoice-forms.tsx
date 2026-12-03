@@ -6,7 +6,7 @@ import { Field } from "@/components/form-fields";
 import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createFinalInvoice, deletePayment, saveDraftInvoice, sendInvoice, voidInvoice } from "./actions";
+import { createFinalInvoice, deletePayment, revokeInvoiceLink, saveDraftInvoice, sendInvoice, voidInvoice } from "./actions";
 
 export function FinalInvoiceForm({ jobId }: { jobId: string }) {
   const t = useTranslations("invoices");
@@ -46,7 +46,7 @@ export function DatesForm({ id, issueDate, dueDate }: { id: string; issueDate: s
 }
 
 /** The new link is shown here and nowhere else, because it cannot be read back. */
-export function SendInvoiceForm({ id, draft }: { id: string; draft: boolean }) {
+export function SendInvoiceForm({ id, draft, linked }: { id: string; draft: boolean; linked: boolean }) {
   const t = useTranslations("invoices");
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -93,6 +93,26 @@ export function SendInvoiceForm({ id, draft }: { id: string; draft: boolean }) {
           </div>
           <p className="text-sm text-muted-foreground">{t("linkHelp")}</p>
         </div>
+      )}
+      {linked && (
+        <SettingsForm
+          action={async () => {
+            const result = await revokeInvoiceLink(id);
+            if (result.ok) setUrl("");
+            return result;
+          }}
+          errors="invoices.errors"
+          className="flex flex-col items-start gap-1"
+        >
+          {(pending) => (
+            <>
+              <Button type="submit" variant="ghost" size="sm" disabled={pending}>
+                {t("revoke")}
+              </Button>
+              <p className="text-xs text-muted-foreground">{t("revokeHelp")}</p>
+            </>
+          )}
+        </SettingsForm>
       )}
     </div>
   );

@@ -216,3 +216,18 @@ test("deposit paid in two parts, final invoice, refused amounts and the public l
   await expect(stranger.getByRole("heading", { name: "Other Co" })).toBeVisible();
   expect((await stranger.goto(depositUrl))!.status()).toBe(404);
 });
+
+test("revoked invoice link shows invalid", async ({ page, browser }) => {
+  const owner = await enter(page);
+  await openInvoice(page, owner.jobId, i.kinds.deposit);
+  const url = await send(page, i.send);
+  const client = await visit(browser, url);
+  await expect(client.getByTestId("invoice-balance")).toHaveText("$802.50");
+
+  await page.getByRole("button", { name: i.revoke }).click();
+  await expect(page.getByRole("button", { name: i.revoke })).toHaveCount(0);
+  await expect(page.getByLabel(i.link, { exact: true })).toHaveCount(0);
+  await client.reload();
+  await expect(client.getByText(d.public.invalidTitle)).toBeVisible();
+  expect((await client.request.get(`${url}/pdf`)).status()).toBe(404);
+});
