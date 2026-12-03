@@ -207,9 +207,8 @@ test("deposit paid in two parts, final invoice, refused amounts and the public l
   const field = await visit(browser, new URL("/login", depositUrl).href);
   await signIn(field, worker.email, worker.password);
   await expect(field.getByRole("heading", { name: "E2E Co" })).toBeVisible();
-  await field.goto(depositUrl);
-  await expect(field.getByText("Check #1042")).toBeVisible();
-  for (const name of [en.invoices.newLink, en.invoices.deletePayment]) await expect(field.getByRole("button", { name })).toHaveCount(0);
+  // The field has no invoices at all (role matrix).
+  expect((await field.goto(depositUrl))!.status()).toBe(404);
 
   const other = track(await createTestUserWithOrg({ orgName: "Other Co" }));
   const stranger = await visit(browser, new URL("/login", depositUrl).href);

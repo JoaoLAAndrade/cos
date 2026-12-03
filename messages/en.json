@@ -138,7 +138,8 @@
       "invalidEmail": "Enter a valid email.",
       "invalidInput": "Check the values and try again.",
       "notFound": "This contact no longer exists.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "forbidden": "You do not have permission to do this."
     }
   },
   "jobs": {
@@ -187,7 +188,8 @@
       "endBeforeStart": "The end date cannot be before the start date.",
       "invalidInput": "Check the values and try again.",
       "notFound": "This job no longer exists.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "forbidden": "You do not have permission to do this."
     },
     "budget": {
       "none": "The budget appears here after the client accepts the proposal.",
@@ -202,7 +204,8 @@
       "saveNotes": "Save note",
       "saved": "Saved.",
       "noteTooLong": "The note is too long.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "forbidden": "You do not have permission to do this."
     }
   },
   "catalog": {
@@ -258,7 +261,8 @@
       "invalidCoverage": "Coverage must be a number above 0, with up to 3 decimals.",
       "invalidInput": "Check the values and try again.",
       "notFound": "This item no longer exists.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "forbidden": "You do not have permission to do this."
     }
   },
   "estimates": {
@@ -349,7 +353,8 @@
       "invalidInput": "Check the values and try again.",
       "notFound": "This item no longer exists.",
       "generic": "Something went wrong. Try again.",
-      "coLocked": "This change order can no longer be changed."
+      "coLocked": "This change order can no longer be changed.",
+      "forbidden": "You do not have permission to do this."
     }
   },
   "proposals": {
@@ -571,7 +576,8 @@
     "rowBudget": "Planned",
     "rowActual": "Spent",
     "rowLeft": "Left",
-    "rowOver": "Over budget"
+    "rowOver": "Over budget",
+    "plannedCost": "Budgeted cost"
   },
   "dailyLogs": {
     "title": "Daily logs",

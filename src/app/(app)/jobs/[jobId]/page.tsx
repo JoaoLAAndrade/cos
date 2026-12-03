@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
@@ -9,6 +11,7 @@ import { StatusForm } from "./status-form";
 export default async function JobSummaryPage({ params }: PageProps<"/jobs/[jobId]">) {
   // Pages check on their own: layouts are not re-run on every navigation.
   const job = await getJob((await params).jobId);
+  const { role } = await requireCapability("jobs.read");
   const t = await getTranslations("jobs");
   const locale = parseLocale(await getLocale());
   const date = (value: string | null) => (value ? formatDate(value, locale) : "—");
@@ -39,7 +42,11 @@ export default async function JobSummaryPage({ params }: PageProps<"/jobs/[jobId
           </div>
         ))}
       </dl>
-      <StatusForm key={job.id} jobId={job.id} status={job.status} />
+      {can(role, "jobs.write") ? (
+        <StatusForm key={job.id} jobId={job.id} status={job.status} />
+      ) : (
+        <p>{t(`statuses.${job.status}`)}</p>
+      )}
     </div>
   );
 }

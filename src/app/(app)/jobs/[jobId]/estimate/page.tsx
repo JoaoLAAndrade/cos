@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getJob } from "../get-job";
 import { AreaCard, AreaForm } from "./area-card";
@@ -11,7 +12,8 @@ import { CreateEstimateForm, NewVersionForm } from "./version-forms";
 
 export default async function EstimatePage({ params, searchParams }: PageProps<"/jobs/[jobId]/estimate">) {
   const job = await getJob((await params).jobId);
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("sales.read");
+  const writes = can(role, "sales.write");
   const wanted = (await searchParams).v;
   const t = await getTranslations("estimates");
   const supabase = await createServerSupabase();
@@ -30,14 +32,15 @@ export default async function EstimatePage({ params, searchParams }: PageProps<"
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="text-muted-foreground">{t("none")}</p>
-        <CreateEstimateForm jobId={job.id} />
+        {writes && <CreateEstimateForm jobId={job.id} />}
       </div>
     );
   }
 
   const estimate = versions.data.find(({ id }) => id === wanted) ?? latest;
   const old = estimate.id !== latest.id;
-  const readOnly = old || estimate.status !== "draft";
+  const locked = old || estimate.status !== "draft";
+  const readOnly = !writes || locked;
 
   const [areas, lines, catalog, org] = await Promise.all([
     supabase.from("estimate_areas").select("*").eq("organization_id", orgId).eq("estimate_id", estimate.id).order("sort_order").order("created_at"),
@@ -70,7 +73,7 @@ export default async function EstimatePage({ params, searchParams }: PageProps<"
           ))}
         </nav>
       )}
-      {readOnly && (
+      {locked && (
         <p role="note" className="rounded-lg border p-3 text-sm">
           {t(old ? "readOnlyOld" : "readOnlyStatus")}
         </p>
@@ -88,7 +91,7 @@ export default async function EstimatePage({ params, searchParams }: PageProps<"
         </details>
       )}
       {(!readOnly || loose.length > 0) && <AreaCard {...card} area={null} lines={loose} />}
-      {!old && <NewVersionForm jobId={job.id} estimateId={estimate.id} />}
+      {writes && !old && <NewVersionForm jobId={job.id} estimateId={estimate.id} />}
       <TotalsPanel key={estimate.id} lines={lines.data} taxBp={org.data.sales_tax_enabled ? org.data.sales_tax_bp : null} />
     </div>
   );

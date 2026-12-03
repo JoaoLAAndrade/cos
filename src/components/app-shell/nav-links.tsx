@@ -5,20 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
+import type { AppRole } from "@/lib/auth/members";
+import { can } from "@/lib/auth/permissions";
 
 // `key` is the namespace whose `title` names the screen.
 const NAV_ITEMS = [
   { href: "/jobs", key: "jobs", icon: BriefcaseBusiness },
   { href: "/contacts", key: "contacts", icon: Users },
-  { href: "/catalog", key: "catalog", icon: Package },
+  { href: "/catalog", key: "catalog", icon: Package, capability: "catalog.readCost" },
   { href: "/settings", key: "settings", icon: Settings },
 ] as const;
 
-export function NavLinks({ className, activeClassName }: { className: string; activeClassName: string }) {
+export function NavLinks({ role, className, activeClassName }: { role: AppRole; className: string; activeClassName: string }) {
   const t = useTranslations();
   const pathname = usePathname();
 
-  return NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+  const items = NAV_ITEMS.filter((item) => !("capability" in item) || can(role, item.capability));
+
+  return items.map(({ href, key, icon: Icon }) => {
     const active = pathname === href || pathname.startsWith(`${href}/`);
     return (
       <Link

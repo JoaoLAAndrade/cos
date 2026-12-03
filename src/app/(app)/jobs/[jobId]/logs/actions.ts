@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { JOB_FILES } from "@/lib/files/upload";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
@@ -12,7 +12,10 @@ const failed = (error: string) => ({ ok: false as const, error });
 
 /** Returns the new id: the browser uploads the photos to it. */
 export async function createDailyLog(jobId: string, input: DailyLogInput): Promise<ActionResult & { id?: string }> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "logs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId)) return failed("invalidInput");
   const parsed = parseDailyLog(input);
   if (!parsed.ok) return failed(parsed.error);
@@ -29,7 +32,10 @@ export async function createDailyLog(jobId: string, input: DailyLogInput): Promi
 }
 
 export async function updateDailyLog(logId: string, input: DailyLogInput): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "logs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(logId)) return failed("invalidInput");
   const parsed = parseDailyLog(input);
   if (!parsed.ok) return failed(parsed.error);
@@ -48,7 +54,10 @@ export async function updateDailyLog(logId: string, input: DailyLogInput): Promi
 }
 
 export async function deleteDailyLog(logId: string): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "logs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(logId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   // Read first: the photo records leave together with the log.

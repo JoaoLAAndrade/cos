@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId, getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
+import type { Capability } from "@/lib/auth/permissions";
 import { validatePayment } from "@/lib/invoicing/calc";
 import { draftInvoiceSchema, type DraftInvoiceInput, parsePaymentForm, type PaymentInput, paymentSchema } from "@/lib/invoicing/rules";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -26,7 +26,10 @@ const FINAL_ERRORS = ["finalExists", "noDeposit", "nothingLeft"];
 
 /** The database computes every amount from the budget and the signed documents. */
 export async function createFinalInvoice(jobId: string): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "invoices.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const created = await supabase.rpc("create_final_invoice", { p_org: orgId, p_job: jobId });
@@ -36,8 +39,10 @@ export async function createFinalInvoice(jobId: string): Promise<ActionResult> {
 }
 
 /** The invoice of the active company, read as the user. */
-async function load(invoiceId: string) {
-  const orgId = await getActiveOrgId();
+async function load(invoiceId: string, capability: Capability) {
+  const membership = await getMembership();
+  if (assertCapability(membership, capability)) return failed("forbidden");
+  const { orgId } = membership;
   if (!isUuid(invoiceId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from("invoices").select("*").eq("organization_id", orgId).eq("id", invoiceId).maybeSingle();
@@ -50,7 +55,7 @@ async function load(invoiceId: string) {
 export async function updateDraftInvoice(invoiceId: string, input: DraftInvoiceInput): Promise<ActionResult> {
   const parsed = draftInvoiceSchema.safeParse(input);
   if (!parsed.success) return failed("invalidDate");
-  const context = await load(invoiceId);
+  const context = await load(invoiceId, "invoices.write");
   if (!context.ok) return context;
   if (context.invoice.status !== "draft") return failed("invoiceLocked");
   const { error } = await context.supabase
@@ -70,9 +75,7 @@ export async function saveDraftInvoice(invoiceId: string, _: ActionResult | null
  * The address is returned only here: the database keeps just the hash of the token.
  */
 export async function sendInvoice(invoiceId: string): Promise<ActionResult & { url?: string }> {
-  const { role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
-  const context = await load(invoiceId);
+  const context = await load(invoiceId, "invoices.write");
   if (!context.ok) return context;
   if (context.invoice.status === "void") return failed("voided");
 
@@ -93,9 +96,7 @@ export async function sendInvoice(invoiceId: string): Promise<ActionResult & { u
 }
 
 export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
-  const { role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
-  const context = await load(invoiceId);
+  const context = await load(invoiceId, "invoices.void");
   if (!context.ok) return context;
   // Nothing could bill the contract again without its deposit.
   if (context.invoice.kind === "deposit") return failed("depositVoid");
@@ -116,7 +117,7 @@ export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
 export async function recordPayment(invoiceId: string, input: PaymentInput): Promise<ActionResult> {
   const parsed = paymentSchema.safeParse(input);
   if (!parsed.success) return failed("invalidInput");
-  const context = await load(invoiceId);
+  const context = await load(invoiceId, "payments.write");
   if (!context.ok) return context;
   const { invoice, orgId, supabase } = context;
   if (invoice.status === "void") return failed("voided");
@@ -143,8 +144,10 @@ export async function savePayment(invoiceId: string, _: ActionResult | null, for
 }
 
 export async function deletePayment(paymentId: string): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "payments.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(paymentId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from("payments").delete().eq("organization_id", orgId).eq("id", paymentId).select("id");

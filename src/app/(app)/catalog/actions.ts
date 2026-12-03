@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { type CatalogItemInput, catalogItemSchema, parseCatalogForm } from "@/lib/validation/catalog";
 import { isUuid } from "@/lib/validation/crm";
@@ -28,7 +28,10 @@ function columns(input: CatalogItemInput) {
 }
 
 export async function createCatalogItem(input: CatalogItemInput): Promise<ActionResult & { id?: string }> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "catalog.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   const values = columns(input);
   if (!values) return failed("invalidInput");
   const supabase = await createServerSupabase();
@@ -46,7 +49,10 @@ async function update(
   itemId: string,
   values: NonNullable<ReturnType<typeof columns>> | { active: boolean },
 ): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "catalog.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(itemId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -62,6 +68,8 @@ async function update(
 }
 
 export async function updateCatalogItem(itemId: string, input: CatalogItemInput): Promise<ActionResult> {
+  const denied = assertCapability(await getMembership(), "catalog.write");
+  if (denied) return denied;
   const values = columns(input);
   return values ? update(itemId, values) : failed("invalidInput");
 }

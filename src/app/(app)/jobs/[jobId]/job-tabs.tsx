@@ -4,17 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
-import { JOB_TABS } from "./tabs";
+import type { AppRole } from "@/lib/auth/members";
+import { visibleJobTabs } from "./tabs";
 
-export function JobTabs({ jobId }: { jobId: string }) {
+export function JobTabs({ jobId, role }: { jobId: string; role: AppRole }) {
   const t = useTranslations("jobs.tabs");
   const pathname = usePathname();
   const base = `/jobs/${jobId}`;
-  const tabs = [{ slug: "", key: "summary" } as const, ...JOB_TABS];
 
   return (
     <nav className="flex flex-wrap gap-1 border-b pb-2">
-      {tabs.map(({ slug, key }) => {
+      {visibleJobTabs(role).map(({ slug, key }) => {
         const href = slug ? `${base}/${slug}` : base;
         const active = pathname === href;
         return (

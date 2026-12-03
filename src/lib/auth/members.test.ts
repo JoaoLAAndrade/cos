@@ -23,10 +23,10 @@ describe("roles", () => {
     expect(["owner", "admin", "pm", "field", "accounting"].filter(canManageCompany)).toEqual(["owner", "admin"]);
   });
 
-  it("only owner and admin can be handed out until the role matrix exists", () => {
-    expect(assignableRoles("owner")).toEqual(["owner", "admin"]);
-    expect(assignableRoles("admin")).toEqual(["admin"]);
-    expect(assignableRoles("pm")).toEqual([]);
+  it("owner hands out every role, admin every role but owner, the rest none", () => {
+    expect(assignableRoles("owner")).toEqual(["owner", "admin", "pm", "field", "accounting"]);
+    expect(assignableRoles("admin")).toEqual(["admin", "pm", "field", "accounting"]);
+    for (const role of ["pm", "field", "accounting"] as const) expect(assignableRoles(role)).toEqual([]);
   });
 
   it("members who already hold another role stay manageable", () => {

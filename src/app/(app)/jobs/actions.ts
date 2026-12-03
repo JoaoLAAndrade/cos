@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import type { Database } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid, JOB_STATUSES, type JobInput, jobSchema, parseJobForm } from "@/lib/validation/crm";
@@ -14,7 +14,10 @@ const failed = (error: string) => ({ ok: false as const, error });
 const FOREIGN_KEY_VIOLATION = "23503";
 
 export async function createJob(input: JobInput): Promise<ActionResult & { id?: string }> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "jobs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   const parsed = jobSchema.safeParse(input);
   if (!parsed.success) return failed("invalidInput");
   const v = parsed.data;
@@ -43,7 +46,10 @@ export async function createJob(input: JobInput): Promise<ActionResult & { id?: 
 }
 
 export async function updateJobStatus(jobId: string, status: JobStatus): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "jobs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId) || !JOB_STATUSES.includes(status)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase

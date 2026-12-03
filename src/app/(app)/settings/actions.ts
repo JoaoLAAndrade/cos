@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { type OrgSettingsInput, orgSettingsSchema, parseOrgSettingsForm } from "@/lib/settings/org";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -12,8 +11,10 @@ const LOGO_EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpe
 const MAX_LOGO_BYTES = 1024 * 1024;
 
 export async function updateOrganization(input: OrgSettingsInput): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "company.manage");
+  if (denied) return denied;
+  const { orgId } = membership;
   const parsed = orgSettingsSchema.safeParse(input);
   if (!parsed.success) return failed("invalidInput");
   const v = parsed.data;
@@ -49,8 +50,10 @@ export async function saveSettings(_: ActionResult | null, form: FormData): Prom
 }
 
 export async function uploadLogo(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "company.manage");
+  if (denied) return denied;
+  const { orgId } = membership;
   const file = form.get("logo");
   if (!(file instanceof File) || file.size === 0) return failed("logoMissing");
   const extension = LOGO_EXTENSIONS[file.type];

@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { orderState, snapshotOf } from "@/lib/change-orders/server";
 import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
@@ -18,7 +18,7 @@ import { CoLines } from "./co-lines";
 export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobId]/change-orders/[coId]">) {
   const { jobId, coId } = await params;
   const job = await getJob(jobId);
-  const { orgId, role } = await getMembership();
+  const { orgId, role } = await requireCapability("sales.read");
   if (!isUuid(coId)) notFound();
   const t = await getTranslations("changeOrders");
   const locale = parseLocale(await getLocale());
@@ -43,7 +43,7 @@ export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobI
 
   const state = orderState(order);
   const isDraft = state === "draft";
-  const manages = canManageCompany(role);
+  const manages = can(role, "sales.write");
   const snapshot = order.snapshot ? snapshotOf(order) : null;
   const signed = signature.data[0];
 
@@ -70,7 +70,7 @@ export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobI
         </p>
       )}
       {signed?.decline_reason && <p className="text-sm break-words">{t("reason", { reason: signed.decline_reason })}</p>}
-      {isDraft && (
+      {isDraft && manages && (
         <details>
           <summary className="w-fit cursor-pointer py-1 text-sm underline">{t("details")}</summary>
           <div className="pt-2">
@@ -78,7 +78,7 @@ export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobI
           </div>
         </details>
       )}
-      <CoLines coId={order.id} number={order.number} lines={lines.data} catalog={catalog.data} readOnly={!isDraft} />
+      <CoLines coId={order.id} number={order.number} lines={lines.data} catalog={catalog.data} readOnly={!isDraft || !manages} />
       {/* Same place for draft and sent, so the new link stays on screen after sending. */}
       {(isDraft || state === "open") &&
         (manages ? <SendForm id={order.id} sent={!isDraft} /> : <p className="text-sm text-muted-foreground">{t("errors.forbidden")}</p>)}

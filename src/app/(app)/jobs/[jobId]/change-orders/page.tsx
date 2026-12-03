@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { orderState, snapshotOf } from "@/lib/change-orders/server";
 import { estimateTotals } from "@/lib/estimating/calc";
 import { formatUSD } from "@/lib/format";
@@ -12,7 +13,7 @@ import { OrderForm } from "./order-forms";
 
 export default async function ChangeOrdersPage({ params }: PageProps<"/jobs/[jobId]/change-orders">) {
   const job = await getJob((await params).jobId);
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("sales.read");
   const t = await getTranslations("changeOrders");
   const locale = parseLocale(await getLocale());
   const supabase = await createServerSupabase();
@@ -32,14 +33,13 @@ export default async function ChangeOrdersPage({ params }: PageProps<"/jobs/[job
 
   return (
     <div className="flex flex-col gap-4">
-      {sold ? (
+      {sold && can(role, "sales.write") && (
         <section className="flex flex-col gap-3 rounded-lg border p-3">
           <h2 className="font-medium">{t("new")}</h2>
           <OrderForm jobId={job.id} />
         </section>
-      ) : (
-        <p className="text-muted-foreground">{t("needSale")}</p>
       )}
+      {!sold && <p className="text-muted-foreground">{t("needSale")}</p>}
       {sold && orders.data.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
       <ul className="flex flex-col gap-3">
         {orders.data.map((order) => {

@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import type { ActionResult } from "@/lib/action-result";
-import { getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { buildProposalSnapshot, canonicalHash } from "@/lib/documents/snapshot";
 import { endOfDayIn, proposalInput } from "@/lib/proposals/rules";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -21,8 +20,10 @@ const failed = (error: string) => ({ ok: false as const, error });
  * database keeps just the hash of the token.
  */
 export async function generateProposal(estimateId: string): Promise<ActionResult & { url?: string }> {
-  const { orgId, userId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId, userId } = membership;
   if (!isUuid(estimateId)) return failed("invalidInput");
 
   // Everything is read as the user, so another company's estimate is not found.
@@ -92,8 +93,10 @@ export async function generateProposal(estimateId: string): Promise<ActionResult
 }
 
 export async function revokeProposal(id: string): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(id)) return failed("invalidInput");
   const { data, error } = await createAdminSupabase()
     .from("proposals")

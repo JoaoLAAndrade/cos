@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 
@@ -10,7 +10,10 @@ const failed = (error: string): ActionResult => ({ ok: false, error });
 
 /** Notes are the only part of a budget a person can change; money changes through change orders. */
 export async function saveBudgetNote(lineId: string, _: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   const notes = String(form.get("notes") ?? "").trim();
   if (!isUuid(lineId)) return failed("generic");
   if (notes.length > 2000) return failed("noteTooLong");

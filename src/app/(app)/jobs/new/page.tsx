@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { JobForm } from "./job-form";
 
 export default async function NewJobPage() {
-  const orgId = await getActiveOrgId();
+  const { orgId } = await requireCapability("jobs.write");
   const t = await getTranslations("jobs");
   const supabase = await createServerSupabase();
   const [org, customers] = await Promise.all([

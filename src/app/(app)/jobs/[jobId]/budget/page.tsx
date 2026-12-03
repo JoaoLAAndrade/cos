@@ -1,20 +1,23 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { groupByCostCode } from "@/lib/budget/group";
 import { formatQty, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getJob } from "../get-job";
+import { CostBudget } from "./cost-budget";
 import { NoteForm } from "./note-form";
 
 export default async function BudgetPage({ params }: PageProps<"/jobs/[jobId]/budget">) {
   const job = await getJob((await params).jobId);
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("costing.cost");
   const t = await getTranslations("jobs.budget");
   const locale = parseLocale(await getLocale());
   const usd = (cents: number) => formatUSD(cents, locale);
   const supabase = await createServerSupabase();
+  if (!can(role, "sales.read")) return <CostBudget supabase={supabase} orgId={orgId} jobId={job.id} />;
 
   const budget = await supabase.from("budgets").select("id").eq("organization_id", orgId).eq("job_id", job.id).maybeSingle();
   if (budget.error) throw new Error(`budget unavailable: ${budget.error.message}`);
@@ -97,7 +100,7 @@ export default async function BudgetPage({ params }: PageProps<"/jobs/[jobId]/bu
                         {line.notes}
                       </p>
                     )}
-                    <NoteForm lineId={line.id} notes={line.notes} />
+                    {can(role, "sales.write") && <NoteForm lineId={line.id} notes={line.notes} />}
                   </li>
                 );
               })}

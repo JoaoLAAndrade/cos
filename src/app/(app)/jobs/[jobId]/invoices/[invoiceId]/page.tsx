@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { todayIn } from "@/lib/proposals/rules";
@@ -16,7 +16,7 @@ import { PaymentDialog } from "../payment-dialog";
 export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/invoices/[invoiceId]">) {
   const { jobId, invoiceId } = await params;
   const job = await getJob(jobId);
-  const { orgId, role } = await getMembership();
+  const { orgId, role } = await requireCapability("sales.read");
   if (!isUuid(invoiceId)) notFound();
   const t = await getTranslations("invoices");
   const locale = parseLocale(await getLocale());
@@ -39,7 +39,8 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
   const usd = (cents: number) => formatUSD(cents, locale);
   const balance = invoice.total_cents - invoice.paid_cents;
   const open = invoice.status !== "void";
-  const manages = canManageCompany(role);
+  const writes = can(role, "invoices.write");
+  const pays = can(role, "payments.write");
   const totals = [
     ["subtotal", invoice.subtotal_cents],
     ["tax", invoice.tax_cents],
@@ -81,7 +82,7 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
         ))}
       </dl>
 
-      {open && balance > 0 && <PaymentDialog invoiceId={invoice.id} balance={usd(balance)} today={todayIn(org.data.timezone, new Date())} />}
+      {pays && open && balance > 0 && <PaymentDialog invoiceId={invoice.id} balance={usd(balance)} today={todayIn(org.data.timezone, new Date())} />}
 
       {payments.data.length > 0 && (
         <section className="flex flex-col gap-2">
@@ -94,14 +95,14 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
                   <span className="font-medium tabular-nums">{usd(payment.amount_cents)}</span>
                 </span>
                 {payment.reference && <span className="text-sm text-muted-foreground break-words">{payment.reference}</span>}
-                {manages && <DeletePaymentForm id={payment.id} />}
+                {pays && <DeletePaymentForm id={payment.id} />}
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {invoice.status === "draft" && (
+      {writes && invoice.status === "draft" && (
         <details>
           <summary className="w-fit cursor-pointer py-1 text-sm underline">{t("editDates")}</summary>
           <div className="pt-2">
@@ -110,8 +111,8 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
         </details>
       )}
 
-      {open && (manages ? <SendInvoiceForm id={invoice.id} draft={invoice.status === "draft"} /> : <p className="text-sm text-muted-foreground">{t("errors.forbidden")}</p>)}
-      {open && manages && invoice.kind !== "deposit" && invoice.paid_cents === 0 && <VoidInvoiceForm id={invoice.id} />}
+      {open && (writes ? <SendInvoiceForm id={invoice.id} draft={invoice.status === "draft"} /> : <p className="text-sm text-muted-foreground">{t("errors.forbidden")}</p>)}
+      {open && can(role, "invoices.void") && invoice.kind !== "deposit" && invoice.paid_cents === 0 && <VoidInvoiceForm id={invoice.id} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { getMembership } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { canManageCompany } from "@/lib/auth/members";
 import { getSignedUrl } from "@/lib/files/server";
 import { formatDate } from "@/lib/format";
@@ -12,7 +13,8 @@ import { PhotoGrid } from "./photo-grid";
 
 export default async function DailyLogsPage({ params }: PageProps<"/jobs/[jobId]/logs">) {
   const job = await getJob((await params).jobId);
-  const { orgId, userId, role } = await getMembership();
+  const { orgId, userId, role } = await requireCapability("jobs.read");
+  const writes = can(role, "logs.write");
   const t = await getTranslations("dailyLogs");
   const locale = parseLocale(await getLocale());
   const supabase = await createServerSupabase();
@@ -39,15 +41,18 @@ export default async function DailyLogsPage({ params }: PageProps<"/jobs/[jobId]
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-3 rounded-lg border p-3">
-        <h2 className="font-medium">{t("new")}</h2>
-        <LogForm orgId={orgId} jobId={job.id} today={today} />
-      </section>
+      {writes && (
+        <section className="flex flex-col gap-3 rounded-lg border p-3">
+          <h2 className="font-medium">{t("new")}</h2>
+          <LogForm orgId={orgId} jobId={job.id} today={today} />
+        </section>
+      )}
       {logs.data.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
       <ol className="flex flex-col gap-3">
         {logs.data.map((log) => {
           const date = formatDate(log.log_date, locale);
-          const canChange = canManageCompany(role) || log.author_id === userId;
+          // The author may only edit. The delete the database gives the author is the 10 minute undo of a failed save.
+          const canChange = canManageCompany(role) || (writes && log.author_id === userId);
           return (
             <li key={log.id} aria-label={log.body} className="flex flex-col gap-2 rounded-lg border p-3">
               <p className="text-sm font-medium">
@@ -63,7 +68,7 @@ export default async function DailyLogsPage({ params }: PageProps<"/jobs/[jobId]
                       <LogForm orgId={orgId} jobId={job.id} today={today} log={{ id: log.id, logDate: log.log_date, body: log.body }} />
                     </div>
                   </details>
-                  <DeleteLogForm id={log.id} />
+                  {canManageCompany(role) && <DeleteLogForm id={log.id} />}
                 </>
               )}
             </li>

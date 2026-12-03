@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId, getMembership } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { canManageCompany } from "@/lib/auth/members";
 import { discardReceipt, removeJobFile } from "@/lib/files/server";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -13,7 +13,10 @@ const failed = (error: string) => ({ ok: false as const, error });
 
 /** The receipt, if any, was already uploaded by the browser; it is thrown away when the expense is refused. */
 export async function createExpense(jobId: string, input: ExpenseInput, receiptFileId: string | null): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "expenses.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId) || (receiptFileId !== null && !isUuid(receiptFileId))) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const parsed = expenseSchema.safeParse(input);
@@ -40,7 +43,10 @@ export async function createExpense(jobId: string, input: ExpenseInput, receiptF
 }
 
 export async function deleteExpense(expenseId: string): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "expenses.write");
+  if (denied) return denied;
+  const { orgId, role } = membership;
   if (!canManageCompany(role)) return failed("forbidden");
   if (!isUuid(expenseId)) return failed("invalidInput");
   const supabase = await createServerSupabase();

@@ -227,7 +227,6 @@ test("a new link replaces the old one, a revoked link dies, and the client can d
   const field = await visit(browser, new URL("/login", third).href);
   await signIn(field, worker.email, worker.password);
   await expect(field.getByRole("heading", { name: "E2E Co" })).toBeVisible();
-  await field.goto(new URL(`/jobs/${owner.jobId}/proposal`, third).href);
-  await expect(field.getByRole("listitem").first()).toBeVisible();
-  await expect(field.getByRole("button", { name: en.proposals.newLink })).toHaveCount(0);
+  // The field has no proposals at all (role matrix).
+  expect((await field.goto(new URL(`/jobs/${owner.jobId}/proposal`, third).href))!.status()).toBe(404);
 });

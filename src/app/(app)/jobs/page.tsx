@@ -2,11 +2,12 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export default async function JobsPage() {
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("jobs.read");
   const t = await getTranslations("jobs");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -19,9 +20,11 @@ export default async function JobsPage() {
   return (
     <main className="flex w-full max-w-4xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <Link href="/jobs/new" className={buttonVariants({ className: "self-start" })}>
-        {t("new")}
-      </Link>
+      {can(role, "jobs.write") && (
+        <Link href="/jobs/new" className={buttonVariants({ className: "self-start" })}>
+          {t("new")}
+        </Link>
+      )}
       {data.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : (

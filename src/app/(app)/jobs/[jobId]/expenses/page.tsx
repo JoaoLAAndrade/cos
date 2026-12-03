@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { getMembership } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
 import { canManageCompany } from "@/lib/auth/members";
 import { getSignedUrl } from "@/lib/files/server";
 import { formatDate, formatUSD } from "@/lib/format";
@@ -11,7 +11,7 @@ import { DeleteExpenseForm, ExpenseForm } from "./expense-form";
 
 export default async function ExpensesPage({ params }: PageProps<"/jobs/[jobId]/expenses">) {
   const job = await getJob((await params).jobId);
-  const { orgId, role } = await getMembership();
+  const { orgId, role } = await requireCapability("expenses.read");
   const t = await getTranslations("expenses");
   const types = await getTranslations("catalog.costTypes");
   const locale = parseLocale(await getLocale());

@@ -138,7 +138,8 @@
       "invalidEmail": "Informe um e-mail válido.",
       "invalidInput": "Confira os dados e tente de novo.",
       "notFound": "Este contato não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isso."
     }
   },
   "jobs": {
@@ -187,7 +188,8 @@
       "endBeforeStart": "O término não pode ser antes do início.",
       "invalidInput": "Confira os dados e tente de novo.",
       "notFound": "Esta obra não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isso."
     },
     "budget": {
       "none": "O budget aparece aqui depois que o cliente aceita a proposta.",
@@ -202,7 +204,8 @@
       "saveNotes": "Salvar nota",
       "saved": "Salvo.",
       "noteTooLong": "A nota está longa demais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isso."
     }
   },
   "catalog": {
@@ -258,7 +261,8 @@
       "invalidCoverage": "A cobertura deve ser um número maior que 0, com até 3 casas.",
       "invalidInput": "Confira os valores e tente de novo.",
       "notFound": "Este item não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isso."
     }
   },
   "estimates": {
@@ -349,7 +353,8 @@
       "invalidInput": "Confira os valores e tente de novo.",
       "notFound": "Este item não existe mais.",
       "generic": "Algo deu errado. Tente de novo.",
-      "coLocked": "Este change order não pode mais ser alterado."
+      "coLocked": "Este change order não pode mais ser alterado.",
+      "forbidden": "Você não tem permissão para fazer isso."
     }
   },
   "proposals": {
@@ -571,7 +576,8 @@
     "rowBudget": "Previsto",
     "rowActual": "Gasto",
     "rowLeft": "Sobra",
-    "rowOver": "Estourou"
+    "rowOver": "Estourou",
+    "plannedCost": "Custo orçado"
   },
   "dailyLogs": {
     "title": "Diário de obra",

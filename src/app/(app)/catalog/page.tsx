@@ -4,17 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ITEM_FILTERS } from "@/lib/validation/catalog";
 import { likePattern } from "@/lib/validation/crm";
+import { CostList } from "./cost-list";
 import { ActiveToggle, ItemForm } from "./item-form";
 
 /** Start of the names of the seeded examples, whose prices are made up. */
 const EXAMPLE_PREFIX = "EDIT ·";
 
 export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("catalog.readCost");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const show = ITEM_FILTERS.find((value) => value === params.show) ?? "active";
@@ -22,6 +24,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const t = await getTranslations("catalog");
 
   const supabase = await createServerSupabase();
+  if (!can(role, "catalog.write")) return <CostList supabase={supabase} />;
   let query = supabase.from("catalog_items").select("*").eq("organization_id", orgId).order("name").order("id");
   if (show !== "all") query = query.eq("active", show === "active");
   if (q) query = query.ilike("name", likePattern(q));

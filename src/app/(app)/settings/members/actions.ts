@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { getMembership, type Membership } from "@/lib/auth/active-org";
-import { type AppRole, APP_ROLES, assignableRoles, canManageCompany, canManageMember, parseNewMember } from "@/lib/auth/members";
+import { assertCapability, getMembership, type Membership } from "@/lib/auth/active-org";
+import { type AppRole, APP_ROLES, assignableRoles, canManageMember, parseNewMember } from "@/lib/auth/members";
 import { generateTempPassword } from "@/lib/auth/temp-password";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -15,7 +15,7 @@ const failed = (error: string): ActionResult => ({ ok: false, error });
 /** The caller, only if they may manage members of the active company. */
 async function manager(): Promise<Membership | null> {
   const membership = await getMembership();
-  return canManageCompany(membership.role) ? membership : null;
+  return assertCapability(membership, "company.manage") ? null : membership;
 }
 
 export async function addMember(input: { email: string; fullName: string; role: AppRole }): Promise<PasswordResult> {

@@ -10,13 +10,9 @@ export const canManageCompany = (role: string) => role === "owner" || role === "
 export const canManageMember = (role: AppRole, target: AppRole) =>
   canManageCompany(role) && (target !== "owner" || role === "owner");
 
-/**
- * Roles someone may give to others.
- * Phase 2: pm, field and accounting stay out until there is a role matrix; today the
- * database lets every member write almost everything (audit ALTO-1).
- */
+/** Roles someone may give to others. What each role may do is in permissions.ts. */
 export function assignableRoles(role: AppRole): AppRole[] {
-  return APP_ROLES.filter((r) => canManageCompany(r) && canManageMember(role, r));
+  return APP_ROLES.filter((r) => canManageMember(role, r));
 }
 
 const newMemberSchema = z.object({

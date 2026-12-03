@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId, getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { changeOrderInput, changeOrderSchema } from "@/lib/change-orders/rules";
 import { snapshotOf } from "@/lib/change-orders/server";
 import { buildChangeOrderSnapshot, canonicalHash } from "@/lib/documents/snapshot";
@@ -31,7 +30,10 @@ const readOrder = (form: FormData) =>
   changeOrderSchema.safeParse({ title: String(form.get("title") ?? ""), description: String(form.get("description") ?? "") });
 
 export async function createChangeOrder(jobId: string, _: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId)) return failed("invalidInput");
   const parsed = readOrder(form);
   if (!parsed.success) return failed("titleRequired");
@@ -59,7 +61,9 @@ export async function createChangeOrder(jobId: string, _: ActionResult | null, f
 
 /** The change order, only if it can still change: a draft of the active company. */
 async function draft(coId: string) {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  if (assertCapability(membership, "sales.write")) return failed("forbidden");
+  const { orgId } = membership;
   if (!isUuid(coId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from("change_orders").select("id, status").eq("organization_id", orgId).eq("id", coId).maybeSingle();
@@ -70,6 +74,9 @@ async function draft(coId: string) {
 }
 
 export async function saveChangeOrder(coId: string, _: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
   const parsed = readOrder(form);
   if (!parsed.success) return failed("titleRequired");
   const context = await draft(coId);
@@ -200,8 +207,10 @@ export async function deleteCoLine(coId: string, lineId: string): Promise<Action
  * returned only here: the database keeps just the hash of the token.
  */
 export async function sendChangeOrder(coId: string): Promise<ActionResult & { url?: string }> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(coId)) return failed("invalidInput");
 
   // Everything is read as the user, so another company's change order is not found.
@@ -263,8 +272,10 @@ export async function sendChangeOrder(coId: string): Promise<ActionResult & { ur
 }
 
 export async function revokeChangeOrder(coId: string): Promise<ActionResult> {
-  const { orgId, role } = await getMembership();
-  if (!canManageCompany(role)) return failed("forbidden");
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(coId)) return failed("invalidInput");
   const { data, error } = await createAdminSupabase()
     .from("change_orders")

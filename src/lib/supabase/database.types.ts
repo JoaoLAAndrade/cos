@@ -1597,6 +1597,18 @@ export type Database = {
         }
         Returns: Json
       }
+      catalog_cost_items: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          cost_code_id: string
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          id: string
+          name: string
+          unit: Database["public"]["Enums"]["unit"]
+          unit_cost_cents: number
+        }[]
+      }
       create_final_invoice: {
         Args: { p_job: string; p_org: string }
         Returns: string
@@ -1627,6 +1639,19 @@ export type Database = {
         Returns: string
       }
       duplicate_estimate: { Args: { p_estimate: string }; Returns: string }
+      job_cost_budget: {
+        Args: { p_job: string }
+        Returns: {
+          budget_line_id: string
+          cost_cents: number
+          cost_code_id: string
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          description: string
+          qty: number
+          unit: Database["public"]["Enums"]["unit"]
+          unit_cost_cents: number
+        }[]
+      }
       member_names: {
         Args: { p_org: string }
         Returns: {

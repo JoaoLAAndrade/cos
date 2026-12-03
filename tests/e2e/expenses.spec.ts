@@ -115,7 +115,7 @@ test("an expense with a receipt photo, closed to another company", async ({ page
 test("a colleague cannot remove another's upload; its uploader can discard it", async () => {
   const owner = track(await createTestUserWithOrg());
   const [first, second] = [track(await createTestUser()), track(await createTestUser())];
-  for (const user of [first, second]) await addToOrg(user.id, owner.orgId, "field");
+  for (const user of [first, second]) await addToOrg(user.id, owner.orgId, "pm");
   const admin = db();
   const org = owner.orgId;
   const customer = await admin.from("contacts").insert({ organization_id: org, type: "customer", name: "Ann" }).select("id").single();

@@ -220,9 +220,8 @@ test("a new link replaces the old one, a revoked link dies, and a field user can
   const field = await visit(browser, new URL("/login", orderUrl).href);
   await signIn(field, worker.email, worker.password);
   await expect(field.getByRole("heading", { name: "E2E Co" })).toBeVisible();
-  await field.goto(orderUrl);
-  await expect(field.getByRole("listitem", { name: "Closet flooring" })).toBeVisible();
-  await expect(field.getByRole("button", { name: en.changeOrders.send })).toHaveCount(0);
+  // The field has no change orders at all (role matrix).
+  expect((await field.goto(orderUrl))!.status()).toBe(404);
 
   const first = await send(page, o.send);
   const second = await send(page, o.newLink, first);

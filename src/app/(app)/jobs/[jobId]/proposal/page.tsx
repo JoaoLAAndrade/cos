@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getMembership } from "@/lib/auth/active-org";
-import { canManageCompany } from "@/lib/auth/members";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { proposalState } from "@/lib/proposals/rules";
@@ -14,7 +14,7 @@ import { GenerateForm, RevokeForm } from "./proposal-forms";
 
 export default async function ProposalPage({ params }: PageProps<"/jobs/[jobId]/proposal">) {
   const job = await getJob((await params).jobId);
-  const { orgId, role } = await getMembership();
+  const { orgId, role } = await requireCapability("sales.read");
   const t = await getTranslations("proposals");
   const locale = parseLocale(await getLocale());
   const supabase = await createServerSupabase();
@@ -38,7 +38,7 @@ export default async function ProposalPage({ params }: PageProps<"/jobs/[jobId]/
   const estimate = estimates.data[0];
   const sold = proposals.data.some(({ status }) => status === "accepted");
   const open = proposals.data.find((p) => proposalState(p.status, p.expires_at) === "open");
-  const manages = canManageCompany(role);
+  const manages = can(role, "sales.write");
 
   return (
     <div className="flex flex-col gap-4">

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { type ContactInput, contactSchema, isUuid, parseContactForm } from "@/lib/validation/crm";
 
@@ -29,7 +29,10 @@ function columns(input: ContactInput) {
 }
 
 export async function createContact(input: ContactInput): Promise<ActionResult & { id?: string }> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "contacts.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   const values = columns(input);
   if (!values) return failed("invalidInput");
   const supabase = await createServerSupabase();
@@ -44,7 +47,10 @@ export async function createContact(input: ContactInput): Promise<ActionResult &
 }
 
 export async function updateContact(contactId: string, input: ContactInput): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "contacts.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   const values = columns(input);
   if (!values || !isUuid(contactId)) return failed("invalidInput");
   const supabase = await createServerSupabase();

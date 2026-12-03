@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ import { FinalInvoiceForm } from "./invoice-forms";
 
 export default async function InvoicesPage({ params }: PageProps<"/jobs/[jobId]/invoices">) {
   const job = await getJob((await params).jobId);
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("sales.read");
   const t = await getTranslations("invoices");
   const locale = parseLocale(await getLocale());
   const supabase = await createServerSupabase();
@@ -25,7 +26,8 @@ export default async function InvoicesPage({ params }: PageProps<"/jobs/[jobId]/
 
   return (
     <div className="flex flex-col gap-4">
-      {sold ? <FinalInvoiceForm jobId={job.id} /> : <p className="text-muted-foreground">{t("needSale")}</p>}
+      {sold && can(role, "invoices.write") && <FinalInvoiceForm jobId={job.id} />}
+      {!sold && <p className="text-muted-foreground">{t("needSale")}</p>}
       {sold && invoices.data.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
       <ul className="flex flex-col gap-3">
         {invoices.data.map((invoice) => (

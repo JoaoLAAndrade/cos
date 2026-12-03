@@ -5,13 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { CONTACT_TYPES, likePattern } from "@/lib/validation/crm";
 import { ContactForm } from "./contact-form";
 
 export default async function ContactsPage({ searchParams }: PageProps<"/contacts">) {
-  const orgId = await getActiveOrgId();
+  const { orgId, role } = await requireCapability("contacts.read");
+  const writes = can(role, "contacts.write");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const type = CONTACT_TYPES.find((value) => value === params.type);
@@ -31,12 +33,14 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
   return (
     <main className="flex w-full max-w-4xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <details className="rounded-lg border p-3">
-        <summary className="cursor-pointer font-medium">{t("new")}</summary>
-        <div className="pt-4">
-          <ContactForm />
-        </div>
-      </details>
+      {writes && (
+        <details className="rounded-lg border p-3">
+          <summary className="cursor-pointer font-medium">{t("new")}</summary>
+          <div className="pt-4">
+            <ContactForm />
+          </div>
+        </details>
+      )}
       <form className="flex flex-wrap items-end gap-2">
         <div className="flex min-w-40 flex-1 flex-col gap-2">
           <Label htmlFor="q">{t("search")}</Label>
@@ -69,7 +73,8 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
               >
                 <span className="min-w-0 flex-1 font-medium break-words">{contact.name}</span>
                 <span className="min-w-0 flex-1 text-sm break-words text-muted-foreground">
-                  {[contact.company_name, contact.phone, contact.email].filter(Boolean).join(" · ")}
+                  {/* Who cannot edit contacts gets the phone here and the address on the contact itself. */}
+                  {(writes ? [contact.company_name, contact.phone, contact.email] : [contact.phone]).filter(Boolean).join(" · ")}
                 </span>
                 <Badge variant="secondary">{t(`types.${contact.type}`)}</Badge>
               </Link>

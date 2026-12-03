@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { getActiveOrgId } from "@/lib/auth/active-org";
+import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { computeLine, defaultQtyMode, type RoomSize } from "@/lib/estimating/line";
 import type { Database } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -23,7 +23,9 @@ const done = () => {
 
 /** The estimate, only if it can still change: a draft that is the newest version of its number. */
 async function editable(estimateId: string) {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  if (assertCapability(membership, "sales.write")) return failed("forbidden");
+  const { orgId } = membership;
   if (!isUuid(estimateId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -50,7 +52,9 @@ type Editable = Extract<Awaited<ReturnType<typeof editable>>, { ok: true }>;
 
 /** The estimate that owns an area or a line, ready to change. */
 async function editableOf(table: "estimate_areas" | "estimate_lines", id: string) {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  if (assertCapability(membership, "sales.write")) return failed("forbidden");
+  const { orgId } = membership;
   if (!isUuid(id)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -133,7 +137,10 @@ async function guarded(work: () => Promise<ActionResult>): Promise<ActionResult>
 }
 
 export async function createEstimate(jobId: string): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(jobId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const existing = await supabase.from("estimates").select("id").eq("organization_id", orgId).eq("job_id", jobId).limit(1);
@@ -336,7 +343,10 @@ export async function deleteLine(lineId: string): Promise<ActionResult> {
 }
 
 export async function newEstimateVersion(estimateId: string): Promise<ActionResult> {
-  const orgId = await getActiveOrgId();
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
   if (!isUuid(estimateId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   // duplicate_estimate checks membership itself; this keeps it to the active company.
