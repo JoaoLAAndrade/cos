@@ -96,6 +96,14 @@ export async function seedOrgWithRoles(db: PGlite) {
       "$2, 'labor', 'Work', 'each'",
       [purchaseOrderId],
     );
+    // a vendor: payments to subs also need a W-9 and a COI (bills.test.ts)
+    const contactVendorId = await add("contacts", "name, type", "'Depot', 'vendor'");
+    const bill = () =>
+      add("bills", "job_id, contact_id, bill_date, amount_cents", "$2, $3, '2026-12-03', 1000", [jobId, contactVendorId]);
+    const billId = await bill();
+    const approvedBillId = await bill();
+    await db.query("update public.bills set status = 'approved' where id = $1", [approvedBillId]);
+    const billPaymentId = await add("bill_payments", "bill_id, amount_cents, method, paid_on", "$2, 100, 'check', '2026-12-03'", [approvedBillId]);
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -114,7 +122,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     );
 
     return {
-      contactSubId, purchaseOrderId, purchaseOrderLineId,
+      contactSubId, purchaseOrderId, purchaseOrderLineId, contactVendorId, billId, approvedBillId, billPaymentId,
       logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
@@ -289,6 +297,16 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     ),
     update: update("po.write", "purchase_order_lines", "description = 'Renamed'", (s) => s.purchaseOrderLineId),
     remove: remove("po.write", "purchase_order_lines", (s) => s.purchaseOrderLineId),
+  },
+  bills: {
+    read: "bills.read",
+    insert: insert("bills.write", "bills", "job_id, contact_id, bill_date, amount_cents", "$2, $3, '2026-12-03', 1", (s) => [s.jobId, s.contactVendorId]),
+    update: update("bills.approve", "bills", "status = 'approved'", (s) => s.billId),
+  },
+  bill_payments: {
+    read: "bills.read",
+    insert: insert("bills.pay", "bill_payments", "bill_id, amount_cents, method, paid_on", "$2, 1, 'cash', '2026-12-03'", (s) => [s.approvedBillId]),
+    remove: remove("company.manage", "bill_payments", (s) => s.billPaymentId),
   },
   // the file path is not selectable, so the matrix names its columns
   contact_compliance_documents: {

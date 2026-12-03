@@ -19,11 +19,13 @@ export default async function CostingPage({ params }: PageProps<"/jobs/[jobId]/c
   const usd = (cents: number) => formatUSD(cents, locale);
   const supabase = await createServerSupabase();
 
-  const [expenses, codes] = await Promise.all([
+  const [expenses, bills, codes] = await Promise.all([
     supabase.from("job_expenses").select("cost_code_id, cost_type, amount_cents").eq("organization_id", orgId).eq("job_id", job.id),
+    supabase.from("bills").select("cost_code_id, cost_type, status, amount_cents, paid_cents").eq("organization_id", orgId).eq("job_id", job.id),
     supabase.from("cost_codes").select("id, code, name").eq("organization_id", orgId),
   ]);
   if (expenses.error) throw new Error(`expenses unavailable: ${expenses.error.message}`);
+  if (bills.error) throw new Error(`bills unavailable: ${bills.error.message}`);
   if (codes.error) throw new Error(`cost codes unavailable: ${codes.error.message}`);
   const { sold, budgetLines, originalContractCents, changeOrdersCents, invoices } = full
     ? await salesSide(supabase, orgId, job.id)
@@ -32,6 +34,7 @@ export default async function CostingPage({ params }: PageProps<"/jobs/[jobId]/c
   const report = jobCostingReport({
     budgetLines,
     expenses: expenses.data.map((e) => ({ costCodeId: e.cost_code_id, costType: e.cost_type, amountCents: e.amount_cents })),
+    bills: bills.data.map((b) => ({ costCodeId: b.cost_code_id, costType: b.cost_type, status: b.status, amountCents: b.amount_cents, paidCents: b.paid_cents })),
     originalContractCents,
     changeOrdersCents,
     ...invoiceSums(invoices),

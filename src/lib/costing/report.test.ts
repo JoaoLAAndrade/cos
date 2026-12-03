@@ -4,6 +4,7 @@ import { invoiceSums, jobCostingReport } from "./report";
 const empty = {
   budgetLines: [],
   expenses: [],
+  bills: [],
   originalContractCents: 0,
   changeOrdersCents: 0,
   invoicedCents: 0,
@@ -11,6 +12,27 @@ const empty = {
 };
 
 describe("jobCostingReport", () => {
+  it("costing counts approved bills, ignores submitted", () => {
+    const bill = { costCodeId: "a", costType: "subcontractor" as const, amountCents: 1000, paidCents: 0 };
+    const report = jobCostingReport({
+      ...empty,
+      expenses: [{ costCodeId: "a", costType: "material", amountCents: 50 }],
+      bills: [
+        { ...bill, status: "approved" },
+        { ...bill, status: "partially_paid", amountCents: 2000, paidCents: 500 },
+        { ...bill, status: "paid", amountCents: 3000, paidCents: 3000 },
+        { ...bill, status: "submitted", amountCents: 7 },
+        { ...bill, status: "rejected", amountCents: 11 },
+        { ...bill, status: "void", amountCents: 13 },
+      ],
+      collectedCents: 10000,
+    });
+    expect([report.billsApprovedCents, report.paidToVendorsCents]).toEqual([6000, 3500]);
+    expect(report.actualCostCents).toBe(6050);
+    expect(report.rows).toMatchObject([{ key: "code:a", actualCents: 6050, varianceCents: -6050 }]);
+    expect(report.currentProfitCents).toBe(3950);
+  });
+
   it("puts an expense without a cost code on the line of its cost type", () => {
     const report = jobCostingReport({
       ...empty,
@@ -44,6 +66,7 @@ describe("jobCostingReport", () => {
         { costCodeId: "a", costType: "labor", costCents: 50000, priceCents: 75000 },
         { costCodeId: null, costType: "material", costCents: 20000, priceCents: 26000 },
       ],
+      bills: [],
       expenses: [
         { costCodeId: "a", costType: "material", amountCents: 170000 },
         { costCodeId: null, costType: "material", amountCents: 5000 },
@@ -63,6 +86,8 @@ describe("jobCostingReport", () => {
       revisedContractCents: 281000,
       budgetCostCents: 170000,
       actualCostCents: 178000,
+      billsApprovedCents: 0,
+      paidToVendorsCents: 0,
       invoicedCents: 140500,
       collectedCents: 100000,
       projectedProfitCents: 111000,

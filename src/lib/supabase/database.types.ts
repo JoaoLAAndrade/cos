@@ -39,6 +39,189 @@ export type Database = {
   }
   public: {
     Tables: {
+      bill_payments: {
+        Row: {
+          amount_cents: number
+          bill_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          organization_id: string
+          paid_on: string
+          reference: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          bill_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          organization_id: string
+          paid_on: string
+          reference?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          bill_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          organization_id?: string
+          paid_on?: string
+          reference?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_payments_organization_id_bill_id_fkey"
+            columns: ["organization_id", "bill_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bill_payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bills: {
+        Row: {
+          amount_cents: number
+          approved_at: string | null
+          approved_by: string | null
+          bill_date: string
+          contact_id: string
+          cost_code_id: string | null
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          created_at: string
+          created_by: string | null
+          due_on: string | null
+          file_id: string | null
+          id: string
+          job_id: string
+          organization_id: string
+          paid_cents: number
+          purchase_order_id: string | null
+          rejection_reason: string | null
+          source: Database["public"]["Enums"]["bill_source"]
+          status: Database["public"]["Enums"]["bill_status"]
+          updated_at: string
+          vendor_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          approved_at?: string | null
+          approved_by?: string | null
+          bill_date: string
+          contact_id: string
+          cost_code_id?: string | null
+          cost_type?: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          file_id?: string | null
+          id?: string
+          job_id: string
+          organization_id: string
+          paid_cents?: number
+          purchase_order_id?: string | null
+          rejection_reason?: string | null
+          source?: Database["public"]["Enums"]["bill_source"]
+          status?: Database["public"]["Enums"]["bill_status"]
+          updated_at?: string
+          vendor_ref?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          bill_date?: string
+          contact_id?: string
+          cost_code_id?: string | null
+          cost_type?: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          file_id?: string | null
+          id?: string
+          job_id?: string
+          organization_id?: string
+          paid_cents?: number
+          purchase_order_id?: string | null
+          rejection_reason?: string | null
+          source?: Database["public"]["Enums"]["bill_source"]
+          status?: Database["public"]["Enums"]["bill_status"]
+          updated_at?: string
+          vendor_ref?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bills_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_contact_id_fkey"
+            columns: ["organization_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_cost_code_id_fkey"
+            columns: ["organization_id", "cost_code_id"]
+            isOneToOne: false
+            referencedRelation: "cost_codes"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_job_id_contact_id_purchase_order_id_fkey"
+            columns: [
+              "organization_id",
+              "job_id",
+              "contact_id",
+              "purchase_order_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["organization_id", "job_id", "contact_id", "id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_job_id_file_id_fkey"
+            columns: ["organization_id", "job_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "job_id", "id"]
+          },
+          {
+            foreignKeyName: "bills_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       budget_lines: {
         Row: {
           budget_id: string
@@ -2207,6 +2390,14 @@ export type Database = {
     }
     Enums: {
       app_role: "owner" | "admin" | "pm" | "field" | "accounting"
+      bill_source: "internal" | "portal"
+      bill_status:
+        | "submitted"
+        | "approved"
+        | "rejected"
+        | "partially_paid"
+        | "paid"
+        | "void"
       co_status: "draft" | "sent" | "accepted" | "declined" | "revoked"
       coi_coverage: "general_liability" | "workers_comp" | "auto" | "umbrella"
       compliance_kind: "w9" | "coi"
@@ -2373,6 +2564,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["owner", "admin", "pm", "field", "accounting"],
+      bill_source: ["internal", "portal"],
+      bill_status: [
+        "submitted",
+        "approved",
+        "rejected",
+        "partially_paid",
+        "paid",
+        "void",
+      ],
       co_status: ["draft", "sent", "accepted", "declined", "revoked"],
       coi_coverage: ["general_liability", "workers_comp", "auto", "umbrella"],
       compliance_kind: ["w9", "coi"],

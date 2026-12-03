@@ -1,4 +1,5 @@
 import { divHalfUp, type Cents } from "../money";
+import type { BillStatus } from "../payables/rules";
 import type { COST_TYPES } from "../validation/catalog";
 
 type CostType = (typeof COST_TYPES)[number];
@@ -18,6 +19,9 @@ export type JobCostingReport = {
   revisedContractCents: Cents;
   budgetCostCents: Cents;
   actualCostCents: Cents;
+  /** Bills approved, paid or not; already part of actualCostCents. */
+  billsApprovedCents: Cents;
+  paidToVendorsCents: Cents;
   invoicedCents: Cents;
   collectedCents: Cents;
   /** Revised contract minus planned cost. */
@@ -30,9 +34,13 @@ export type JobCostingReport = {
 
 type Source = { costCodeId: string | null; costType: CostType };
 
+/** Bills that count as money spent: not waiting, refused or void. */
+const SPENT_BILLS = ["approved", "partially_paid", "paid"];
+
 export function jobCostingReport(i: {
   budgetLines: (Source & { costCents: Cents; priceCents: Cents })[];
   expenses: (Source & { amountCents: Cents })[];
+  bills: (Source & { status: BillStatus; amountCents: Cents; paidCents: Cents })[];
   originalContractCents: Cents;
   changeOrdersCents: Cents;
   invoicedCents: Cents;
@@ -47,18 +55,22 @@ export function jobCostingReport(i: {
     return found;
   };
   for (const line of i.budgetLines) row(line).budgetCents += line.costCents;
-  for (const expense of i.expenses) row(expense).actualCents += expense.amountCents;
+  const bills = i.bills.filter((b) => SPENT_BILLS.includes(b.status));
+  const spent = [...i.expenses, ...bills];
+  for (const cost of spent) row(cost).actualCents += cost.amountCents;
   for (const r of rows.values()) r.varianceCents = r.budgetCents - r.actualCents;
 
   const revisedContractCents = i.originalContractCents + i.changeOrdersCents;
   const budgetCostCents = i.budgetLines.reduce((sum, l) => sum + l.costCents, 0);
-  const actualCostCents = i.expenses.reduce((sum, e) => sum + e.amountCents, 0);
+  const actualCostCents = spent.reduce((sum, e) => sum + e.amountCents, 0);
   const projectedProfitCents = revisedContractCents - budgetCostCents;
   return {
     rows: [...rows.values()],
     revisedContractCents,
     budgetCostCents,
     actualCostCents,
+    billsApprovedCents: bills.reduce((sum, b) => sum + b.amountCents, 0),
+    paidToVendorsCents: bills.reduce((sum, b) => sum + b.paidCents, 0),
     invoicedCents: i.invoicedCents,
     collectedCents: i.collectedCents,
     projectedProfitCents,
