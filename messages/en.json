@@ -185,7 +185,60 @@
     }
   },
   "catalog": {
-    "title": "Catalog"
+    "title": "Catalog",
+    "new": "New item",
+    "create": "Create item",
+    "created": "Item created.",
+    "save": "Save item",
+    "saved": "Saved.",
+    "name": "Item name",
+    "unit": "Unit",
+    "unitCost": "Unit cost ($)",
+    "markup": "Markup (%)",
+    "more": "More options",
+    "costType": "Cost type",
+    "costTypes": {
+      "material": "Material",
+      "labor": "Labor",
+      "subcontractor": "Subcontractor",
+      "equipment": "Equipment",
+      "other": "Other"
+    },
+    "units": {
+      "sqft": "sq ft",
+      "lf": "linear ft",
+      "each": "each",
+      "box": "box",
+      "hour": "hour"
+    },
+    "taxable": "Taxable",
+    "costCode": "Cost code",
+    "noCostCode": "None",
+    "coverage": "Coverage (sq ft per unit)",
+    "description": "Description",
+    "search": "Search by name",
+    "show": "Show",
+    "filters": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "all": "All"
+    },
+    "filter": "Filter",
+    "empty": "No items found.",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "example": "Example price",
+    "exampleHelp": "Items starting with \"EDIT ·\" are examples with made-up prices. Change the name, unit, cost and markup, then save.",
+    "errors": {
+      "nameRequired": "Enter the name.",
+      "invalidCost": "Enter a cost like 12.50.",
+      "invalidMarkup": "Enter a markup between 0 and 1000%.",
+      "invalidCoverage": "Coverage must be a number above 0, with up to 3 decimals.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "estimates": {
     "title": "Estimates"

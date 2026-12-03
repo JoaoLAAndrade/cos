@@ -185,7 +185,60 @@
     }
   },
   "catalog": {
-    "title": "Catálogo"
+    "title": "Catálogo",
+    "new": "Novo item",
+    "create": "Criar item",
+    "created": "Item criado.",
+    "save": "Salvar item",
+    "saved": "Salvo.",
+    "name": "Nome do item",
+    "unit": "Unidade",
+    "unitCost": "Custo unit. ($)",
+    "markup": "Markup (%)",
+    "more": "Mais opções",
+    "costType": "Tipo de custo",
+    "costTypes": {
+      "material": "Material",
+      "labor": "Mão de obra",
+      "subcontractor": "Subempreiteiro",
+      "equipment": "Equipamento",
+      "other": "Outro"
+    },
+    "units": {
+      "sqft": "sq ft",
+      "lf": "pé linear",
+      "each": "unidade",
+      "box": "caixa",
+      "hour": "hora"
+    },
+    "taxable": "Tributável",
+    "costCode": "Código de custo",
+    "noCostCode": "Nenhum",
+    "coverage": "Cobertura (sq ft por unidade)",
+    "description": "Descrição",
+    "search": "Buscar por nome",
+    "show": "Mostrar",
+    "filters": {
+      "active": "Ativos",
+      "inactive": "Inativos",
+      "all": "Todos"
+    },
+    "filter": "Filtrar",
+    "empty": "Nenhum item encontrado.",
+    "inactive": "Inativo",
+    "deactivate": "Desativar",
+    "reactivate": "Reativar",
+    "example": "Preço de exemplo",
+    "exampleHelp": "Itens que começam com \"EDIT ·\" são exemplos com preços fictícios. Troque nome, unidade, custo e markup e salve.",
+    "errors": {
+      "nameRequired": "Informe o nome.",
+      "invalidCost": "Informe um custo como 12.50.",
+      "invalidMarkup": "Informe um markup entre 0 e 1000%.",
+      "invalidCoverage": "A cobertura deve ser um número maior que 0, com até 3 casas.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "estimates": {
     "title": "Orçamentos"
