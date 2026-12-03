@@ -793,6 +793,64 @@ export type Database = {
           },
         ]
       }
+      files: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          daily_log_id: string | null
+          id: string
+          job_id: string
+          mime_type: string
+          organization_id: string
+          size_bytes: number
+          storage_path: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          daily_log_id?: string | null
+          id?: string
+          job_id: string
+          mime_type: string
+          organization_id: string
+          size_bytes: number
+          storage_path: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          daily_log_id?: string | null
+          id?: string
+          job_id?: string
+          mime_type?: string
+          organization_id?: string
+          size_bytes?: number
+          storage_path?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "files_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "files_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       invoice_lines: {
         Row: {
           amount_cents: number
@@ -942,6 +1000,91 @@ export type Database = {
             columns: ["organization_id", "job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      job_expenses: {
+        Row: {
+          amount_cents: number
+          cost_code_id: string | null
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          job_id: string
+          organization_id: string
+          receipt_file_id: string | null
+          spent_on: string
+          updated_at: string
+          vendor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          cost_code_id?: string | null
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          job_id: string
+          organization_id: string
+          receipt_file_id?: string | null
+          spent_on: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          cost_code_id?: string | null
+          cost_type?: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          job_id?: string
+          organization_id?: string
+          receipt_file_id?: string | null
+          spent_on?: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_expenses_organization_id_cost_code_id_fkey"
+            columns: ["organization_id", "cost_code_id"]
+            isOneToOne: false
+            referencedRelation: "cost_codes"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "job_expenses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_expenses_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "job_expenses_organization_id_job_id_receipt_file_id_fkey"
+            columns: ["organization_id", "job_id", "receipt_file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "job_id", "id"]
+          },
+          {
+            foreignKeyName: "job_expenses_organization_id_vendor_id_fkey"
+            columns: ["organization_id", "vendor_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
             referencedColumns: ["organization_id", "id"]
           },
         ]

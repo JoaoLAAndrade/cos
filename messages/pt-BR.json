@@ -520,7 +520,34 @@
     }
   },
   "expenses": {
-    "title": "Despesas"
+    "title": "Despesas",
+    "new": "Nova despesa",
+    "spentOn": "Data",
+    "amount": "Valor (USD)",
+    "description": "Descrição",
+    "costType": "Tipo de custo",
+    "costCode": "Cost code",
+    "noCostCode": "Sem cost code",
+    "vendor": "Fornecedor ou subempreiteiro",
+    "noVendor": "Não informado",
+    "receipt": "Recibo (foto ou PDF)",
+    "save": "Salvar despesa",
+    "saving": "Salvando...",
+    "delete": "Excluir despesa",
+    "total": "Total gasto",
+    "none": "Nenhuma despesa ainda.",
+    "errors": {
+      "nonPositive": "Digite um valor maior que zero.",
+      "invalidDate": "Confira a data.",
+      "descriptionRequired": "Descreva a despesa.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "fileType": "Use uma foto JPG, PNG ou WebP, ou um PDF.",
+      "fileTooLarge": "O arquivo é maior que 5 MB.",
+      "uploadFailed": "Não foi possível enviar o arquivo. Tente de novo.",
+      "forbidden": "Só um dono ou administrador pode fazer isso.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "costing": {
     "title": "Custos da obra"

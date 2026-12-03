@@ -520,7 +520,34 @@
     }
   },
   "expenses": {
-    "title": "Expenses"
+    "title": "Expenses",
+    "new": "New expense",
+    "spentOn": "Date",
+    "amount": "Amount (USD)",
+    "description": "Description",
+    "costType": "Cost type",
+    "costCode": "Cost code",
+    "noCostCode": "No cost code",
+    "vendor": "Vendor or sub",
+    "noVendor": "Not informed",
+    "receipt": "Receipt (photo or PDF)",
+    "save": "Save expense",
+    "saving": "Saving...",
+    "delete": "Delete expense",
+    "total": "Total spent",
+    "none": "No expenses yet.",
+    "errors": {
+      "nonPositive": "Enter an amount greater than zero.",
+      "invalidDate": "Check the date.",
+      "descriptionRequired": "Describe the expense.",
+      "invalidInput": "Check the values and try again.",
+      "fileType": "Use a JPG, PNG or WebP photo, or a PDF.",
+      "fileTooLarge": "The file is larger than 5 MB.",
+      "uploadFailed": "The file could not be uploaded. Try again.",
+      "forbidden": "Only an owner or admin can do this.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "costing": {
     "title": "Job costing"
