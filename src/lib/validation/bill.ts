@@ -34,15 +34,35 @@ const ERRORS: Record<string, string> = {
   paidOn: "invalidDate",
 };
 
-function parse<S extends z.ZodType>(schema: S, form: FormData, names: string[]): { ok: true; input: z.output<S> } | { ok: false; error: string } {
+function parse<S extends z.ZodType>(
+  schema: S,
+  form: FormData,
+  names: string[],
+  errors: Record<string, string> = ERRORS,
+): { ok: true; input: z.output<S> } | { ok: false; error: string } {
   const text = (name: string) => String(form.get(name) ?? "");
   const values = Object.fromEntries(names.map((name) => [name, text(name)]));
   const parsed = schema.safeParse({ ...values, amountCents: parseUSD(text("amount")) ?? 0 });
   if (parsed.success) return { ok: true, input: parsed.data };
-  return { ok: false, error: ERRORS[String(parsed.error.issues[0].path[0])] ?? "invalidInput" };
+  return { ok: false, error: errors[String(parsed.error.issues[0].path[0])] ?? "invalidInput" };
 }
 
 export const parseBillForm = (form: FormData) =>
   parse(billSchema, form, ["contactId", "purchaseOrderId", "costType", "costCodeId", "vendorRef", "billDate", "dueOn", "fileId"]);
+
+// A bill sent through the portal: against an order, or loose on a job. One value
+// ("po:<id>" or "job:<id>"), which the server only uses to search the contact's
+// own orders.
+export const portalBillSchema = z.object({
+  against: z
+    .templateLiteral([z.enum(["po", "job"]), ":", z.uuid()])
+    .transform((value) => ({ kind: value.slice(0, value.indexOf(":")) as "po" | "job", id: value.slice(value.indexOf(":") + 1) })),
+  vendorRef: z.string().trim().min(1).max(100),
+  billDate: z.iso.date(),
+  amountCents: z.int().positive(),
+});
+
+export const parsePortalBillForm = (form: FormData) =>
+  parse(portalBillSchema, form, ["against", "vendorRef", "billDate"], { ...ERRORS, against: "againstRequired", vendorRef: "numberRequired" });
 
 export const parseBillPaymentForm = (form: FormData) => parse(billPaymentSchema, form, ["method", "paidOn", "reference"]);

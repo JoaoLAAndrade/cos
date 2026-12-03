@@ -4,8 +4,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   // The development badge sits on top of the phone navigation bar.
   devIndicators: false,
-  // A 1 MB logo plus the form around it is larger than the 1 MB default.
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // Files a portal visitor sends (up to 4 MB, PORTAL_MAX_BYTES) plus the form
+  // around them. The host cuts any request above 4.5 MB anyway.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import en from "../../messages/en.json";
 import ptBR from "../../messages/pt-BR.json";
 import { canonicalHash } from "../../src/lib/documents/snapshot";
 import { buildPurchaseOrderSnapshot } from "../../src/lib/purchasing/snapshot";
 import type { Database } from "../../src/lib/supabase/database.types";
+import { generateToken, hashToken } from "../../src/lib/tokens";
 import { addToOrg, createTestUser, createTestUserWithOrg, db, signIn, type TestUser } from "./helpers";
 
 type Tables = Database["public"]["Tables"];
@@ -170,4 +172,73 @@ test("a sub opens the portal link, sees only their own work and signs the order;
   expect(await vendor.content()).not.toMatch(/Sand floors|Floor Guys|Portal Co/);
   expect((await vendor.request.get(`${url}/po/${a.poId}/pdf`)).status()).toBe(404);
   await vendor.context().close();
+});
+
+test("a sub sends a bill and a COI through the link; both wait for the office", async ({ page, browser }) => {
+  const { orgId, a } = await company();
+  const client = db();
+  const token = generateToken();
+  await row(
+    client.from("vendor_portal_links").insert({ organization_id: orgId, contact_id: a.contactId, token_hash: hashToken(token), expires_at: new Date(Date.now() + 86_400_000).toISOString() }).select("id").single(),
+  );
+  // With a W-9 on file, only the insurance still blocks payment.
+  await row(
+    client
+      .from("contact_compliance_documents")
+      .insert({ organization_id: orgId, contact_id: a.contactId, kind: "w9", storage_path: `${orgId}/${a.contactId}/${randomUUID()}.pdf`, received_on: "2026-12-01", status: "accepted", legal_name: "Floor Guys LLC", tax_classification: "llc_s", tin_type: "ein", tin_last4: "4321" })
+      .select("id")
+      .single(),
+  );
+
+  const vendor = await browser.newContext({ viewport: PHONE }).then((context) => context.newPage());
+  await vendor.goto(`/v/${token}`);
+  const upload = portal.upload;
+  // 3 MB goes through; the original name, with a TIN in it, goes nowhere.
+  const pdf = (size: number) => ({ name: "w9 123-45-6789.pdf", mimeType: "application/pdf", buffer: Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(size)]) });
+
+  await vendor.getByText(upload.billTitle, { exact: true }).click();
+  const bill = vendor.getByRole("form", { name: upload.billTitle });
+  await bill.getByLabel(upload.against).selectOption(`po:${a.poId}`);
+  await bill.getByLabel(upload.number).fill("INV-77");
+  await bill.getByLabel(upload.amount).fill("500.00");
+  await bill.getByLabel(upload.file).setInputFiles(pdf(4 * 1024 * 1024 + 1));
+  await bill.getByRole("button", { name: upload.sendBill }).click();
+  await expect(bill.getByRole("alert")).toHaveText(upload.errors.fileTooLarge);
+  await bill.getByLabel(upload.file).setInputFiles(pdf(3 * 1024 * 1024));
+  await bill.getByRole("button", { name: upload.sendBill }).click();
+  await expect(vendor.getByText(upload.billSent)).toBeVisible();
+  const mine = vendor.getByTestId("portal-bills").getByRole("listitem").filter({ hasText: "INV-77" });
+  await expect(mine).toContainText("$500.00");
+  await expect(mine).toContainText(portal.billStatus.submitted);
+
+  await vendor.getByText(upload.coiTitle, { exact: true }).click();
+  const coi = vendor.getByRole("form", { name: upload.coiTitle });
+  await coi.getByLabel(en.contacts.compliance.expiresOn).fill("2030-01-31");
+  await coi.getByLabel(upload.file).setInputFiles(pdf(100));
+  await coi.getByRole("button", { name: upload.sendCoi }).click();
+  await expect(vendor.getByText(upload.documentSent)).toBeVisible();
+  await fits(vendor);
+  await vendor.context().close();
+
+  const user = track(await createTestUser());
+  await addToOrg(user.id, orgId, "accounting");
+  await signIn(page, user.email, user.password);
+  await expect(page.getByRole("heading", { name: "Portal Co" })).toBeVisible();
+  await page.goto("/bills");
+  const listed = page.getByTestId("bill-list").getByRole("listitem").filter({ hasText: "INV-77" });
+  await expect(listed).toContainText(en.bills.statuses.submitted);
+  await expect(listed).toContainText(en.bills.fromPortal);
+  await listed.getByRole("link").click();
+  await expect(page.getByTestId("bill-status")).toHaveText(en.bills.statuses.submitted);
+  await expect(page.getByText(en.bills.fromPortal)).toBeVisible();
+  await expect(page.getByRole("link", { name: en.bills.file })).toBeVisible();
+
+  await page.goto(`/contacts/${a.contactId}`);
+  const doc = page.getByTestId("compliance-docs").getByRole("listitem").filter({ hasText: en.contacts.compliance.coverages.general_liability });
+  await expect(doc).toContainText(en.contacts.compliance.statuses.pending_review);
+  // waiting for review does not pay
+  await expect(page.getByTestId("pay-block")).toBeVisible();
+  await doc.getByRole("button", { name: en.contacts.compliance.accept }).click();
+  await expect(doc).toContainText(en.contacts.compliance.statuses.accepted);
+  await expect(page.getByTestId("pay-block")).toHaveCount(0);
 });

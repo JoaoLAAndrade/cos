@@ -2214,6 +2214,8 @@ export type Database = {
           revoked_at: string | null
           token_hash: string
           updated_at: string
+          upload_count: number
+          upload_day: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2227,6 +2229,8 @@ export type Database = {
           revoked_at?: string | null
           token_hash: string
           updated_at?: string
+          upload_count?: number
+          upload_day?: string | null
         }
         Update: {
           contact_id?: string
@@ -2239,6 +2243,8 @@ export type Database = {
           revoked_at?: string | null
           token_hash?: string
           updated_at?: string
+          upload_count?: number
+          upload_day?: string | null
         }
         Relationships: [
           {
@@ -2434,6 +2440,7 @@ export type Database = {
         Args: { p_kind: string; p_org: string }
         Returns: string
       }
+      portal_upload_allowed: { Args: { p_link: string }; Returns: boolean }
       resolve_portal_link: { Args: { p_token_hash: string }; Returns: Json }
       revoke_portal_link: { Args: { p_contact: string }; Returns: undefined }
       seed_organization_defaults: {

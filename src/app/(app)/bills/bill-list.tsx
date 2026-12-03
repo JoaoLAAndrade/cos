@@ -5,7 +5,7 @@ import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { billMatches, type BillStatus } from "@/lib/payables/rules";
 
-export const LIST_COLUMNS = "id, vendor_ref, status, due_on, amount_cents, paid_cents, contacts(name), jobs(name)";
+export const LIST_COLUMNS = "id, vendor_ref, status, due_on, amount_cents, paid_cents, source, contacts(name), jobs(name)";
 
 type Row = {
   id: string;
@@ -14,6 +14,7 @@ type Row = {
   due_on: string | null;
   amount_cents: number;
   paid_cents: number;
+  source: "internal" | "portal";
   contacts: { name: string } | null;
   jobs: { name: string } | null;
 };
@@ -35,6 +36,7 @@ export async function BillList({ bills, today }: { bills: Row[]; today: string }
               </span>
               <span className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge variant="secondary">{t(`statuses.${bill.status}`)}</Badge>
+                {bill.source === "portal" && <Badge variant="outline">{t("fromPortal")}</Badge>}
                 {bill.due_on && (
                   <span className={late ? "font-medium text-destructive" : "text-muted-foreground"}>
                     {t(late ? "overdueSince" : "due", { date: formatDate(bill.due_on, locale) })}

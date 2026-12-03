@@ -87,6 +87,7 @@ export default async function BillPage({ params }: PageProps<"/bills/[billId]">)
       </Link>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" data-testid="bill-status">{t(`statuses.${bill.status}`)}</Badge>
+        {bill.source === "portal" && <Badge variant="outline">{t("fromPortal")}</Badge>}
         <span className="ml-auto text-xl font-semibold tabular-nums">{usd(bill.amount_cents)}</span>
       </div>
       <h1 className="text-2xl font-semibold break-words">

@@ -45,7 +45,7 @@ export async function portalView(orgId: string, contactId: string) {
     admin.from("contacts").select("name").eq("organization_id", orgId).eq("id", contactId).single(),
     admin
       .from("purchase_orders")
-      .select("id, number, kind, status, snapshot")
+      .select("id, job_id, number, kind, status, snapshot")
       .eq("organization_id", orgId)
       .eq("contact_id", contactId)
       .in("status", [...PORTAL_ORDER_STATUSES])

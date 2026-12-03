@@ -4,10 +4,15 @@ import { documentMetadata, InvalidLink, Notice } from "@/components/public-docum
 import { formatDate, formatQty, formatUSD } from "@/lib/format";
 import { type AppLocale, LOCALES, parseLocale } from "@/lib/locale";
 import { documentTexts, fill } from "@/lib/pdf/layout";
+import { billOptions } from "@/lib/portal/rules";
 import { portalOrder, portalView, resolvePortal } from "@/lib/portal/server";
-import { addressLines } from "@/lib/proposals/rules";
+import { addressLines, todayIn } from "@/lib/proposals/rules";
 import { type PurchaseOrder, snapshotOf } from "@/lib/purchasing/server";
 import { loadLogo } from "@/lib/signing/server";
+import en from "../../../../messages/en.json";
+import ptBR from "../../../../messages/pt-BR.json";
+import { BillForm } from "./bill-form";
+import { PortalCoiForm, PortalW9Form } from "./compliance-form";
 import { PoAcceptForm } from "./po-accept-form";
 
 export async function generateMetadata({ searchParams }: PageProps<"/v/[token]">): Promise<Metadata> {
@@ -16,6 +21,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/v/[token]">
 }
 
 const card = "flex flex-col gap-1 rounded-lg border p-3";
+// The field names of a W-9 and a COI are those of the office screen.
+const complianceLabels = { en: en.contacts.compliance, "pt-BR": ptBR.contacts.compliance };
 
 export default async function PortalPage({ params, searchParams }: PageProps<"/v/[token]">) {
   const { token } = await params;
@@ -36,6 +43,14 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
     if (task.due_on) return fill(t.portal.due, { date: date(task.due_on) });
     return task.start_on && fill(t.portal.starts, { date: date(task.start_on) });
   };
+
+  const today = todayIn("America/New_York", new Date());
+  const labels = complianceLabels[language];
+  const uploadTexts = { ...t.portal.upload, errors: { ...labels.errors, ...t.portal.upload.errors } };
+  const options = billOptions(
+    view.orders.map((o) => ({ id: o.id, jobId: o.job_id, number: o.number, jobName: snapshotOf(o).job.name })),
+    t.portal.upload,
+  );
 
   return (
     <main lang={language} className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 pb-12 break-words">
@@ -109,6 +124,17 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
                 </li>
               ))}
             </ul>
+            {options.length > 0 ? (
+              <BillForm token={token} today={today} options={options} texts={uploadTexts} />
+            ) : (
+              <p className="text-sm text-muted-foreground">{t.portal.upload.noOrderToBill}</p>
+            )}
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">{t.portal.upload.documentsTitle}</h2>
+            <PortalW9Form token={token} today={today} labels={labels} texts={uploadTexts} />
+            <PortalCoiForm token={token} today={today} labels={labels} texts={uploadTexts} />
           </section>
 
           <section className="flex flex-col gap-2">
