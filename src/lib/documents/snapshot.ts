@@ -24,6 +24,8 @@ export type ProposalSnapshot = {
   areas: { name: string; lines: ClientLine[] }[];
   looseLines: ClientLine[];
   totals: { subtotalCents: Cents; taxCents: Cents; totalCents: Cents };
+  /** `linesHash` of the lines the document was made from; the database compares it with its own. */
+  linesHash: string;
   depositBp: number;
   terms: string | null;
 };
@@ -84,6 +86,11 @@ function addDays(date: string, days: number): string {
 
 const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder;
 
+/** Hash of what each line says, in the order given. public.lines_hash computes the same. */
+export function linesHash(lines: readonly Pick<ClientLine, "description" | "qty" | "unit" | "unitPriceCents">[]): string {
+  return canonicalHash(lines.map((l) => ({ description: l.description, qty: l.qty, unit: l.unit, unitPriceCents: l.unitPriceCents })));
+}
+
 function clientLine(l: ChangeOrderInput["lines"][number]): ClientLine {
   return { description: l.description, qty: l.qty, unit: l.unit, unitPriceCents: l.unitPriceCents, amountCents: l.priceCents };
 }
@@ -101,6 +108,8 @@ function documentBase(input: ProposalInput | ChangeOrderInput) {
     issuedOn: input.issuedOn,
     validUntil: addDays(input.issuedOn, input.validDays),
     totals: { subtotalCents: totals.priceCents, taxCents: totals.taxCents, totalCents: totals.totalCents },
+    // stable sort: lines with the same position keep the order they were read in
+    linesHash: linesHash([...input.lines].sort(bySortOrder)),
     terms: input.terms,
   };
 }

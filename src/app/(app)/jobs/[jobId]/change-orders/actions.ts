@@ -224,7 +224,7 @@ export async function sendChangeOrder(coId: string): Promise<ActionResult & { ur
   const [org, job, lines] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", orgId).single(),
     supabase.from("jobs").select("*, contacts(*)").eq("organization_id", orgId).eq("id", order.job_id).single(),
-    supabase.from("change_order_lines").select("*").eq("organization_id", orgId).eq("change_order_id", coId).order("sort_order").order("created_at"),
+    supabase.from("change_order_lines").select("*").eq("organization_id", orgId).eq("change_order_id", coId).order("sort_order").order("created_at").order("id"),
   ]);
   if (org.error || job.error || lines.error || !job.data.contacts) return failed("generic");
   if (job.data.status !== "sold" && job.data.status !== "in_progress") return failed("jobNotSold");

@@ -2,6 +2,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import type { Capability } from "../../src/lib/auth/permissions";
 import { APP_ROLES, type AppRole } from "../../src/lib/auth/members";
+import { linesHash } from "../../src/lib/documents/snapshot";
 import { asService, asUser, createUser } from "./harness";
 
 export type Seed = Awaited<ReturnType<typeof seedOrgWithRoles>>;
@@ -44,7 +45,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     const proposalId = await add(
       "proposals",
       "job_id, estimate_id, number, snapshot, document_hash, public_token_hash, expires_at",
-      `$2, $3, 'PRO-1', '{"number":"PRO-1","language":"en","totals":{"subtotalCents":0}}', $4, $4, now() + interval '1 day'`,
+      `$2, $3, 'PRO-1', '{"number":"PRO-1","language":"en","totals":{"subtotalCents":0},"linesHash":"${linesHash([])}"}', $4, $4, now() + interval '1 day'`,
       [jobId, proposedId, HASH],
     );
     const signatureId = await add(

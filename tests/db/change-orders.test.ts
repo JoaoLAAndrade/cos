@@ -45,12 +45,12 @@ const LINES: LineSpec[] = [
 const insertOrder = (org: string, job: string) =>
   one("insert into public.change_orders (organization_id, job_id, title, description) values ($1, $2, 'Bathroom', 'Add tile') returning id", [org, job]);
 
-const insertLine = (org: string, order: string, [description, costType, cost, price, taxable]: LineSpec) =>
+const insertLine = (org: string, order: string, [description, costType, cost, price, taxable]: LineSpec, sortOrder = 0) =>
   db.query(
     `insert into public.change_order_lines (organization_id, change_order_id, cost_type, description, unit, qty_mode,
-       manual_qty, qty, unit_cost_cents, markup_bp, unit_price_cents, cost_cents, price_cents, taxable)
-     values ($1, $2, $3, $4, 'each', 'manual', 1, 1, $5, 0, $6, $5, $6, $7)`,
-    [org, order, costType, description, cost, price, taxable],
+       manual_qty, qty, unit_cost_cents, markup_bp, unit_price_cents, cost_cents, price_cents, taxable, sort_order)
+     values ($1, $2, $3, $4, 'each', 'manual', 1, 1, $5, 0, $6, $5, $6, $7, $8)`,
+    [org, order, costType, description, cost, price, taxable, sortOrder],
   );
 
 const snapshotOf = (number: string, lines: LineSpec[]) =>
@@ -77,7 +77,7 @@ const draft = async (o: { job?: string; lines?: LineSpec[] } = {}) => {
   const lines = o.lines ?? LINES;
   const order = await asUser(db, alice, async () => {
     const id = await insertOrder(orgA, job);
-    for (const line of lines) await insertLine(orgA, id, line);
+    for (const [sortOrder, line] of lines.entries()) await insertLine(orgA, id, line, sortOrder);
     return id;
   });
   const number = (await rows<{ number: string }>("select number from public.change_orders where id = $1", [order]))[0].number;
@@ -241,6 +241,32 @@ describe("change orders", () => {
       await expect(db.query("update public.change_orders set status = 'sent' where id = $1", [d.order])).rejects.toThrow(/does not match|check constraint/);
     });
     expect(await statusOf(d.order)).toBe("draft");
+  });
+
+  it("same subtotal but edited description is rejected", async () => {
+    const d = await draft();
+    await asUser(db, alice, () => db.query("update public.change_order_lines set description = 'Cheaper tile' where change_order_id = $1 and sort_order = 0", [d.order]));
+    await asService(db, async () => {
+      await expect(send(d.order, d.snapshot, hashToken(generateToken()))).rejects.toThrow(/does not match/);
+    });
+    expect(await statusOf(d.order)).toBe("draft");
+  });
+
+  it("editing a CO line bumps change_orders.updated_at", async () => {
+    const d = await draft();
+    const stamp = async () =>
+      (await rows<{ at: string }>("select updated_at::text as at from public.change_orders where id = $1", [d.order]))[0].at;
+    const seen = new Set([await stamp()]);
+    for (const sql of [
+      "update public.change_order_lines set description = 'x' where change_order_id = $1 and sort_order = 0",
+      "delete from public.change_order_lines where change_order_id = $1 and sort_order = 1",
+    ]) {
+      await asUser(db, alice, () => db.query(sql, [d.order]));
+      seen.add(await stamp());
+    }
+    await asUser(db, alice, () => insertLine(orgA, d.order, LINES[1], 1));
+    seen.add(await stamp());
+    expect(seen.size).toBe(4);
   });
 
   it("a sent or signed change order is frozen, even for the server", async () => {

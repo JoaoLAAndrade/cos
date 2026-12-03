@@ -31,6 +31,7 @@ export const proposal = (): ProposalSnapshot => ({
   ],
   looseLines: [{ description: "Haul away debris", qty: 1, unit: "each", unitPriceCents: 4020, amountCents: 4020 }],
   totals: { subtotalCents: 150000, taxCents: 7000, totalCents: 157000 },
+  linesHash: "0".repeat(64),
   depositBp: 5000,
   terms: "Work starts after the deposit is received. Payment is due as invoiced.",
 });
@@ -42,6 +43,7 @@ export const changeOrder = (): ChangeOrderSnapshot => ({
   issuedOn: "2026-12-10",
   validUntil: "2027-01-09",
   description: "Add a closet in the hallway.",
+  linesHash: "0".repeat(64),
   looseLines: [{ description: "Extra closet", qty: 40, unit: "sqft", unitPriceCents: 3000, amountCents: 120000 }],
   totals: { subtotalCents: 120000, taxCents: 0, totalCents: 120000 },
   terms: null,

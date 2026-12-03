@@ -1639,6 +1639,16 @@ export type Database = {
         Returns: string
       }
       duplicate_estimate: { Args: { p_estimate: string }; Returns: string }
+      issue_proposal: {
+        Args: {
+          p_document_hash: string
+          p_estimate: string
+          p_expires_at: string
+          p_snapshot: Json
+          p_token_hash: string
+        }
+        Returns: string
+      }
       job_cost_budget: {
         Args: { p_job: string }
         Returns: {
@@ -1652,6 +1662,7 @@ export type Database = {
           unit_cost_cents: number
         }[]
       }
+      lines_hash: { Args: { p_lines: Json }; Returns: string }
       member_names: {
         Args: { p_org: string }
         Returns: {

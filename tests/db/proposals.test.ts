@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import en from "../../messages/en.json";
 import ptBR from "../../messages/pt-BR.json";
-import { buildProposalSnapshot, canonicalHash, type ProposalSnapshot } from "../../src/lib/documents/snapshot";
+import { buildProposalSnapshot, canonicalHash, linesHash, type ProposalSnapshot } from "../../src/lib/documents/snapshot";
 import { depositAmount } from "../../src/lib/invoicing/calc";
 import { generateToken, hashToken } from "../../src/lib/tokens";
 import { asAnon, asService, asUser, createTestDb, createUser } from "./harness";
@@ -37,12 +37,12 @@ const LINES: LineSpec[] = [
 const addEstimate = (org: string, job: string, lines: LineSpec[] = LINES) =>
   asService(db, async () => {
     const estimate = await one("insert into public.estimates (organization_id, job_id) values ($1, $2) returning id", [org, job]);
-    for (const [description, costType, cents, taxable] of lines) {
+    for (const [sortOrder, [description, costType, cents, taxable]] of lines.entries()) {
       await db.query(
         `insert into public.estimate_lines (organization_id, estimate_id, cost_type, description, unit, qty_mode,
-           manual_qty, qty, unit_cost_cents, markup_bp, unit_price_cents, cost_cents, price_cents, taxable)
-         values ($1, $2, $3, $4, 'each', 'manual', 1, 1, $5, 0, $5, $5, $5, $6)`,
-        [org, estimate, costType, description, cents, taxable],
+           manual_qty, qty, unit_cost_cents, markup_bp, unit_price_cents, cost_cents, price_cents, taxable, sort_order)
+         values ($1, $2, $3, $4, 'each', 'manual', 1, 1, $5, 0, $5, $5, $5, $6, $7)`,
+        [org, estimate, costType, description, cents, taxable, sortOrder],
       );
     }
     return estimate;
@@ -339,6 +339,77 @@ describe("proposals", () => {
     for (const table of ["proposals", "signatures"]) {
       await expect(asAnon(db, () => db.query(`select * from public.${table}`))).rejects.toThrow(DENIED);
     }
+  });
+});
+
+describe("issue_proposal", () => {
+  const issue = (userId: string, estimate: string, s: ProposalSnapshot, tokenHash: string) =>
+    asUser(db, userId, () =>
+      one("select public.issue_proposal($1, $2, $3, $4, now() + interval '30 days') as id", [estimate, JSON.stringify(s), canonicalHash(s), tokenHash]),
+    );
+  const proposalsOf = (job: string) =>
+    rows("select id, status from public.proposals where job_id = $1 order by created_at", [job]);
+  const nextSnapshot = async (lines: LineSpec[] = LINES) => {
+    const number = await asService(db, () => one("select public.next_document_number($1, 'proposal') as id", [orgA]));
+    return snapshotOf(number, 700, lines, "en", 5000);
+  };
+
+  it("issue_proposal revokes the open proposal and inserts the new one", async () => {
+    const p = await propose();
+    const id = await issue(alice, p.estimate, await nextSnapshot(), hashToken(generateToken()));
+    expect(await proposalsOf(p.job)).toEqual([{ id: p.proposal, status: "revoked" }, { id, status: "sent" }]);
+    expect(await rows("select organization_id, estimate_id, language, created_by from public.proposals where id = $1", [id])).toEqual([
+      { organization_id: orgA, estimate_id: p.estimate, language: "en", created_by: alice },
+    ]);
+  });
+
+  it("issue_proposal keeps old link when insert fails", async () => {
+    const p = await propose();
+    await expect(issue(alice, p.estimate, await nextSnapshot([LINES[0]]), hashToken(generateToken()))).rejects.toThrow(/does not match/);
+    expect(await proposalsOf(p.job)).toEqual([{ id: p.proposal, status: "sent" }]);
+    expect((await accept(p.hash)).status).toBe("accepted");
+  });
+
+  it("same subtotal but edited description is rejected", async () => {
+    const job = await createJob(alice, orgA);
+    const estimate = await addEstimate(orgA, job);
+    const seen = await nextSnapshot();
+    await asService(db, () => db.query("update public.estimate_lines set description = 'LVP removal' where estimate_id = $1 and sort_order = 1", [estimate]));
+    await expect(issue(alice, estimate, seen, hashToken(generateToken()))).rejects.toThrow(/does not match/);
+    expect(await proposalsOf(job)).toEqual([]);
+    const unhashed = { ...seen, linesHash: undefined } as unknown as ProposalSnapshot;
+    await expect(issue(alice, estimate, unhashed, hashToken(generateToken()))).rejects.toThrow(/does not match/);
+  });
+
+  it("issue_proposal refuses another company, anon and an unknown estimate", async () => {
+    const p = await propose();
+    const s = await nextSnapshot();
+    await expect(issue(bob, p.estimate, s, hashToken(generateToken()))).rejects.toThrow(/permission denied/);
+    await expect(issue(alice, p.job, s, hashToken(generateToken()))).rejects.toThrow(/permission denied/);
+    await expect(
+      asAnon(db, () => db.query("select public.issue_proposal($1, '{}', 'x', 'y', now())", [p.estimate])),
+    ).rejects.toThrow(DENIED);
+    expect(await proposalsOf(p.job)).toEqual([{ id: p.proposal, status: "sent" }]);
+  });
+});
+
+describe("lines_hash", () => {
+  it("lines_hash equals lib canonicalHash", async () => {
+    const lines = [
+      { description: 'Quote " back \\ slash / tab\t new\nline \r \b \f \u0001 \u001f \u007f \u2028', qty: 1, unit: "each", unitPriceCents: 0 },
+      { description: "Piso de madeira — instalação 😀 <b>&", qty: 1234.5, unit: "sqft", unitPriceCents: 9_000_000_000_000 },
+      { description: "  spaces kept  ", qty: 0.001, unit: "lf", unitPriceCents: 7 },
+      { description: "Zero", qty: 0, unit: "each", unitPriceCents: 100 },
+    ] as const;
+    // numeric(12,3), as the columns send it: trailing zeros must not change the hash
+    const [{ r }] = await rows<{ r: string }>(
+      `select public.lines_hash(jsonb_agg(jsonb_set(e.line, '{qty}', to_jsonb((e.line ->> 'qty')::numeric(12,3))) order by e.n)) as r
+       from jsonb_array_elements($1::jsonb) with ordinality as e (line, n)`,
+      [JSON.stringify(lines)],
+    );
+    expect(r).toBe(linesHash(lines));
+    expect(r).toBe(canonicalHash(lines.map(({ description, qty, unit, unitPriceCents }) => ({ description, qty, unit, unitPriceCents }))));
+    expect(await rows("select public.lines_hash('[]') as r")).toEqual([{ r: canonicalHash([]) }]);
   });
 });
 

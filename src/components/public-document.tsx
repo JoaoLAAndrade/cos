@@ -40,7 +40,7 @@ export function InvalidLink() {
 
 type Props = {
   /** Any client document: only what all of them have. */
-  snapshot: Omit<ChangeOrderSnapshot, "description" | "validUntil"> & { validUntil?: string };
+  snapshot: Omit<ChangeOrderSnapshot, "description" | "validUntil" | "linesHash"> & { validUntil?: string };
   title: string;
   /** Replaces the "date · valid until" line. */
   dates?: string;

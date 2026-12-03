@@ -23,7 +23,7 @@ export async function generateProposal(estimateId: string): Promise<ActionResult
   const membership = await getMembership();
   const denied = assertCapability(membership, "sales.write");
   if (denied) return denied;
-  const { orgId, userId } = membership;
+  const { orgId } = membership;
   if (!isUuid(estimateId)) return failed("invalidInput");
 
   // Everything is read as the user, so another company's estimate is not found.
@@ -44,7 +44,7 @@ export async function generateProposal(estimateId: string): Promise<ActionResult
     supabase.from("organizations").select("*").eq("id", orgId).single(),
     supabase.from("jobs").select("*, contacts(*)").eq("organization_id", orgId).eq("id", jobId).single(),
     supabase.from("estimate_areas").select("*").eq("organization_id", orgId).eq("estimate_id", estimateId),
-    supabase.from("estimate_lines").select("*").eq("organization_id", orgId).eq("estimate_id", estimateId).order("sort_order").order("created_at"),
+    supabase.from("estimate_lines").select("*").eq("organization_id", orgId).eq("estimate_id", estimateId).order("sort_order").order("created_at").order("id"),
     supabase.from("budgets").select("id").eq("organization_id", orgId).eq("job_id", jobId).limit(1),
   ]);
   if (newer.error || org.error || job.error || areas.error || lines.error || budget.error || !job.data.contacts) return failed("generic");
@@ -52,8 +52,7 @@ export async function generateProposal(estimateId: string): Promise<ActionResult
   if (budget.data.length > 0) return failed("alreadySold");
   if (lines.data.length === 0) return failed("noLines");
 
-  const admin = createAdminSupabase();
-  const next = await admin.rpc("next_document_number", { p_org: orgId, p_kind: "proposal" });
+  const next = await createAdminSupabase().rpc("next_document_number", { p_org: orgId, p_kind: "proposal" });
   if (next.error) return failed("generic");
 
   const snapshot = buildProposalSnapshot(
@@ -71,21 +70,14 @@ export async function generateProposal(estimateId: string): Promise<ActionResult
     ),
   );
 
-  const revoked = await admin.from("proposals").update({ status: "revoked" }).eq("organization_id", orgId).eq("job_id", jobId).eq("status", "sent");
-  if (revoked.error) return failed("generic");
-
   const token = generateToken();
-  const { error } = await admin.from("proposals").insert({
-    organization_id: orgId,
-    job_id: jobId,
-    estimate_id: estimateId,
-    number: snapshot.number,
-    language: snapshot.language,
-    snapshot: snapshot as unknown as NonNullable<Json>,
-    document_hash: canonicalHash(snapshot),
-    public_token_hash: hashToken(token),
-    expires_at: endOfDayIn(snapshot.validUntil, org.data.timezone).toISOString(),
-    created_by: userId,
+  // One transaction: the open link of the job stops working only if the new one is made.
+  const { error } = await supabase.rpc("issue_proposal", {
+    p_estimate: estimateId,
+    p_snapshot: snapshot as unknown as NonNullable<Json>,
+    p_document_hash: canonicalHash(snapshot),
+    p_token_hash: hashToken(token),
+    p_expires_at: endOfDayIn(snapshot.validUntil, org.data.timezone).toISOString(),
   });
   revalidatePath("/jobs", "layout");
   if (error) return failed("generic");
