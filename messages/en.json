@@ -17,8 +17,7 @@
     }
   },
   "nav": {
-    "title": "Navigation",
-    "comingSoon": "This screen is coming soon."
+    "title": "Navigation"
   },
   "auth": {
     "title": "Sign in",
@@ -570,7 +569,29 @@
     "rowOver": "Over budget"
   },
   "dailyLogs": {
-    "title": "Daily logs"
+    "title": "Daily logs",
+    "new": "New daily log",
+    "date": "Date",
+    "body": "What happened today",
+    "addPhotos": "Add photos",
+    "removePhoto": "Remove",
+    "photo": "Photo {number}",
+    "save": "Save log",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "edit": "Edit",
+    "delete": "Delete log",
+    "none": "No daily logs yet.",
+    "errors": {
+      "invalidDate": "Check the date.",
+      "bodyRequired": "Write what happened.",
+      "invalidInput": "Check the values and try again.",
+      "fileType": "Use a JPG, PNG or WebP photo.",
+      "fileTooLarge": "The photo is larger than 5 MB.",
+      "uploadFailed": "The photo could not be uploaded. Try again.",
+      "forbidden": "Only the author, an owner or an admin can do this.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "documents": {
     "depositLine": "Deposit",

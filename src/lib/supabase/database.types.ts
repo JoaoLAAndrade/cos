@@ -529,6 +529,58 @@ export type Database = {
           },
         ]
       }
+      daily_logs: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          job_id: string
+          log_date: string
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id: string
+          log_date?: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id?: string
+          log_date?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_logs_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       document_counters: {
         Row: {
           created_at: string
@@ -841,6 +893,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "files_organization_id_job_id_daily_log_id_fkey"
+            columns: ["organization_id", "job_id", "daily_log_id"]
+            isOneToOne: false
+            referencedRelation: "daily_logs"
+            referencedColumns: ["organization_id", "job_id", "id"]
           },
           {
             foreignKeyName: "files_organization_id_job_id_fkey"

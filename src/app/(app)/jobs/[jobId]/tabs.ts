@@ -1,4 +1,4 @@
-// `key` names the label under jobs.tabs. A task that builds a tab adds its own folder, which wins over [tab].
+// `key` names the label under jobs.tabs. Each tab has its own folder.
 export const JOB_TABS = [
   { slug: "estimate", key: "estimate" },
   { slug: "proposal", key: "proposal" },

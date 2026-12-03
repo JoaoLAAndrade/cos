@@ -17,8 +17,7 @@
     }
   },
   "nav": {
-    "title": "Navegação",
-    "comingSoon": "Esta tela chega em breve."
+    "title": "Navegação"
   },
   "auth": {
     "title": "Entrar",
@@ -570,7 +569,29 @@
     "rowOver": "Estourou"
   },
   "dailyLogs": {
-    "title": "Diário de obra"
+    "title": "Diário de obra",
+    "new": "Novo registro",
+    "date": "Data",
+    "body": "O que aconteceu hoje",
+    "addPhotos": "Adicionar fotos",
+    "removePhoto": "Tirar",
+    "photo": "Foto {number}",
+    "save": "Salvar registro",
+    "saveChanges": "Salvar alterações",
+    "saving": "Salvando...",
+    "edit": "Editar",
+    "delete": "Excluir registro",
+    "none": "Nenhum registro ainda.",
+    "errors": {
+      "invalidDate": "Confira a data.",
+      "bodyRequired": "Escreva o que aconteceu.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "fileType": "Use uma foto JPG, PNG ou WebP.",
+      "fileTooLarge": "A foto é maior que 5 MB.",
+      "uploadFailed": "Não foi possível enviar a foto. Tente de novo.",
+      "forbidden": "Só o autor, um dono ou um administrador pode fazer isso.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "documents": {
     "depositLine": "Sinal",
