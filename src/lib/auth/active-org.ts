@@ -1,13 +1,14 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { AppRole } from "./members";
+import { assertCapability, can, type Capability } from "./permissions";
 import { pickActiveOrg } from "./pick-org";
 import { requireUser } from "./session";
 
-export { requireUser };
+export { assertCapability, requireUser };
 
 export const ORG_COOKIE = "cos_org";
 
@@ -48,3 +49,10 @@ export const getMembership = cache(async (): Promise<Membership> => {
   if (error) throw new Error(`membership unavailable: ${error.message}`);
   return { orgId, userId, role: data.role };
 });
+
+/** For pages: the membership, or a 404 when the role lacks the capability. */
+export async function requireCapability(cap: Capability): Promise<Membership> {
+  const membership = await getMembership();
+  if (!can(membership.role, cap)) notFound();
+  return membership;
+}
