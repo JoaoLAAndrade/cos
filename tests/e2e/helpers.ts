@@ -51,6 +51,7 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
           continue;
         }
         check((await client.from("proposals").delete().eq("organization_id", organization_id)).error);
+        check((await client.from("change_orders").delete().eq("organization_id", organization_id)).error);
         check((await client.from("organizations").delete().eq("id", organization_id)).error);
       }
       if (kept) check((await client.auth.admin.updateUserById(id, { ban_duration: "876000h" })).error);

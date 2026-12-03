@@ -1,5 +1,6 @@
 import { getActiveOrgId } from "@/lib/auth/active-org";
-import { pdfName, pdfResponse, signedPdf, unsignedPdf } from "@/lib/proposals/server";
+import { pdfName, signedPdf, unsignedPdf } from "@/lib/proposals/server";
+import { pdfResponse } from "@/lib/signing/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 

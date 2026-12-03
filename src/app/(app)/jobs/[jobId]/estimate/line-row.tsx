@@ -7,6 +7,7 @@ import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import type { ActionResult } from "@/lib/action-result";
 import { computeLine, followsRoom, type LineUnit, type RoomSize } from "@/lib/estimating/line";
 import { formatQty, formatUSD } from "@/lib/format";
 import type { AppLocale } from "@/lib/locale";
@@ -14,13 +15,18 @@ import { bpToPercent } from "@/lib/settings/org";
 import type { Database } from "@/lib/supabase/database.types";
 import { COST_TYPES, UNITS } from "@/lib/validation/catalog";
 import { parseLineForm, QTY_MODES } from "@/lib/validation/estimate";
-import { deleteLine, saveLine } from "./actions";
 
-export type Line = Database["public"]["Tables"]["estimate_lines"]["Row"];
+/** The columns an estimate line and a change order line have in common. */
+export type Line = Pick<
+  Database["public"]["Tables"]["estimate_lines"]["Row"],
+  | "id" | "catalog_item_id" | "cost_type" | "description" | "unit" | "qty_mode" | "manual_qty" | "qty"
+  | "unit_cost_cents" | "markup_bp" | "unit_price_cents" | "cost_cents" | "price_cents" | "taxable"
+>;
+
+export type SaveLine = (state: ActionResult | null, form: FormData) => Promise<ActionResult>;
 
 type FieldsProps = {
-  estimateId: string;
-  target: { lineId: string } | { areaId: string | null };
+  save: SaveLine;
   room: RoomSize | null;
   coverage: number | null;
   line?: Line;
@@ -28,7 +34,7 @@ type FieldsProps = {
 };
 
 /** The form of one line, with a preview of what the server will calculate. */
-export function LineForm({ estimateId, target, room, coverage, line, onSaved }: FieldsProps) {
+export function LineForm({ save, room, coverage, line, onSaved }: FieldsProps) {
   const t = useTranslations("estimates");
   const c = useTranslations("catalog");
   const locale = useLocale() as AppLocale;
@@ -69,7 +75,7 @@ export function LineForm({ estimateId, target, room, coverage, line, onSaved }: 
   return (
     <SettingsForm
       action={async (state, form) => {
-        const saved = await saveLine(estimateId, target, state, form);
+        const saved = await save(state, form);
         if (saved.ok) onSaved?.(values.description.trim());
         return saved;
       }}
@@ -164,7 +170,14 @@ export function LineForm({ estimateId, target, room, coverage, line, onSaved }: 
 }
 
 /** One priced line: the numbers in sight, the form under "edit". */
-export function LineRow({ line, room, coverage, readOnly }: { line: Line; room: RoomSize | null; coverage: number | null; readOnly: boolean }) {
+export function LineRow({ line, room, coverage, readOnly, save, remove }: {
+  line: Line;
+  room: RoomSize | null;
+  coverage: number | null;
+  readOnly: boolean;
+  save: SaveLine;
+  remove: () => Promise<ActionResult>;
+}) {
   const t = useTranslations("estimates");
   const locale = useLocale() as AppLocale;
 
@@ -184,8 +197,8 @@ export function LineRow({ line, room, coverage, readOnly }: { line: Line; room: 
         <details>
           <summary className="w-fit cursor-pointer py-1 text-sm underline">{t("editLine")}</summary>
           <div className="flex flex-col gap-3 pt-2">
-            <LineForm estimateId={line.estimate_id} target={{ lineId: line.id }} room={room} coverage={coverage} line={line} />
-            <SettingsForm action={() => deleteLine(line.id)} errors="estimates.errors" className="flex flex-col items-start gap-2">
+            <LineForm save={save} room={room} coverage={coverage} line={line} />
+            <SettingsForm action={remove} errors="estimates.errors" className="flex flex-col items-start gap-2">
               {(pending) => (
                 <Button type="submit" variant="destructive" size="sm" disabled={pending}>
                   {t("deleteLine")}

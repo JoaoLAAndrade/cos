@@ -182,6 +182,21 @@
       "invalidInput": "Confira os dados e tente de novo.",
       "notFound": "Esta obra não existe mais.",
       "generic": "Algo deu errado. Tente de novo."
+    },
+    "budget": {
+      "none": "O budget aparece aqui depois que o cliente aceita a proposta.",
+      "original": "Contrato original",
+      "changes": "Change orders aceitos",
+      "revised": "Contrato revisado",
+      "cost": "Custo",
+      "price": "Preço (sem imposto)",
+      "noCode": "Sem código de custo",
+      "changeOrder": "Change order {number}",
+      "notes": "Notas",
+      "saveNotes": "Salvar nota",
+      "saved": "Salvo.",
+      "noteTooLong": "A nota está longa demais.",
+      "generic": "Algo deu errado. Tente de novo."
     }
   },
   "catalog": {
@@ -327,7 +342,8 @@
       "readOnly": "Esta versão não pode mais ser alterada.",
       "invalidInput": "Confira os valores e tente de novo.",
       "notFound": "Este item não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "coLocked": "Este change order não pode mais ser alterado."
     }
   },
   "proposals": {
@@ -374,7 +390,54 @@
     }
   },
   "changeOrders": {
-    "title": "Aditivos"
+    "title": "Change orders",
+    "none": "Nenhum change order ainda.",
+    "needSale": "Um change order precisa de uma obra vendida, com budget.",
+    "new": "Novo change order",
+    "titleField": "Título",
+    "description": "Descrição (o cliente vê)",
+    "create": "Criar change order",
+    "details": "Editar título e descrição",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "back": "Todos os change orders",
+    "send": "Enviar para assinatura",
+    "newLink": "Gerar novo link",
+    "sendHelp": "Depois de enviar, os itens não podem mais mudar.",
+    "linkReady": "Link pronto. Envie ao cliente.",
+    "link": "Link do change order",
+    "copy": "Copiar link",
+    "copied": "Copiado.",
+    "linkHelp": "Copie agora: ele não aparece de novo. Se perder, gere um novo link.",
+    "revoke": "Revogar change order",
+    "revokeHelp": "Um change order revogado não reabre. Se precisar, crie um novo.",
+    "download": "Baixar PDF",
+    "downloadSigned": "Baixar PDF assinado",
+    "dates": "Emitido em {issued} · válido até {valid}",
+    "signedBy": "Assinado por {name} em {date}",
+    "declinedBy": "Recusado por {name} em {date}",
+    "reason": "Motivo: {reason}",
+    "totals": "Totais do change order",
+    "statuses": {
+      "draft": "Rascunho",
+      "open": "Aguardando assinatura",
+      "accepted": "Aceito",
+      "declined": "Recusado",
+      "revoked": "Revogado",
+      "expired": "Expirado"
+    },
+    "errors": {
+      "forbidden": "Só o proprietário ou um administrador pode enviar change orders.",
+      "titleRequired": "Digite um título.",
+      "noLines": "Adicione itens primeiro.",
+      "jobNotSold": "Esta obra não está vendida nem em andamento.",
+      "expired": "A validade passou. Revogue e crie um novo.",
+      "notOpen": "Este change order já não está aberto.",
+      "coLocked": "Este change order não pode mais ser alterado.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "invoices": {
     "title": "Faturas"
@@ -453,6 +516,21 @@
         "alreadyAccepted": "Esta proposta já foi aceita.",
         "invalidLink": "Este link já não é válido. Fale com a empresa.",
         "generic": "Algo deu errado. Tente de novo."
+      }
+    },
+    "publicChangeOrder": {
+      "acceptTitle": "Aceitar este change order",
+      "consent": "Concordo em assinar eletronicamente. Minha assinatura eletrônica vale como a manuscrita, e aceito o escopo extra, os preços e os termos deste change order.",
+      "declineTitle": "Recusar este change order",
+      "decline": "Recusar change order",
+      "thanksTitle": "Obrigado! Seu change order foi assinado.",
+      "thanksHelp": "Recebemos sua assinatura. Guarde uma cópia.",
+      "acceptedTitle": "Este change order já foi aceito.",
+      "acceptedHelp": "Nada mais precisa ser feito.",
+      "declinedTitle": "Este change order foi recusado.",
+      "declinedHelp": "Fale conosco se quiser um novo.",
+      "errors": {
+        "alreadyAccepted": "Este change order já foi aceito."
       }
     }
   }

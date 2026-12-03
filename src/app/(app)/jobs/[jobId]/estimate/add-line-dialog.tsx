@@ -9,8 +9,8 @@ import type { RoomSize } from "@/lib/estimating/line";
 import { formatUSD } from "@/lib/format";
 import type { AppLocale } from "@/lib/locale";
 import type { Database } from "@/lib/supabase/database.types";
-import { addLineFromCatalog } from "./actions";
-import { LineForm } from "./line-row";
+import type { ActionResult } from "@/lib/action-result";
+import { LineForm, type SaveLine } from "./line-row";
 
 export type CatalogChoice = Pick<
   Database["public"]["Tables"]["catalog_items"]["Row"],
@@ -18,15 +18,15 @@ export type CatalogChoice = Pick<
 >;
 
 type Props = {
-  estimateId: string;
-  areaId: string | null;
+  save: SaveLine;
+  addFromCatalog: (itemId: string) => Promise<ActionResult>;
   roomName: string;
   room: RoomSize | null;
   catalog: CatalogChoice[];
 };
 
 /** Stays open after each addition, so a whole room can be filled in one go. */
-export function AddLineDialog({ estimateId, areaId, roomName, room, catalog }: Props) {
+export function AddLineDialog({ save, addFromCatalog, roomName, room, catalog }: Props) {
   const t = useTranslations("estimates");
   const c = useTranslations("catalog");
   const locale = useLocale() as AppLocale;
@@ -43,7 +43,7 @@ export function AddLineDialog({ estimateId, areaId, roomName, room, catalog }: P
     setAdded("");
     setError("");
     startTransition(async () => {
-      const result = await addLineFromCatalog(areaId, item.id, estimateId);
+      const result = await addFromCatalog(item.id);
       if (result.ok) setAdded(item.name);
       else setError(result.error);
     });
@@ -71,8 +71,7 @@ export function AddLineDialog({ estimateId, areaId, roomName, room, catalog }: P
             <div className="pt-3">
               <LineForm
                 key={freeKey}
-                estimateId={estimateId}
-                target={{ areaId }}
+                save={save}
                 room={room}
                 coverage={null}
                 onSaved={(description) => {

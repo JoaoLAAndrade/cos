@@ -8,12 +8,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/action-result";
 import type en from "../../../../messages/en.json";
-import { acceptProposalAction, declineProposalAction } from "./actions";
 
 type Texts = (typeof en.documents)["public"];
 
+type Props = {
+  pdfHref: string;
+  texts: Texts;
+  /** Server actions already bound to the token of the link. */
+  accept: (input: { signerName: string; signaturePng: string; consent: boolean }) => Promise<ActionResult>;
+  decline: (input: { signerName: string; reason: string }) => Promise<ActionResult>;
+};
+
 /** Texts arrive as props: a client document speaks its own language, not the visitor's cookie. */
-export function SignForm({ token, texts }: { token: string; texts: Texts }) {
+export function SignForm({ pdfHref, texts, accept: sendAccept, decline: sendDecline }: Props) {
   const pad = useRef<SignatureCanvas>(null);
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
@@ -59,12 +66,12 @@ export function SignForm({ token, texts }: { token: string; texts: Texts }) {
     event.preventDefault();
     if (!pad.current || pad.current.isEmpty()) return setError("signatureRequired");
     const signaturePng = pad.current.getCanvas().toDataURL("image/png");
-    send("accepted", () => acceptProposalAction(token, { signerName: name, signaturePng, consent }));
+    send("accepted", () => sendAccept({ signerName: name, signaturePng, consent }));
   }
 
   function decline(event: FormEvent) {
     event.preventDefault();
-    send("declined", () => declineProposalAction(token, { signerName: declineName, reason }));
+    send("declined", () => sendDecline({ signerName: declineName, reason }));
   }
 
   if (result) {
@@ -73,7 +80,7 @@ export function SignForm({ token, texts }: { token: string; texts: Texts }) {
         <p className="font-semibold">{result === "accepted" ? texts.thanksTitle : texts.declinedTitle}</p>
         <p className="text-sm">{result === "accepted" ? texts.thanksHelp : texts.declinedHelp}</p>
         {result === "accepted" && (
-          <a href={`/p/${token}/pdf`} className="w-fit font-medium underline">
+          <a href={pdfHref} className="w-fit font-medium underline">
             {texts.downloadSigned}
           </a>
         )}

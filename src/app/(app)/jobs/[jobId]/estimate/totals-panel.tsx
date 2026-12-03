@@ -7,7 +7,7 @@ import { bpToPercent } from "@/lib/settings/org";
 import type { Line } from "./line-row";
 
 /** Stays at the bottom of the screen, just above the phone's navigation bar. */
-export function TotalsPanel({ lines, taxBp }: { lines: Line[]; taxBp: number | null }) {
+export function TotalsPanel({ lines, taxBp, title }: { lines: Line[]; taxBp: number | null; title?: string }) {
   const t = useTranslations("estimates.totals");
   const g = useTranslations("estimates.groups");
   const locale = useLocale() as AppLocale;
@@ -28,7 +28,7 @@ export function TotalsPanel({ lines, taxBp }: { lines: Line[]; taxBp: number | n
   return (
     <section
       data-testid="totals"
-      aria-label={t("title")}
+      aria-label={title ?? t("title")}
       className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-lg border bg-background p-3 shadow-lg md:bottom-2"
     >
       <div className="flex items-baseline justify-between gap-3">

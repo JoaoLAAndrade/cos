@@ -182,6 +182,21 @@
       "invalidInput": "Check the values and try again.",
       "notFound": "This job no longer exists.",
       "generic": "Something went wrong. Try again."
+    },
+    "budget": {
+      "none": "The budget appears here after the client accepts the proposal.",
+      "original": "Original contract",
+      "changes": "Accepted change orders",
+      "revised": "Revised contract",
+      "cost": "Cost",
+      "price": "Price (before tax)",
+      "noCode": "No cost code",
+      "changeOrder": "Change order {number}",
+      "notes": "Notes",
+      "saveNotes": "Save note",
+      "saved": "Saved.",
+      "noteTooLong": "The note is too long.",
+      "generic": "Something went wrong. Try again."
     }
   },
   "catalog": {
@@ -327,7 +342,8 @@
       "readOnly": "This version can no longer be changed.",
       "invalidInput": "Check the values and try again.",
       "notFound": "This item no longer exists.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "coLocked": "This change order can no longer be changed."
     }
   },
   "proposals": {
@@ -374,7 +390,54 @@
     }
   },
   "changeOrders": {
-    "title": "Change orders"
+    "title": "Change orders",
+    "none": "No change orders yet.",
+    "needSale": "A change order needs a sold job with a budget.",
+    "new": "New change order",
+    "titleField": "Title",
+    "description": "Description (the client sees it)",
+    "create": "Create change order",
+    "details": "Edit title and description",
+    "save": "Save",
+    "saved": "Saved.",
+    "back": "All change orders",
+    "send": "Send for signature",
+    "newLink": "Generate new link",
+    "sendHelp": "After sending, the items can no longer be changed.",
+    "linkReady": "Link ready. Send it to your client.",
+    "link": "Change order link",
+    "copy": "Copy link",
+    "copied": "Copied.",
+    "linkHelp": "Copy it now: it is not shown again. If you lose it, generate a new link.",
+    "revoke": "Revoke change order",
+    "revokeHelp": "A revoked change order cannot be reopened. Create a new one if needed.",
+    "download": "Download PDF",
+    "downloadSigned": "Download signed PDF",
+    "dates": "Issued {issued} · valid until {valid}",
+    "signedBy": "Signed by {name} on {date}",
+    "declinedBy": "Declined by {name} on {date}",
+    "reason": "Reason: {reason}",
+    "totals": "Change order totals",
+    "statuses": {
+      "draft": "Draft",
+      "open": "Awaiting signature",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "errors": {
+      "forbidden": "Only an owner or admin can send change orders.",
+      "titleRequired": "Enter a title.",
+      "noLines": "Add items first.",
+      "jobNotSold": "This job is not sold or in progress.",
+      "expired": "The validity date has passed. Revoke it and create a new one.",
+      "notOpen": "This change order is no longer open.",
+      "coLocked": "This change order can no longer be changed.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "invoices": {
     "title": "Invoices"
@@ -453,6 +516,21 @@
         "alreadyAccepted": "This proposal has already been accepted.",
         "invalidLink": "This link is no longer valid. Please contact the company.",
         "generic": "Something went wrong. Please try again."
+      }
+    },
+    "publicChangeOrder": {
+      "acceptTitle": "Accept this change order",
+      "consent": "I agree to sign electronically. My electronic signature is as valid as a handwritten one, and I accept the extra scope, prices and terms of this change order.",
+      "declineTitle": "Decline this change order",
+      "decline": "Decline change order",
+      "thanksTitle": "Thank you! Your change order is signed.",
+      "thanksHelp": "We received your signature. Keep a copy for your records.",
+      "acceptedTitle": "This change order has already been accepted.",
+      "acceptedHelp": "No further action is needed.",
+      "declinedTitle": "This change order was declined.",
+      "declinedHelp": "Contact us if you would like a new one.",
+      "errors": {
+        "alreadyAccepted": "This change order has already been accepted."
       }
     }
   }

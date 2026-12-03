@@ -13,7 +13,7 @@ import type { AppLocale } from "@/lib/locale";
 import { bpToPercent } from "@/lib/settings/org";
 import type { Database } from "@/lib/supabase/database.types";
 import { parseAreaForm } from "@/lib/validation/estimate";
-import { deleteArea, saveArea } from "./actions";
+import { addLineFromCatalog, deleteArea, deleteLine, saveArea, saveLine } from "./actions";
 import { AddLineDialog, type CatalogChoice } from "./add-line-dialog";
 import { type Line, LineRow } from "./line-row";
 
@@ -146,7 +146,15 @@ export function AreaCard({ estimateId, area, lines, catalog, readOnly }: CardPro
             </h3>
             <ul className="divide-y">
               {own.map((line) => (
-                <LineRow key={line.id} line={line} room={room} coverage={coverage(line)} readOnly={readOnly} />
+                <LineRow
+                  key={line.id}
+                  line={line}
+                  room={room}
+                  coverage={coverage(line)}
+                  readOnly={readOnly}
+                  save={saveLine.bind(null, estimateId, { lineId: line.id })}
+                  remove={() => deleteLine(line.id)}
+                />
               ))}
             </ul>
           </div>
@@ -154,7 +162,13 @@ export function AreaCard({ estimateId, area, lines, catalog, readOnly }: CardPro
       })}
       {!readOnly && (
         <>
-          <AddLineDialog estimateId={estimateId} areaId={area?.id ?? null} roomName={name} room={room} catalog={catalog} />
+          <AddLineDialog
+            save={saveLine.bind(null, estimateId, { areaId: area?.id ?? null })}
+            addFromCatalog={(itemId) => addLineFromCatalog(area?.id ?? null, itemId, estimateId)}
+            roomName={name}
+            room={room}
+            catalog={catalog}
+          />
           {area && (
             <details>
               <summary className="w-fit cursor-pointer py-1 text-sm underline">{t("editRoom")}</summary>
