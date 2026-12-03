@@ -1,7 +1,7 @@
 import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
-import { renderChangeOrderPdf, renderInvoicePdf, renderProposalPdf } from "./render";
-import { changeOrder, invoice, logoPng, proposal } from "./sample-data";
+import { renderChangeOrderPdf, renderInvoicePdf, renderProposalPdf, renderPurchaseOrderPdf } from "./render";
+import { changeOrder, invoice, logoPng, proposal, purchaseOrder } from "./sample-data";
 
 async function textOf(pdf: Uint8Array): Promise<string> {
   const parser = new PDFParse({ data: new Uint8Array(pdf) });
@@ -98,5 +98,32 @@ describe("renderInvoicePdf", () => {
     ]) {
       expect(text).toContain(expected);
     }
+  });
+});
+
+describe("renderPurchaseOrderPdf", () => {
+  it("renders the work order with number, vendor, scope, unit cost and total", async () => {
+    const pdf = await renderPurchaseOrderPdf(purchaseOrder());
+    expect(startsAsPdf(pdf)).toBe(true);
+    const text = await textOf(pdf);
+    for (const expected of [
+      "Work Order", "PO-1001", "12/03/2026", "VENDOR", "Ana Tile LLC", "Kitchen remodel",
+      "Set the porcelain tile", "Tile setting", "220 sq ft", "Unit cost", "$3.50", "$770.00", "Total",
+    ]) {
+      expect(text).toContain(expected);
+    }
+    expect(text).not.toMatch(/Unit price|PREPARED FOR|Sales tax|Accepted and signed/);
+  });
+
+  it("titles a purchase order and shows the signature", async () => {
+    const pdf = await renderPurchaseOrderPdf(
+      { ...purchaseOrder(), kind: "purchase_order", scope: null },
+      { name: "Ana Lima", signedAt: "2026-12-04T15:00:00Z", imagePng: logoPng },
+    );
+    const text = await textOf(pdf);
+    expect(text).toContain("Purchase Order");
+    expect(text).toContain("Accepted and signed electronically by Ana Lima on 12/04/2026");
+    expect(text).not.toContain("SCOPE OF WORK");
+    expect(hasImage(pdf)).toBe(true);
   });
 });

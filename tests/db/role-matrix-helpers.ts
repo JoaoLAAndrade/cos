@@ -26,6 +26,7 @@ export async function seedOrgWithRoles(db: PGlite) {
 
     const contactId = await add("contacts", "name", "'Client'");
     const spareContactId = await add("contacts", "name", "'Spare'");
+    const contactSubId = await add("contacts", "name, type", "'Sub', 'sub'");
     const jobId = await add("jobs", "customer_id, name, status", "$2, 'Job', 'sold'", [contactId]);
     const spareJobId = await add("jobs", "customer_id, name", "$2, 'Spare'", [contactId]);
     const costCodeId = await add("cost_codes", "code, name", "'99-000', 'Matrix'");
@@ -88,6 +89,13 @@ export async function seedOrgWithRoles(db: PGlite) {
       "$2, 'coi', $3, '2026-12-03', 'general_liability', '2027-12-03'",
       [contactId, `${orgId}/${contactId}/${crypto.randomUUID()}.pdf`],
     );
+    const purchaseOrderId = await add("purchase_orders", "job_id, contact_id", "$2, $3", [jobId, contactSubId]);
+    const purchaseOrderLineId = await add(
+      "purchase_order_lines",
+      "purchase_order_id, cost_type, description, unit",
+      "$2, 'labor', 'Work', 'each'",
+      [purchaseOrderId],
+    );
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -106,6 +114,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     );
 
     return {
+      contactSubId, purchaseOrderId, purchaseOrderLineId,
       logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
@@ -266,6 +275,21 @@ export const FIELD_TABLES: Record<string, TableRule> = {
   },
   // the seeded entry is the owner's; nobody writes the table, only the RPCs
   time_entries: { read: "time.readAll" },
+  purchase_orders: {
+    read: "po.read",
+    insert: insert("po.write", "purchase_orders", "job_id, contact_id", "$2, $3", (s) => [s.jobId, s.contactSubId]),
+    update: update("po.write", "purchase_orders", "scope = 'Changed'", (s) => s.purchaseOrderId),
+    remove: remove("po.write", "purchase_orders", (s) => s.purchaseOrderId),
+  },
+  purchase_order_lines: {
+    read: "po.read",
+    insert: insert(
+      "po.write", "purchase_order_lines", "purchase_order_id, cost_type, description, unit",
+      "$2, 'labor', 'New', 'each'", (s) => [s.purchaseOrderId],
+    ),
+    update: update("po.write", "purchase_order_lines", "description = 'Renamed'", (s) => s.purchaseOrderLineId),
+    remove: remove("po.write", "purchase_order_lines", (s) => s.purchaseOrderLineId),
+  },
   // the file path is not selectable, so the matrix names its columns
   contact_compliance_documents: {
     read: "coi.read",

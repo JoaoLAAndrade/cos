@@ -705,6 +705,11 @@
     },
     "proposalTitle": "Proposal",
     "changeOrderTitle": "Change Order",
+    "purchaseOrderTitle": "Purchase Order",
+    "workOrderTitle": "Work Order",
+    "vendor": "Vendor",
+    "scope": "Scope of work",
+    "unitCost": "Unit cost",
     "invoiceTitles": {
       "deposit": "Deposit Invoice",
       "final": "Final Invoice",

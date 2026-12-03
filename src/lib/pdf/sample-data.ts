@@ -1,5 +1,6 @@
 // Fictitious documents used by the tests and by scripts/sample-pdf.ts.
 import type { ChangeOrderSnapshot, InvoiceSnapshot, ProposalSnapshot } from "../documents/snapshot";
+import type { PurchaseOrderSnapshot } from "../purchasing/snapshot";
 
 export const logoPng = new Uint8Array(
   Buffer.from(
@@ -59,3 +60,19 @@ export const invoice = (): InvoiceSnapshot => ({
   lines: [{ description: "Deposit - PRO-1001", qty: 1, unit: "each", unitPriceCents: 75000, amountCents: 75000 }],
   totals: { subtotalCents: 75000, taxCents: 3500, totalCents: 78500, paidCents: 30000, balanceCents: 48500 },
 });
+
+export const purchaseOrder = (): PurchaseOrderSnapshot => {
+  const { org, job } = parties();
+  return {
+    org,
+    vendor: { name: "Ana Tile LLC", address: "300 Sub Rd, Decatur, GA 30030", email: "ana@example.com", phone: "(555) 010-0300" },
+    job,
+    number: "PO-1001",
+    kind: "work_order",
+    language: "en",
+    issuedOn: "2026-12-03",
+    scope: "Set the porcelain tile in the kitchen.",
+    lines: [{ description: "Tile setting", qty: 220, unit: "sqft", unitCostCents: 350, amountCents: 77000 }],
+    totalCents: 77000,
+  };
+};

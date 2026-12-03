@@ -705,6 +705,11 @@
     },
     "proposalTitle": "Proposta",
     "changeOrderTitle": "Aditivo",
+    "purchaseOrderTitle": "Ordem de compra",
+    "workOrderTitle": "Ordem de serviço",
+    "vendor": "Fornecedor",
+    "scope": "Escopo do serviço",
+    "unitCost": "Custo unit.",
     "invoiceTitles": {
       "deposit": "Fatura de sinal",
       "final": "Fatura final",

@@ -1594,6 +1594,173 @@ export type Database = {
           },
         ]
       }
+      purchase_order_lines: {
+        Row: {
+          amount_cents: number
+          budget_line_id: string | null
+          cost_code_id: string | null
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          organization_id: string
+          purchase_order_id: string
+          qty: number
+          sort_order: number
+          unit: Database["public"]["Enums"]["unit"]
+          unit_cost_cents: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number
+          budget_line_id?: string | null
+          cost_code_id?: string | null
+          cost_type: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          organization_id: string
+          purchase_order_id: string
+          qty?: number
+          sort_order?: number
+          unit: Database["public"]["Enums"]["unit"]
+          unit_cost_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          budget_line_id?: string | null
+          cost_code_id?: string | null
+          cost_type?: Database["public"]["Enums"]["cost_type"]
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          organization_id?: string
+          purchase_order_id?: string
+          qty?: number
+          sort_order?: number
+          unit?: Database["public"]["Enums"]["unit"]
+          unit_cost_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_lines_organization_id_budget_line_id_fkey"
+            columns: ["organization_id", "budget_line_id"]
+            isOneToOne: false
+            referencedRelation: "budget_lines"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_order_lines_organization_id_cost_code_id_fkey"
+            columns: ["organization_id", "cost_code_id"]
+            isOneToOne: false
+            referencedRelation: "cost_codes"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_order_lines_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_lines_organization_id_purchase_order_id_fkey"
+            columns: ["organization_id", "purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          accepted_at: string | null
+          accepted_by_name: string | null
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          document_hash: string | null
+          id: string
+          issued_on: string | null
+          job_id: string
+          kind: Database["public"]["Enums"]["po_kind"]
+          language: string
+          number: string
+          organization_id: string
+          scope: string | null
+          snapshot: Json | null
+          status: Database["public"]["Enums"]["po_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by_name?: string | null
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          document_hash?: string | null
+          id?: string
+          issued_on?: string | null
+          job_id: string
+          kind?: Database["public"]["Enums"]["po_kind"]
+          language?: string
+          number: string
+          organization_id: string
+          scope?: string | null
+          snapshot?: Json | null
+          status?: Database["public"]["Enums"]["po_status"]
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by_name?: string | null
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          document_hash?: string | null
+          id?: string
+          issued_on?: string | null
+          job_id?: string
+          kind?: Database["public"]["Enums"]["po_kind"]
+          language?: string
+          number?: string
+          organization_id?: string
+          scope?: string | null
+          snapshot?: Json | null
+          status?: Database["public"]["Enums"]["po_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_organization_id_contact_id_fkey"
+            columns: ["organization_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       signatures: {
         Row: {
           action: string
@@ -1902,6 +2069,17 @@ export type Database = {
         }
         Returns: Json
       }
+      accept_purchase_order: {
+        Args: {
+          p_contact: string
+          p_ip: string
+          p_po: string
+          p_signature_path: string
+          p_signer_name: string
+          p_user_agent: string
+        }
+        Returns: Json
+      }
       catalog_cost_items: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1959,6 +2137,17 @@ export type Database = {
         }
         Returns: Json
       }
+      decline_purchase_order: {
+        Args: {
+          p_contact: string
+          p_ip: string
+          p_po: string
+          p_reason: string
+          p_signer_name: string
+          p_user_agent: string
+        }
+        Returns: Json
+      }
       discard_receipt: {
         Args: { p_file: string; p_job: string; p_org: string }
         Returns: string
@@ -2007,6 +2196,10 @@ export type Database = {
         Args: { p_org: string }
         Returns: undefined
       }
+      send_purchase_order: {
+        Args: { p_hash: string; p_po: string; p_snapshot: Json }
+        Returns: undefined
+      }
       sub_payable_on: {
         Args: { p_contact: string; p_date: string }
         Returns: boolean
@@ -2034,6 +2227,8 @@ export type Database = {
         | "lost"
       location_status: "ok" | "denied" | "unavailable"
       payment_method: "check" | "zelle" | "ach" | "cash" | "card" | "other"
+      po_kind: "purchase_order" | "work_order"
+      po_status: "draft" | "sent" | "accepted" | "declined" | "void" | "closed"
       proposal_status: "sent" | "accepted" | "declined" | "revoked" | "expired"
       task_status: "todo" | "in_progress" | "done"
       tax_classification:
@@ -2199,6 +2394,8 @@ export const Constants = {
       ],
       location_status: ["ok", "denied", "unavailable"],
       payment_method: ["check", "zelle", "ach", "cash", "card", "other"],
+      po_kind: ["purchase_order", "work_order"],
+      po_status: ["draft", "sent", "accepted", "declined", "void", "closed"],
       proposal_status: ["sent", "accepted", "declined", "revoked", "expired"],
       task_status: ["todo", "in_progress", "done"],
       tax_classification: [

@@ -62,6 +62,8 @@ export function DocumentLayout(props: {
   dates: [label: string, date: string][];
   org: Org;
   customer: Customer;
+  /** Heading above `customer`; "Prepared for" when omitted. */
+  partyLabel?: string;
   job: Job;
   assets?: Assets;
   children: ReactNode;
@@ -91,7 +93,7 @@ export function DocumentLayout(props: {
         </View>
         <View style={styles.parties}>
           <View style={styles.party}>
-            <Text style={styles.label}>{t.preparedFor}</Text>
+            <Text style={styles.label}>{props.partyLabel ?? t.preparedFor}</Text>
             <Text style={styles.bold}>{customer.name}</Text>
             {[customer.address, customer.phone, customer.email].map((v, i) => v && <Text key={i}>{v}</Text>)}
           </View>
@@ -111,14 +113,14 @@ export function DocumentLayout(props: {
   );
 }
 
-export function LineTable({ language, groups }: { language: AppLocale; groups: { name?: string; lines: ClientLine[] }[] }) {
+export function LineTable({ language, groups, priceLabel }: { language: AppLocale; groups: { name?: string; lines: ClientLine[] }[]; priceLabel?: string }) {
   const t = documentTexts[language];
   return (
     <View>
       <View style={styles.tableHead}>
         <Text style={styles.colDescription}>{t.description}</Text>
         <Text style={styles.colQty}>{t.quantity}</Text>
-        <Text style={styles.colPrice}>{t.unitPrice}</Text>
+        <Text style={styles.colPrice}>{priceLabel ?? t.unitPrice}</Text>
         <Text style={styles.colAmount}>{t.amount}</Text>
       </View>
       {groups.map((group, g) => (
