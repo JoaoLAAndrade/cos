@@ -424,6 +424,119 @@ export type Database = {
           },
         ]
       }
+      contact_compliance_documents: {
+        Row: {
+          business_name: string | null
+          contact_id: string
+          coverage: Database["public"]["Enums"]["coi_coverage"] | null
+          created_at: string
+          created_by: string | null
+          expires_on: string | null
+          id: string
+          insurer: string | null
+          kind: Database["public"]["Enums"]["compliance_kind"]
+          legal_name: string | null
+          limit_cents: number | null
+          organization_id: string
+          policy_number: string | null
+          received_on: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          signed_on: string | null
+          source: Database["public"]["Enums"]["compliance_source"]
+          status: Database["public"]["Enums"]["compliance_status"]
+          storage_path: string
+          tax_classification:
+            | Database["public"]["Enums"]["tax_classification"]
+            | null
+          tin_last4: string | null
+          tin_type: Database["public"]["Enums"]["tin_type"] | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_name?: string | null
+          contact_id: string
+          coverage?: Database["public"]["Enums"]["coi_coverage"] | null
+          created_at?: string
+          created_by?: string | null
+          expires_on?: string | null
+          id?: string
+          insurer?: string | null
+          kind: Database["public"]["Enums"]["compliance_kind"]
+          legal_name?: string | null
+          limit_cents?: number | null
+          organization_id: string
+          policy_number?: string | null
+          received_on: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          signed_on?: string | null
+          source?: Database["public"]["Enums"]["compliance_source"]
+          status?: Database["public"]["Enums"]["compliance_status"]
+          storage_path: string
+          tax_classification?:
+            | Database["public"]["Enums"]["tax_classification"]
+            | null
+          tin_last4?: string | null
+          tin_type?: Database["public"]["Enums"]["tin_type"] | null
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string | null
+          contact_id?: string
+          coverage?: Database["public"]["Enums"]["coi_coverage"] | null
+          created_at?: string
+          created_by?: string | null
+          expires_on?: string | null
+          id?: string
+          insurer?: string | null
+          kind?: Database["public"]["Enums"]["compliance_kind"]
+          legal_name?: string | null
+          limit_cents?: number | null
+          organization_id?: string
+          policy_number?: string | null
+          received_on?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          signed_on?: string | null
+          source?: Database["public"]["Enums"]["compliance_source"]
+          status?: Database["public"]["Enums"]["compliance_status"]
+          storage_path?: string
+          tax_classification?:
+            | Database["public"]["Enums"]["tax_classification"]
+            | null
+          tin_last4?: string | null
+          tin_type?: Database["public"]["Enums"]["tin_type"] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_compliance_documents_organization_id_contact_id_fkey"
+            columns: ["organization_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "contact_compliance_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_compliance_documents_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           address_line1: string | null
@@ -1820,6 +1933,7 @@ export type Database = {
         }
         Returns: string
       }
+      compliance_file_path: { Args: { p_id: string }; Returns: string }
       create_final_invoice: {
         Args: { p_job: string; p_org: string }
         Returns: string
@@ -1893,10 +2007,18 @@ export type Database = {
         Args: { p_org: string }
         Returns: undefined
       }
+      sub_payable_on: {
+        Args: { p_contact: string; p_date: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "owner" | "admin" | "pm" | "field" | "accounting"
       co_status: "draft" | "sent" | "accepted" | "declined" | "revoked"
+      coi_coverage: "general_liability" | "workers_comp" | "auto" | "umbrella"
+      compliance_kind: "w9" | "coi"
+      compliance_source: "internal" | "portal"
+      compliance_status: "pending_review" | "accepted" | "rejected"
       contact_type: "lead" | "customer" | "sub" | "vendor"
       cost_type: "material" | "labor" | "subcontractor" | "equipment" | "other"
       estimate_status: "draft" | "sent" | "approved" | "rejected"
@@ -1914,6 +2036,16 @@ export type Database = {
       payment_method: "check" | "zelle" | "ach" | "cash" | "card" | "other"
       proposal_status: "sent" | "accepted" | "declined" | "revoked" | "expired"
       task_status: "todo" | "in_progress" | "done"
+      tax_classification:
+        | "individual"
+        | "c_corp"
+        | "s_corp"
+        | "partnership"
+        | "llc_c"
+        | "llc_s"
+        | "llc_p"
+        | "other"
+      tin_type: "ssn" | "ein"
       unit: "sqft" | "lf" | "each" | "box" | "hour"
     }
     CompositeTypes: {
@@ -2047,6 +2179,10 @@ export const Constants = {
     Enums: {
       app_role: ["owner", "admin", "pm", "field", "accounting"],
       co_status: ["draft", "sent", "accepted", "declined", "revoked"],
+      coi_coverage: ["general_liability", "workers_comp", "auto", "umbrella"],
+      compliance_kind: ["w9", "coi"],
+      compliance_source: ["internal", "portal"],
+      compliance_status: ["pending_review", "accepted", "rejected"],
       contact_type: ["lead", "customer", "sub", "vendor"],
       cost_type: ["material", "labor", "subcontractor", "equipment", "other"],
       estimate_status: ["draft", "sent", "approved", "rejected"],
@@ -2065,6 +2201,17 @@ export const Constants = {
       payment_method: ["check", "zelle", "ach", "cash", "card", "other"],
       proposal_status: ["sent", "accepted", "declined", "revoked", "expired"],
       task_status: ["todo", "in_progress", "done"],
+      tax_classification: [
+        "individual",
+        "c_corp",
+        "s_corp",
+        "partnership",
+        "llc_c",
+        "llc_s",
+        "llc_p",
+        "other",
+      ],
+      tin_type: ["ssn", "ein"],
       unit: ["sqft", "lf", "each", "box", "hour"],
     },
   },

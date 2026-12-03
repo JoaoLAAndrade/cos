@@ -37,8 +37,8 @@ afterAll(async () => {
 });
 
 const rowsOf = (role: AppRole, name: string) => {
-  const { table = name, where = "true" } = ALL_TABLES[name];
-  return rowsAs(role, `select * from public.${table} where organization_id = $1 and ${where}`, [seed.orgId]);
+  const { table = name, where = "true", columns = "*" } = ALL_TABLES[name];
+  return rowsAs(role, `select ${columns} from public.${table} where organization_id = $1 and ${where}`, [seed.orgId]);
 };
 
 describe("role matrix: every table", () => {

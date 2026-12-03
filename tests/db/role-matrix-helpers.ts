@@ -81,6 +81,13 @@ export async function seedOrgWithRoles(db: PGlite) {
     const taskId = await add("tasks", "job_id, title", "$2, 'Task'", [jobId]);
     // the field user's own entry is read by the case in time-entries.test.ts; here it is somebody else's
     const timeEntryId = await add("time_entries", "user_id, job_id, in_location_status", "$2, $3, 'denied'", [users.owner, jobId]);
+    // a COI: the one kind every coi.read role sees; w9 rows are covered in compliance.test.ts
+    const coiId = await add(
+      "contact_compliance_documents",
+      "contact_id, kind, storage_path, received_on, coverage, expires_on",
+      "$2, 'coi', $3, '2026-12-03', 'general_liability', '2027-12-03'",
+      [contactId, `${orgId}/${contactId}/${crypto.randomUUID()}.pdf`],
+    );
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -99,7 +106,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     );
 
     return {
-      logId, taskId, timeEntryId, photo, receipt, spareReceipt, expenseId,
+      logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -115,6 +122,8 @@ export type TableRule = {
   /** When the entry covers only some rows of a table. */
   table?: string;
   where?: string;
+  /** When not every column is selectable. */
+  columns?: string;
   read: Capability;
   insert?: Write;
   update?: Write;
@@ -257,6 +266,16 @@ export const FIELD_TABLES: Record<string, TableRule> = {
   },
   // the seeded entry is the owner's; nobody writes the table, only the RPCs
   time_entries: { read: "time.readAll" },
+  // the file path is not selectable, so the matrix names its columns
+  contact_compliance_documents: {
+    read: "coi.read",
+    columns: "id",
+    insert: insert(
+      "coi.manage", "contact_compliance_documents", "contact_id, kind, storage_path, received_on, coverage, expires_on",
+      "$2, 'coi', $3, '2026-12-03', 'auto', '2027-12-03'", (s) => [s.contactId, `${s.orgId}/${s.contactId}/${crypto.randomUUID()}.pdf`],
+    ),
+    update: update("coi.manage", "contact_compliance_documents", "status = 'accepted'", (s) => s.coiId),
+  },
 };
 
 export const ALL_TABLES: Record<string, TableRule> = { ...SALES_TABLES, ...FIELD_TABLES };
