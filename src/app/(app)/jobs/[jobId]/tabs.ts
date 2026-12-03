@@ -4,6 +4,7 @@ import { can, type Capability } from "@/lib/auth/permissions";
 // `key` names the label under jobs.tabs. Each tab has its own folder; the summary is the job itself.
 const JOB_TABS = [
   { slug: "", key: "summary", capability: "jobs.read" },
+  { slug: "schedule", key: "schedule", capability: "tasks.read" },
   { slug: "estimate", key: "estimate", capability: "sales.read" },
   { slug: "proposal", key: "proposal", capability: "sales.read" },
   // Without sales.read the budget screen shows cost only.

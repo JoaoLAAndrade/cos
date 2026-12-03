@@ -171,6 +171,7 @@
     },
     "tabs": {
       "summary": "Resumo",
+      "schedule": "Cronograma",
       "estimate": "Orçamento",
       "proposal": "Proposta",
       "budget": "Budget",
@@ -694,5 +695,52 @@
       "paidTitle": "Esta fatura está paga.",
       "paidHelp": "Obrigado! Nada mais precisa ser feito."
     }
+  },
+  "schedule": {
+    "title": "Cronograma",
+    "new": "Nova tarefa",
+    "taskTitle": "Título",
+    "notes": "Observações",
+    "start": "Início",
+    "due": "Fim",
+    "status": "Situação",
+    "assignee": "Responsável",
+    "nobody": "Ninguém",
+    "team": "Equipe",
+    "subs": "Subcontratados",
+    "sub": "sub",
+    "noName": "Membro sem nome",
+    "noDate": "Sem data",
+    "add": "Adicionar tarefa",
+    "saveChanges": "Salvar alterações",
+    "saving": "Salvando...",
+    "edit": "Editar",
+    "delete": "Excluir tarefa",
+    "none": "Nenhuma tarefa ainda.",
+    "overdue": "Atrasada",
+    "timeline": "Semanas de {start} a {end}",
+    "markStarted": "Começar",
+    "markDone": "Concluir",
+    "reopen": "Reabrir",
+    "statuses": {
+      "todo": "A fazer",
+      "in_progress": "Em andamento",
+      "done": "Concluída"
+    },
+    "errors": {
+      "titleRequired": "Escreva um título.",
+      "invalidDates": "Confira as datas: o fim não pode ser antes do início.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Esta tarefa não existe mais.",
+      "forbidden": "Você não pode alterar esta tarefa.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
+  },
+  "myWeek": {
+    "title": "Minha semana",
+    "overdue": "Atrasadas",
+    "upcoming": "Próximos 7 dias",
+    "undated": "Sem data",
+    "none": "Nada atribuído a você nos próximos 7 dias."
   }
 }

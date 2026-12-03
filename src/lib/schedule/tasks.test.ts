@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { taskSchema } from "../validation/task";
-import { isOverdue, timelineBars, weekRange } from "./tasks";
+import { byDate, isOverdue, myWeek, timelineBars, weekRange } from "./tasks";
 
 describe("isOverdue", () => {
   it("overdue only when not done and due before today", () => {
@@ -76,5 +76,41 @@ describe("taskSchema", () => {
     expect(taskSchema.safeParse({ ...input, startOn: "2026-12-05", dueOn: "2026-12-04" }).success).toBe(false);
     expect(taskSchema.safeParse({ ...input, assigneeUserId: uuid, assigneeContactId: uuid }).success).toBe(false);
     expect(taskSchema.safeParse({ ...input, startOn: "2026-12-04", dueOn: "2026-12-04", assigneeContactId: uuid }).success).toBe(true);
+  });
+});
+
+describe("byDate", () => {
+  it("orders by first day, then last day, undated last", () => {
+    const list = [
+      { id: "none", startOn: null, dueOn: null },
+      { id: "late", startOn: "2026-12-05", dueOn: "2026-12-09" },
+      { id: "short", startOn: "2026-12-05", dueOn: "2026-12-06" },
+      { id: "due", startOn: null, dueOn: "2026-12-01" },
+    ];
+    expect(list.sort(byDate).map((t) => t.id)).toEqual(["due", "short", "late", "none"]);
+  });
+});
+
+describe("myWeek", () => {
+  it("splits into overdue, the next 7 days and undated", () => {
+    const task = (id: string, startOn: string | null, dueOn: string | null, status: "todo" | "done" = "todo") => ({ id, startOn, dueOn, status });
+    const week = myWeek(
+      [
+        task("overdue", null, "2026-12-02"),
+        task("old-done", null, "2026-12-02", "done"),
+        task("today", null, "2026-12-03"),
+        task("done-today", null, "2026-12-03", "done"),
+        task("seventh", "2026-12-09", "2026-12-20"),
+        task("eighth", "2026-12-10", null),
+        task("started", "2026-11-01", null),
+        task("undated", null, null),
+        task("undated-done", null, null, "done"),
+      ],
+      "2026-12-03",
+    );
+    const ids = (list: { id: string }[]) => list.map((t) => t.id);
+    expect(ids(week.overdue)).toEqual(["overdue"]);
+    expect(ids(week.upcoming)).toEqual(["started", "today", "done-today", "seventh"]);
+    expect(ids(week.undated)).toEqual(["undated"]);
   });
 });

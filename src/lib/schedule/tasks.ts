@@ -30,3 +30,28 @@ export function timelineBars(tasks: { id: string; startOn: string | null; dueOn:
     return [{ id, offsetDays: days(range.start, first), spanDays: days(first, last) + 1 }];
   });
 }
+
+type Dated = { startOn: string | null; dueOn: string | null };
+
+/** Schedule order: first day, then last day; tasks without dates go last. */
+export function byDate(a: Dated, b: Dated): number {
+  const key = (t: Dated) => `${t.startOn ?? t.dueOn ?? "9999"} ${t.dueOn ?? t.startOn ?? "9999"}`;
+  return key(a).localeCompare(key(b));
+}
+
+/** "My week": what is late, what falls in the 7 days from today, and open tasks nobody dated. */
+export function myWeek<T extends Dated & { status: TaskStatus }>(tasks: T[], today: string): { overdue: T[]; upcoming: T[]; undated: T[] } {
+  const last = addDays(today, 6);
+  const week = { overdue: [] as T[], upcoming: [] as T[], undated: [] as T[] };
+  for (const task of [...tasks].sort(byDate)) {
+    const from = task.startOn ?? task.dueOn;
+    if (isOverdue(task, today)) week.overdue.push(task);
+    else if (!from) {
+      if (task.status !== "done") week.undated.push(task);
+    } else if (from <= last) {
+      // Started with no end date: it goes on until somebody finishes it.
+      if (task.dueOn ? task.dueOn >= today : task.status !== "done" || from >= today) week.upcoming.push(task);
+    }
+  }
+  return week;
+}

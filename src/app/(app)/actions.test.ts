@@ -10,6 +10,7 @@ import * as expenses from "./jobs/[jobId]/expenses/actions";
 import * as invoices from "./jobs/[jobId]/invoices/actions";
 import * as logs from "./jobs/[jobId]/logs/actions";
 import * as proposal from "./jobs/[jobId]/proposal/actions";
+import * as schedule from "./jobs/[jobId]/schedule/actions";
 import * as settings from "./settings/actions";
 import * as members from "./settings/members/actions";
 
@@ -77,6 +78,9 @@ const REFUSED: Record<string, [AppRole, Call][]> = {
   createDailyLog: [["accounting", any(logs.createDailyLog, id, {})]],
   updateDailyLog: [["accounting", any(logs.updateDailyLog, id, {})]],
   deleteDailyLog: [["accounting", any(logs.deleteDailyLog, id)]],
+  upsertTask: [["field", any(schedule.upsertTask, id, null, {})], ["accounting", any(schedule.upsertTask, id, id, {})]],
+  setTaskStatus: [["accounting", any(schedule.setTaskStatus, id, "done")]],
+  deleteTask: [["field", any(schedule.deleteTask, id)]],
   updateOrganization: [["accounting", any(settings.updateOrganization, {})]],
   uploadLogo: [["pm", any(settings.uploadLogo, null, form)]],
   addMember: [["pm", any(members.addMember, {})]],

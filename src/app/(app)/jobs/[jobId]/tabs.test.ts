@@ -5,15 +5,15 @@ const keys = (role: Parameters<typeof visibleJobTabs>[0]) => visibleJobTabs(role
 
 describe("job tabs by role", () => {
   it("field sees only the summary and the daily logs", () => {
-    expect(keys("field")).toEqual(["summary", "logs"]);
+    expect(keys("field")).toEqual(["summary", "schedule", "logs"]);
   });
 
   it("pm sees no estimate, proposal, change orders or invoices", () => {
-    expect(keys("pm")).toEqual(["summary", "budget", "expenses", "costing", "logs"]);
+    expect(keys("pm")).toEqual(["summary", "schedule", "budget", "expenses", "costing", "logs"]);
   });
 
   it.each(["owner", "admin", "accounting"] as const)("%s sees every tab", (role) => {
-    expect(keys(role)).toEqual(["summary", "estimate", "proposal", "budget", "changeOrders", "invoices", "expenses", "costing", "logs"]);
+    expect(keys(role)).toEqual(["summary", "schedule", "estimate", "proposal", "budget", "changeOrders", "invoices", "expenses", "costing", "logs"]);
   });
 
   it("costing is full, cost only or nothing", () => {

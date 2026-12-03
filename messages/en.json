@@ -171,6 +171,7 @@
     },
     "tabs": {
       "summary": "Summary",
+      "schedule": "Schedule",
       "estimate": "Estimate",
       "proposal": "Proposal",
       "budget": "Budget",
@@ -694,5 +695,52 @@
       "paidTitle": "This invoice is paid.",
       "paidHelp": "Thank you! No further action is needed."
     }
+  },
+  "schedule": {
+    "title": "Schedule",
+    "new": "New task",
+    "taskTitle": "Title",
+    "notes": "Notes",
+    "start": "Start",
+    "due": "End",
+    "status": "Status",
+    "assignee": "Assigned to",
+    "nobody": "Nobody",
+    "team": "Team",
+    "subs": "Subcontractors",
+    "sub": "sub",
+    "noName": "Member without a name",
+    "noDate": "No date",
+    "add": "Add task",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "edit": "Edit",
+    "delete": "Delete task",
+    "none": "No tasks yet.",
+    "overdue": "Overdue",
+    "timeline": "Weeks from {start} to {end}",
+    "markStarted": "Start work",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "statuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "errors": {
+      "titleRequired": "Write a title.",
+      "invalidDates": "Check the dates: the end cannot be before the start.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This task no longer exists.",
+      "forbidden": "You cannot change this task.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "myWeek": {
+    "title": "My week",
+    "overdue": "Late",
+    "upcoming": "Next 7 days",
+    "undated": "No date",
+    "none": "Nothing assigned to you for the next 7 days."
   }
 }
