@@ -86,13 +86,13 @@ export function pdfResponse(bytes: Uint8Array, name: string) {
 
 const failed = (error: string): ActionResult => ({ ok: false, error });
 
-async function visitor() {
+export async function visitor() {
   const list = await headers();
   // The database accepts null for both; the generated types do not say so.
   return { p_ip: clientIp(list) as string, p_user_agent: list.get("user-agent")?.slice(0, 500) as string };
 }
 
-const statusOf = (data: unknown) => (data as { status?: string } | null)?.status;
+export const statusOf = (data: unknown) => (data as { status?: string } | null)?.status;
 
 export type SignableLink = { type: DocumentType; row: Row; state: ProposalState; makeSignedPdf: () => Promise<unknown> };
 

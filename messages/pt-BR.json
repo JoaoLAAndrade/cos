@@ -229,6 +229,32 @@
         "forbidden": "Você não tem permissão para isso.",
         "generic": "Algo deu errado. Tente de novo."
       }
+    },
+    "portal": {
+      "title": "Link do portal",
+      "help": "Um link seguro, sem senha, onde este contato vê os pedidos, contas e tarefas dele.",
+      "generate": "Criar link do portal",
+      "again": "Criar um novo link",
+      "revoke": "Revogar link",
+      "link": "Endereço do portal",
+      "linkReady": "Link criado. Copie agora: ele aparece só uma vez.",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "linkHelp": "Quem tiver este endereço vê o portal. Envie só para este contato.",
+      "state": {
+        "none": "Nenhum link ainda.",
+        "active": "Ativo até {date}.",
+        "expired": "O link venceu em {date}.",
+        "revoked": "O link foi revogado."
+      },
+      "lastUsed": "Aberto pela última vez em {date}.",
+      "neverUsed": "Nunca foi aberto.",
+      "errors": {
+        "forbidden": "Você não pode fazer isso.",
+        "invalidInput": "Confira os dados e tente de novo.",
+        "notFound": "Contato não encontrado.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
     }
   },
   "jobs": {
@@ -794,6 +820,53 @@
       "howToPay": "Como pagar",
       "paidTitle": "Esta fatura está paga.",
       "paidHelp": "Obrigado! Nada mais precisa ser feito."
+    },
+    "portal": {
+      "title": "Portal do fornecedor",
+      "hello": "Olá, {name}",
+      "back": "Voltar ao portal",
+      "orders": "Seus pedidos",
+      "noOrders": "Nenhum pedido para você agora.",
+      "open": "Abrir",
+      "bills": "Suas contas",
+      "noBills": "Nenhuma conta ainda.",
+      "billNumber": "Conta {number}",
+      "billPaid": "Pago: {amount}",
+      "tasks": "Suas tarefas",
+      "noTasks": "Nenhuma tarefa para você.",
+      "dates": "{start} a {due}",
+      "due": "Prazo {date}",
+      "starts": "Começa {date}",
+      "status": {
+        "sent": "Esperando sua resposta",
+        "accepted": "Aceito"
+      },
+      "billStatus": {
+        "submitted": "Recebida",
+        "approved": "Aprovada",
+        "rejected": "Recusada",
+        "partially_paid": "Paga em parte",
+        "paid": "Paga",
+        "void": "Anulada"
+      },
+      "taskStatus": {
+        "todo": "A fazer",
+        "in_progress": "Em andamento",
+        "done": "Concluída"
+      },
+      "order": {
+        "acceptTitle": "Aceitar este pedido",
+        "consent": "Concordo em assinar eletronicamente. Minha assinatura eletrônica vale como a escrita à mão, e aceito o escopo, os preços e os termos deste pedido.",
+        "declineTitle": "Recusar este pedido",
+        "decline": "Recusar pedido",
+        "thanksTitle": "Obrigado! O pedido está assinado.",
+        "thanksHelp": "Recebemos sua assinatura. Guarde uma cópia.",
+        "acceptedTitle": "Você aceitou este pedido.",
+        "acceptedHelp": "Não é preciso fazer mais nada.",
+        "declinedTitle": "Você recusou este pedido.",
+        "declinedHelp": "Fale conosco se tiver dúvidas.",
+        "alreadyAccepted": "Este pedido já foi aceito."
+      }
     }
   },
   "schedule": {

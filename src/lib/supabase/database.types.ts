@@ -2202,6 +2202,61 @@ export type Database = {
           },
         ]
       }
+      vendor_portal_links: {
+        Row: {
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          organization_id: string
+          revoked_at: string | null
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          id?: string
+          last_used_at?: string | null
+          organization_id: string
+          revoked_at?: string | null
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_portal_links_organization_id_contact_id_fkey"
+            columns: ["organization_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "vendor_portal_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       job_contract_totals: {
@@ -2340,6 +2395,10 @@ export type Database = {
         Args: { p_id: string; p_in: string; p_out: string; p_reason: string }
         Returns: undefined
       }
+      issue_portal_link: {
+        Args: { p_contact: string; p_token_hash: string }
+        Returns: string
+      }
       issue_proposal: {
         Args: {
           p_document_hash: string
@@ -2375,6 +2434,8 @@ export type Database = {
         Args: { p_kind: string; p_org: string }
         Returns: string
       }
+      resolve_portal_link: { Args: { p_token_hash: string }; Returns: Json }
+      revoke_portal_link: { Args: { p_contact: string }; Returns: undefined }
       seed_organization_defaults: {
         Args: { p_org: string }
         Returns: undefined

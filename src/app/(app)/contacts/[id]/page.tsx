@@ -7,6 +7,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 import { ContactForm } from "../contact-form";
 import { ComplianceSection } from "./compliance/section";
+import { PortalSection } from "./portal/section";
 
 export default async function ContactPage({ params }: PageProps<"/contacts/[id]">) {
   const { orgId, role } = await requireCapability("contacts.read");
@@ -45,6 +46,7 @@ export default async function ContactPage({ params }: PageProps<"/contacts/[id]"
           </div>
         </dl>
       )}
+      <PortalSection orgId={orgId} role={role} contact={contact} />
       <ComplianceSection orgId={orgId} role={role} contact={contact} />
     </main>
   );

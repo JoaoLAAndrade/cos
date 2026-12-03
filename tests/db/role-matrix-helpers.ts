@@ -104,6 +104,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     const approvedBillId = await bill();
     await db.query("update public.bills set status = 'approved' where id = $1", [approvedBillId]);
     const billPaymentId = await add("bill_payments", "bill_id, amount_cents, method, paid_on", "$2, 100, 'check', '2026-12-03'", [approvedBillId]);
+    const portalLinkId = await add("vendor_portal_links", "contact_id, token_hash, expires_at", "$2, $3, now() + interval '30 days'", [contactSubId, HASH]);
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -123,7 +124,7 @@ export async function seedOrgWithRoles(db: PGlite) {
 
     return {
       contactSubId, purchaseOrderId, purchaseOrderLineId, contactVendorId, billId, approvedBillId, billPaymentId,
-      logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
+      portalLinkId, logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -309,6 +310,8 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     remove: remove("company.manage", "bill_payments", (s) => s.billPaymentId),
   },
   // the file path is not selectable, so the matrix names its columns
+  // written only through the portal functions (vendor-portal.test.ts)
+  vendor_portal_links: { read: "portal.manage", columns: "id" },
   contact_compliance_documents: {
     read: "coi.read",
     columns: "id",

@@ -229,6 +229,32 @@
         "forbidden": "You do not have permission to do this.",
         "generic": "Something went wrong. Try again."
       }
+    },
+    "portal": {
+      "title": "Portal link",
+      "help": "A secure link, without a password, where this contact sees their orders, bills and tasks.",
+      "generate": "Create portal link",
+      "again": "Create a new link",
+      "revoke": "Revoke link",
+      "link": "Portal address",
+      "linkReady": "Link created. Copy it now: it is shown only once.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "linkHelp": "Anyone with this address can see the portal. Send it only to this contact.",
+      "state": {
+        "none": "No link yet.",
+        "active": "Active until {date}.",
+        "expired": "The link expired on {date}.",
+        "revoked": "The link was revoked."
+      },
+      "lastUsed": "Last opened {date}.",
+      "neverUsed": "Never opened.",
+      "errors": {
+        "forbidden": "You cannot do this.",
+        "invalidInput": "Check the data and try again.",
+        "notFound": "Contact not found.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "jobs": {
@@ -794,6 +820,53 @@
       "howToPay": "How to pay",
       "paidTitle": "This invoice is paid.",
       "paidHelp": "Thank you! No further action is needed."
+    },
+    "portal": {
+      "title": "Vendor portal",
+      "hello": "Hello, {name}",
+      "back": "Back to the portal",
+      "orders": "Your orders",
+      "noOrders": "No orders for you right now.",
+      "open": "Open",
+      "bills": "Your bills",
+      "noBills": "No bills yet.",
+      "billNumber": "Bill {number}",
+      "billPaid": "Paid: {amount}",
+      "tasks": "Your tasks",
+      "noTasks": "No tasks for you.",
+      "dates": "{start} to {due}",
+      "due": "Due {date}",
+      "starts": "Starts {date}",
+      "status": {
+        "sent": "Waiting for your answer",
+        "accepted": "Accepted"
+      },
+      "billStatus": {
+        "submitted": "Received",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "partially_paid": "Partly paid",
+        "paid": "Paid",
+        "void": "Void"
+      },
+      "taskStatus": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
+      "order": {
+        "acceptTitle": "Accept this order",
+        "consent": "I agree to sign electronically. My electronic signature is as valid as a handwritten one, and I accept the scope, prices and terms of this order.",
+        "declineTitle": "Decline this order",
+        "decline": "Decline order",
+        "thanksTitle": "Thank you! The order is signed.",
+        "thanksHelp": "We received your signature. Keep a copy for your records.",
+        "acceptedTitle": "You accepted this order.",
+        "acceptedHelp": "No further action is needed.",
+        "declinedTitle": "You declined this order.",
+        "declinedHelp": "Contact us if you have questions.",
+        "alreadyAccepted": "This order has already been accepted."
+      }
     }
   },
   "schedule": {
