@@ -54,7 +54,17 @@ test("an expense with a receipt photo, closed to another company", async ({ page
 
   await page.getByLabel(e.amount).fill("0");
   await page.getByLabel(e.description).fill("Thinset and grout");
-  await page.getByLabel(e.receipt).setInputFiles(await photo(page));
+  const picker = page.getByRole("group", { name: e.receipt });
+  const camera = picker.getByLabel(ptBR.common.photoPicker.take);
+  await expect(camera).toHaveAttribute("accept", "image/*");
+  await expect(camera).toHaveAttribute("capture", "environment");
+  const gallery = picker.getByLabel(ptBR.common.photoPicker.choose);
+  await expect(gallery).toHaveAttribute("accept", "image/*,application/pdf");
+  await expect(gallery).not.toHaveAttribute("capture");
+  // One receipt per expense: the second pick replaces the first.
+  await camera.setInputFiles({ ...(await photo(page)), name: "blurry.png" });
+  await gallery.setInputFiles(await photo(page));
+  await expect(picker.getByText("blurry.png")).toHaveCount(0);
   await page.getByRole("button", { name: e.save }).click();
   await expect(page.getByRole("alert").filter({ hasText: e.errors.nonPositive })).toBeVisible();
 

@@ -40,14 +40,19 @@ test("daily logs with photos on a phone, in date order", async ({ page }) => {
   await expect(page.getByText(l.none)).toBeVisible();
 
   const form = page.locator("section").filter({ hasText: l.new });
-  const input = form.getByLabel(l.addPhotos);
-  await expect(input).toHaveAttribute("accept", "image/*");
-  await expect(input).toHaveAttribute("capture", "environment");
+  const camera = form.getByLabel(ptBR.common.photoPicker.take);
+  await expect(camera).toHaveAttribute("accept", "image/*");
+  await expect(camera).toHaveAttribute("capture", "environment");
+  const gallery = form.getByLabel(ptBR.common.photoPicker.choose);
+  await expect(gallery).toHaveAttribute("accept", "image/*");
+  await expect(gallery).not.toHaveAttribute("capture");
+  await expect(gallery).toHaveAttribute("multiple");
   await form.getByLabel(l.date).fill("2026-12-02");
   await form.getByLabel(l.body).fill("Tile set in the shower");
-  // One shot at a time, as a phone camera does.
-  await input.setInputFiles(await photo(page, "one.png"));
-  await input.setInputFiles(await photo(page, "two.png"));
+  // One shot from the camera, then two from the gallery at once; one is taken back.
+  await camera.setInputFiles(await photo(page, "one.png"));
+  await gallery.setInputFiles([await photo(page, "two.png"), await photo(page, "three.png")]);
+  await form.getByRole("listitem").filter({ hasText: "three.png" }).getByRole("button", { name: ptBR.common.photoPicker.remove }).click();
   await form.getByRole("button", { name: l.save }).click();
 
   const entry = page.getByRole("listitem", { name: "Tile set in the shower" });

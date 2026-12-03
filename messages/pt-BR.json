@@ -8,6 +8,11 @@
       "en": "English",
       "pt-BR": "Português"
     },
+    "photoPicker": {
+      "take": "Tirar foto",
+      "choose": "Escolher foto",
+      "remove": "Tirar"
+    },
     "addressFields": {
       "line1": "Endereço",
       "line2": "Complemento",
@@ -574,7 +579,6 @@
     "date": "Data",
     "body": "O que aconteceu hoje",
     "addPhotos": "Adicionar fotos",
-    "removePhoto": "Tirar",
     "photo": "Foto {number}",
     "save": "Salvar registro",
     "saveChanges": "Salvar alterações",

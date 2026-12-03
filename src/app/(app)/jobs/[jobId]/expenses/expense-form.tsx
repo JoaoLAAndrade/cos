@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Field } from "@/components/form-fields";
+import { PhotoPicker } from "@/components/photo-picker";
 import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ type Props = {
 export function ExpenseForm({ orgId, jobId, today, vendors, costCodes }: Props) {
   const t = useTranslations("expenses");
   const types = useTranslations("catalog.costTypes");
+  const [receipts, setReceipts] = useState<File[]>([]);
   // A new key empties the fields after saving.
   const [saved, setSaved] = useState(0);
 
@@ -30,9 +32,9 @@ export function ExpenseForm({ orgId, jobId, today, vendors, costCodes }: Props) 
     // Checked before the upload, so a typing mistake does not send the photo.
     const parsed = parseExpenseForm(form);
     if (!parsed.ok) return parsed;
-    const receipt = form.get("receipt");
+    const [receipt] = receipts;
     let fileId: string | null = null;
-    if (receipt instanceof File && receipt.size > 0) {
+    if (receipt && receipt.size > 0) {
       try {
         ({ fileId } = await uploadJobFile({ orgId, jobId, file: receipt }));
       } catch (error) {
@@ -40,7 +42,10 @@ export function ExpenseForm({ orgId, jobId, today, vendors, costCodes }: Props) 
       }
     }
     const result = await createExpense(jobId, parsed.input, fileId);
-    if (result.ok) setSaved((n) => n + 1);
+    if (result.ok) {
+      setReceipts([]);
+      setSaved((n) => n + 1);
+    }
     return result;
   }
 
@@ -88,9 +93,7 @@ export function ExpenseForm({ orgId, jobId, today, vendors, costCodes }: Props) 
                 ))}
               </NativeSelect>
             </Field>
-            <Field id="receipt" label={t("receipt")}>
-              <Input id="receipt" name="receipt" type="file" accept="image/*,application/pdf" />
-            </Field>
+            <PhotoPicker label={t("receipt")} files={receipts} onChange={setReceipts} accept="image/*,application/pdf" disabled={pending} />
             <Button type="submit" disabled={pending} className="h-10">
               {pending ? t("saving") : t("save")}
             </Button>

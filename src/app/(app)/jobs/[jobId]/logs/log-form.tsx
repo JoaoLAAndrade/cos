@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Field } from "@/components/form-fields";
+import { PhotoPicker } from "@/components/photo-picker";
 import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,39 +67,7 @@ export function LogForm({ orgId, jobId, today, log }: Props) {
           <Field id={`${prefix}-body`} label={t("body")}>
             <Textarea id={`${prefix}-body`} name="body" defaultValue={log?.body} maxLength={5000} rows={4} required />
           </Field>
-          <Field id={`${prefix}-photos`} label={t("addPhotos")}>
-            <Input
-              id={`${prefix}-photos`}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              multiple
-              disabled={pending}
-              onChange={(event) => {
-                const picked = Array.from(event.target.files ?? []);
-                setPhotos((current) => [...current, ...picked]);
-                event.target.value = "";
-              }}
-            />
-          </Field>
-          {photos.length > 0 && (
-            <ul className="flex flex-col gap-1">
-              {photos.map((photo, index) => (
-                <li key={index} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate">{photo.name}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => setPhotos((current) => current.filter((_, i) => i !== index))}
-                  >
-                    {t("removePhoto")}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <PhotoPicker label={t("addPhotos")} files={photos} onChange={setPhotos} multiple disabled={pending} />
           <Button type="submit" disabled={pending} className="h-10">
             {pending ? t("saving") : log ? t("saveChanges") : t("save")}
           </Button>

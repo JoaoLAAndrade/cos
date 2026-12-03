@@ -8,6 +8,11 @@
       "en": "English",
       "pt-BR": "Português"
     },
+    "photoPicker": {
+      "take": "Take photo",
+      "choose": "Choose photo",
+      "remove": "Remove"
+    },
     "addressFields": {
       "line1": "Street address",
       "line2": "Apt, suite, etc.",
@@ -574,7 +579,6 @@
     "date": "Date",
     "body": "What happened today",
     "addPhotos": "Add photos",
-    "removePhoto": "Remove",
     "photo": "Photo {number}",
     "save": "Save log",
     "saveChanges": "Save changes",

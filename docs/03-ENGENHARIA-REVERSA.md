@@ -126,6 +126,7 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | D12 | Vercel Hobby (grátis) SÓ para testes com cos-dev e dados falsos — Hobby proíbe uso comercial. Antes do uso real da Skyrise: decidir Vercel Pro (US$ 20/mês, com autorização do Joao) ou migrar | ✅ tomada (02/12) |
 | D13 | C.O.S passa a ser app interno EXCLUSIVO da Skyrise (não será vendido como SaaS). Fase 4 "SaaS" cancelada; multiempresa já pronto permanece. Atenção: isso NÃO libera o Vercel Hobby — uso interno de empresa com fins lucrativos ainda é "comercial" para a Vercel (ver D12) | ✅ tomada (02/12) |
 | D14 | Estimate: a % de perda (waste) vale por padrão só para MATERIAL; mão de obra (labor), sub e demais usam a área real, sem perda (cômodo de 300 sq ft + 5% → material sobre 315, labor sobre 300). Cada linha pode ser mudada à mão | ✅ tomada (coordenador, 02/12) |
+| D15 | Fotos (Daily Logs e recibo de Despesas): dois botões lado a lado, "Tirar foto" (abre a câmera) e "Escolher foto" (galeria; no daily log aceita várias, no recibo aceita PDF) | ✅ tomada (Joao, 03/12) |
 
 ## 7. Primeiro prompt para o Claude Code (copiar e colar)
 
