@@ -265,6 +265,7 @@
       "budget": "Budget",
       "changeOrders": "Aditivos",
       "invoices": "Faturas",
+      "purchaseOrders": "Compras",
       "expenses": "Despesas",
       "costing": "Custos da obra",
       "logs": "Diário de obra"
@@ -888,6 +889,69 @@
       "futureTime": "O horário não pode ser no futuro.",
       "notFound": "Este registro não existe mais.",
       "generic": "Algo deu errado. Confira a internet e tente de novo."
+    }
+  },
+  "purchasing": {
+    "none": "Nenhum pedido ainda.",
+    "new": "Novo pedido",
+    "noVendors": "Cadastre antes um subcontratado ou fornecedor em Contatos.",
+    "vendor": "Subcontratado ou fornecedor",
+    "chooseVendor": "Escolha…",
+    "kind": "Tipo",
+    "scope": "Escopo do serviço (o fornecedor vê)",
+    "create": "Criar pedido",
+    "details": "Editar fornecedor, tipo e escopo",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "back": "Todos os pedidos",
+    "noItems": "Nenhum item ainda.",
+    "description": "Descrição",
+    "costType": "Tipo de custo",
+    "unit": "Unidade",
+    "qty": "Quantidade",
+    "unitCost": "Custo unitário",
+    "lineMath": "{qty} × {unitCost}",
+    "addLine": "Adicionar item",
+    "editLine": "Editar item",
+    "saveLine": "Salvar item",
+    "deleteLine": "Excluir item",
+    "fromBudget": "Adicionar do orçamento (só custo)",
+    "addSelected": "Adicionar selecionados",
+    "send": "Enviar",
+    "sendHelp": "Depois de enviado, o pedido não pode mais ser alterado.",
+    "void": "Anular pedido",
+    "voidHelp": "Um pedido anulado não pode ser reaberto.",
+    "download": "Baixar PDF",
+    "issued": "Emitido em {date}",
+    "acceptedBy": "Aceito por {name} em {date}",
+    "declinedBy": "Recusado por {name} em {date}",
+    "reason": "Motivo: {reason}",
+    "kinds": {
+      "purchase_order": "Pedido de compra (PO)",
+      "work_order": "Ordem de serviço (WO)"
+    },
+    "statuses": {
+      "draft": "Rascunho",
+      "sent": "Enviado",
+      "accepted": "Aceito",
+      "declined": "Recusado",
+      "void": "Anulado",
+      "closed": "Encerrado"
+    },
+    "errors": {
+      "forbidden": "Você não pode alterar pedidos.",
+      "vendorRequired": "Escolha um subcontratado ou fornecedor.",
+      "scopeTooLong": "O escopo está longo demais.",
+      "descriptionRequired": "Informe a descrição.",
+      "invalidQty": "Informe uma quantidade válida.",
+      "invalidCost": "Informe um custo válido.",
+      "tooLarge": "O valor é grande demais.",
+      "noSelection": "Selecione ao menos um item do orçamento.",
+      "noLines": "Adicione itens antes.",
+      "poLocked": "Este pedido não pode mais ser alterado.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
     }
   }
 }

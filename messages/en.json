@@ -265,6 +265,7 @@
       "budget": "Budget",
       "changeOrders": "Change orders",
       "invoices": "Invoices",
+      "purchaseOrders": "Purchasing",
       "expenses": "Expenses",
       "costing": "Job costing",
       "logs": "Daily logs"
@@ -888,6 +889,69 @@
       "futureTime": "A time cannot be in the future.",
       "notFound": "This entry no longer exists.",
       "generic": "Something went wrong. Check the connection and try again."
+    }
+  },
+  "purchasing": {
+    "none": "No purchase orders yet.",
+    "new": "New order",
+    "noVendors": "Add a sub or a vendor in Contacts first.",
+    "vendor": "Sub or vendor",
+    "chooseVendor": "Choose…",
+    "kind": "Type",
+    "scope": "Scope of work (the vendor sees it)",
+    "create": "Create order",
+    "details": "Edit vendor, type and scope",
+    "save": "Save",
+    "saved": "Saved.",
+    "back": "All orders",
+    "noItems": "No items yet.",
+    "description": "Description",
+    "costType": "Cost type",
+    "unit": "Unit",
+    "qty": "Quantity",
+    "unitCost": "Unit cost",
+    "lineMath": "{qty} × {unitCost}",
+    "addLine": "Add item",
+    "editLine": "Edit item",
+    "saveLine": "Save item",
+    "deleteLine": "Delete item",
+    "fromBudget": "Add from budget (cost only)",
+    "addSelected": "Add selected",
+    "send": "Send",
+    "sendHelp": "After sending, the order can no longer be changed.",
+    "void": "Void order",
+    "voidHelp": "A voided order cannot be reopened.",
+    "download": "Download PDF",
+    "issued": "Issued {date}",
+    "acceptedBy": "Accepted by {name} on {date}",
+    "declinedBy": "Declined by {name} on {date}",
+    "reason": "Reason: {reason}",
+    "kinds": {
+      "purchase_order": "Purchase order",
+      "work_order": "Work order"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "void": "Void",
+      "closed": "Closed"
+    },
+    "errors": {
+      "forbidden": "You cannot change purchase orders.",
+      "vendorRequired": "Choose a sub or a vendor.",
+      "scopeTooLong": "The scope is too long.",
+      "descriptionRequired": "Enter a description.",
+      "invalidQty": "Enter a valid quantity.",
+      "invalidCost": "Enter a valid cost.",
+      "tooLarge": "The value is too large.",
+      "noSelection": "Select at least one budget item.",
+      "noLines": "Add items first.",
+      "poLocked": "This order can no longer be changed.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
     }
   }
 }

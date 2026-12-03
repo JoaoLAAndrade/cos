@@ -52,10 +52,14 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
         // that test company stays in the test project, with a user who cannot sign in.
         const signed = await client.from("signatures").select("id").eq("organization_id", organization_id).limit(1);
         check(signed.error);
-        if (signed.data!.length) {
+        // Neither can a purchase order that left draft.
+        const sent = await client.from("purchase_orders").select("id").eq("organization_id", organization_id).neq("status", "draft").limit(1);
+        check(sent.error);
+        if (signed.data!.length || sent.data!.length) {
           kept = true;
           continue;
         }
+        check((await client.from("purchase_orders").delete().eq("organization_id", organization_id)).error);
         check((await client.from("proposals").delete().eq("organization_id", organization_id)).error);
         check((await client.from("change_orders").delete().eq("organization_id", organization_id)).error);
         check((await client.from("organizations").delete().eq("id", organization_id)).error);
