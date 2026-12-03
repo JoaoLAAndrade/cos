@@ -101,7 +101,9 @@
       "logoType": "Use uma imagem PNG ou JPG.",
       "logoSize": "O arquivo deve ter no máximo 1 MB.",
       "generic": "Algo deu errado. Tente de novo."
-    }
+    },
+    "paymentInstructions": "Instruções de pagamento",
+    "paymentInstructionsHelp": "Aparecem para o cliente na fatura. Exemplo: nome para o cheque, endereço do Zelle."
   },
   "contacts": {
     "title": "Contatos",
@@ -440,7 +442,82 @@
     }
   },
   "invoices": {
-    "title": "Faturas"
+    "title": "Faturas",
+    "none": "Nenhuma fatura ainda.",
+    "needSale": "As faturas aparecem aqui depois que o cliente aceitar a proposta.",
+    "createFinal": "Criar fatura final",
+    "createFinalHelp": "Contrato original menos o sinal. Change orders são faturados à parte.",
+    "back": "Todas as faturas",
+    "balanceOf": "Saldo {amount}",
+    "issued": "Emitida em {date}",
+    "due": "Vence em {date}",
+    "editDates": "Editar datas",
+    "issueDate": "Data de emissão",
+    "dueDate": "Vencimento (opcional)",
+    "saveDates": "Salvar datas",
+    "saved": "Salvo.",
+    "send": "Enviar fatura",
+    "newLink": "Gerar novo link",
+    "sendHelp": "Depois de enviada, a fatura não pode mais ser alterada.",
+    "linkReady": "Link pronto. Envie ao cliente.",
+    "link": "Link da fatura",
+    "copy": "Copiar link",
+    "copied": "Copiado.",
+    "linkHelp": "Copie agora: ele não será mostrado de novo. Se perder, gere um novo link.",
+    "void": "Anular fatura",
+    "voidHelp": "Uma fatura anulada não pode ser reaberta.",
+    "recordPayment": "Registrar pagamento",
+    "recordHelp": "Anote um dinheiro já recebido. Saldo: {balance}.",
+    "amount": "Valor (USD)",
+    "method": "Forma de pagamento",
+    "paidOn": "Data do recebimento",
+    "reference": "Referência (nº do cheque, observação)",
+    "savePayment": "Salvar pagamento",
+    "payments": "Pagamentos",
+    "deletePayment": "Excluir pagamento",
+    "totals": {
+      "subtotal": "Subtotal",
+      "tax": "Sales tax",
+      "total": "Total",
+      "paid": "Pago",
+      "balance": "Saldo a pagar"
+    },
+    "kinds": {
+      "deposit": "Sinal",
+      "final": "Final",
+      "change_order": "Change order"
+    },
+    "statuses": {
+      "draft": "Rascunho",
+      "sent": "Enviada",
+      "partially_paid": "Parcialmente paga",
+      "paid": "Paga",
+      "void": "Anulada"
+    },
+    "methods": {
+      "check": "Cheque",
+      "zelle": "Zelle",
+      "ach": "ACH",
+      "cash": "Dinheiro",
+      "card": "Cartão",
+      "other": "Outro"
+    },
+    "errors": {
+      "forbidden": "Só um dono ou administrador pode fazer isso.",
+      "finalExists": "Esta obra já tem uma fatura final.",
+      "noDeposit": "Esta obra ainda não tem fatura de sinal.",
+      "nothingLeft": "O sinal já cobre o contrato inteiro.",
+      "invoiceLocked": "Só uma fatura em rascunho pode ser alterada.",
+      "invalidDate": "Confira as datas. O vencimento não pode ser antes da emissão.",
+      "voided": "Esta fatura está anulada.",
+      "depositVoid": "Uma fatura de sinal não pode ser anulada.",
+      "hasPayments": "Exclua os pagamentos antes de anular.",
+      "nonPositive": "Digite um valor maior que zero.",
+      "exceedsBalance": "O valor é maior que o saldo a pagar.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "expenses": {
     "title": "Despesas"
@@ -532,6 +609,13 @@
       "errors": {
         "alreadyAccepted": "Este change order já foi aceito."
       }
+    },
+    "finalLine": "Pagamento final",
+    "publicInvoice": {
+      "pageTitle": "Fatura",
+      "howToPay": "Como pagar",
+      "paidTitle": "Esta fatura está paga.",
+      "paidHelp": "Obrigado! Nada mais precisa ser feito."
     }
   }
 }

@@ -39,9 +39,11 @@ export function InvalidLink() {
 }
 
 type Props = {
-  /** Either document: only what both have. */
-  snapshot: Omit<ChangeOrderSnapshot, "description">;
+  /** Any client document: only what all of them have. */
+  snapshot: Omit<ChangeOrderSnapshot, "description" | "validUntil"> & { validUntil?: string };
   title: string;
+  /** Replaces the "date · valid until" line. */
+  dates?: string;
   /** What is being proposed, above the items. */
   description?: string;
   groups: { name?: string; lines: ClientLine[] }[];
@@ -53,7 +55,7 @@ type Props = {
   children?: ReactNode;
 };
 
-export async function PublicDocument({ snapshot: s, title, description, groups, totalTestId, notice, extraTotal, children }: Props) {
+export async function PublicDocument({ snapshot: s, title, dates, description, groups, totalTestId, notice, extraTotal, children }: Props) {
   const language = s.language;
   const t = documentTexts[language];
   const logo = await loadLogo(s);
@@ -78,7 +80,7 @@ export async function PublicDocument({ snapshot: s, title, description, groups, 
           {title} {s.number}
         </h1>
         <p className="text-sm">
-          {t.date}: {formatDate(s.issuedOn, language)} · {t.validUntil}: {formatDate(s.validUntil, language)}
+          {dates ?? `${t.date}: ${formatDate(s.issuedOn, language)} · ${t.validUntil}: ${formatDate(s.validUntil!, language)}`}
         </p>
       </header>
 

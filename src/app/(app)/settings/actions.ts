@@ -33,6 +33,7 @@ export async function updateOrganization(input: OrgSettingsInput): Promise<Actio
       default_deposit_bp: v.defaultDepositBp,
       proposal_valid_days: v.proposalValidDays,
       proposal_terms: v.proposalTerms,
+      payment_instructions: v.paymentInstructions,
     })
     .eq("id", orgId)
     .select("id");

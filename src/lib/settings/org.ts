@@ -36,6 +36,7 @@ export const orgSettingsSchema = z.object({
   defaultDepositBp: bp,
   proposalValidDays: z.int().min(1).max(365),
   proposalTerms: optionalText(20000),
+  paymentInstructions: optionalText(5000),
 });
 
 export type OrgSettingsInput = z.input<typeof orgSettingsSchema>;
@@ -63,6 +64,7 @@ export function parseOrgSettingsForm(
     defaultDepositBp: parsePercentToBp(text("depositPercent")),
     proposalValidDays: Number(text("proposalValidDays")),
     proposalTerms: text("proposalTerms"),
+    paymentInstructions: text("paymentInstructions"),
   });
   if (parsed.success) return { ok: true, input: parsed.data };
   return { ok: false, error: ERROR_BY_FIELD[String(parsed.error.issues[0].path[0])] ?? "invalidInput" };

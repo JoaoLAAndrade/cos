@@ -20,7 +20,7 @@ function form(overrides: Record<string, string> = {}) {
   const values = {
     name: " Floor Co ", address: "", phone: "555-0100", licenseNumber: "", timezone: "America/New_York",
     documentLanguage: "en", salesTaxEnabled: "on", salesTaxPercent: "7", depositPercent: "40",
-    proposalValidDays: "30", proposalTerms: "", ...overrides,
+    proposalValidDays: "30", proposalTerms: "", paymentInstructions: " Zelle: pay@example.com ", ...overrides,
   };
   for (const [key, value] of Object.entries(values)) data.set(key, value);
   return data;
@@ -33,7 +33,7 @@ describe("settings form", () => {
       input: {
         name: "Floor Co", address: null, phone: "555-0100", licenseNumber: null, timezone: "America/New_York",
         documentLanguage: "en", salesTaxEnabled: true, salesTaxBp: 700, defaultDepositBp: 4000,
-        proposalValidDays: 30, proposalTerms: null,
+        proposalValidDays: 30, proposalTerms: null, paymentInstructions: "Zelle: pay@example.com",
       },
     });
   });

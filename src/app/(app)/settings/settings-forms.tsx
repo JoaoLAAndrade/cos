@@ -66,6 +66,10 @@ export function CompanyForm({ org }: { org: Organization }) {
           <Field id="proposalTerms" label={t("proposalTerms")}>
             <Textarea id="proposalTerms" name="proposalTerms" rows={6} defaultValue={org.proposal_terms ?? ""} />
           </Field>
+          <Field id="paymentInstructions" label={t("paymentInstructions")}>
+            <Textarea id="paymentInstructions" name="paymentInstructions" rows={4} maxLength={5000} defaultValue={org.payment_instructions ?? ""} />
+          </Field>
+          <p className="text-sm text-muted-foreground">{t("paymentInstructionsHelp")}</p>
           <Button type="submit" disabled={pending}>
             {t("save")}
           </Button>

@@ -1069,6 +1069,7 @@ export type Database = {
           license_number: string | null
           logo_path: string | null
           name: string
+          payment_instructions: string | null
           phone: string | null
           proposal_terms: string | null
           proposal_valid_days: number
@@ -1088,6 +1089,7 @@ export type Database = {
           license_number?: string | null
           logo_path?: string | null
           name: string
+          payment_instructions?: string | null
           phone?: string | null
           proposal_terms?: string | null
           proposal_valid_days?: number
@@ -1106,6 +1108,7 @@ export type Database = {
           license_number?: string | null
           logo_path?: string | null
           name?: string
+          payment_instructions?: string | null
           phone?: string | null
           proposal_terms?: string | null
           proposal_valid_days?: number

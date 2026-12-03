@@ -101,7 +101,9 @@
       "logoType": "Use a PNG or JPG image.",
       "logoSize": "The file must be 1 MB or smaller.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "paymentInstructions": "Payment instructions",
+    "paymentInstructionsHelp": "Shown to the client on invoices. Example: who to make checks to, Zelle address."
   },
   "contacts": {
     "title": "Contacts",
@@ -440,7 +442,82 @@
     }
   },
   "invoices": {
-    "title": "Invoices"
+    "title": "Invoices",
+    "none": "No invoices yet.",
+    "needSale": "Invoices appear here after the client accepts the proposal.",
+    "createFinal": "Create final invoice",
+    "createFinalHelp": "Original contract minus the deposit. Change orders are billed separately.",
+    "back": "All invoices",
+    "balanceOf": "Balance {amount}",
+    "issued": "Issued {date}",
+    "due": "Due {date}",
+    "editDates": "Edit dates",
+    "issueDate": "Issue date",
+    "dueDate": "Due date (optional)",
+    "saveDates": "Save dates",
+    "saved": "Saved.",
+    "send": "Send invoice",
+    "newLink": "Generate new link",
+    "sendHelp": "After sending, the invoice can no longer be changed.",
+    "linkReady": "Link ready. Send it to your client.",
+    "link": "Invoice link",
+    "copy": "Copy link",
+    "copied": "Copied.",
+    "linkHelp": "Copy it now: it is not shown again. If you lose it, generate a new link.",
+    "void": "Void invoice",
+    "voidHelp": "A voided invoice cannot be reopened.",
+    "recordPayment": "Record payment",
+    "recordHelp": "Write down money already received. Balance: {balance}.",
+    "amount": "Amount (USD)",
+    "method": "Method",
+    "paidOn": "Date received",
+    "reference": "Reference (check number, note)",
+    "savePayment": "Save payment",
+    "payments": "Payments",
+    "deletePayment": "Delete payment",
+    "totals": {
+      "subtotal": "Subtotal",
+      "tax": "Sales tax",
+      "total": "Total",
+      "paid": "Paid",
+      "balance": "Balance due"
+    },
+    "kinds": {
+      "deposit": "Deposit",
+      "final": "Final",
+      "change_order": "Change order"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "partially_paid": "Partially paid",
+      "paid": "Paid",
+      "void": "Void"
+    },
+    "methods": {
+      "check": "Check",
+      "zelle": "Zelle",
+      "ach": "ACH",
+      "cash": "Cash",
+      "card": "Card",
+      "other": "Other"
+    },
+    "errors": {
+      "forbidden": "Only an owner or admin can do this.",
+      "finalExists": "This job already has a final invoice.",
+      "noDeposit": "This job has no deposit invoice yet.",
+      "nothingLeft": "The deposit already covers the whole contract.",
+      "invoiceLocked": "Only a draft invoice can be changed.",
+      "invalidDate": "Check the dates. The due date cannot be before the issue date.",
+      "voided": "This invoice is void.",
+      "depositVoid": "A deposit invoice cannot be voided.",
+      "hasPayments": "Delete the payments before voiding.",
+      "nonPositive": "Enter an amount greater than zero.",
+      "exceedsBalance": "The amount is more than the balance due.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "expenses": {
     "title": "Expenses"
@@ -532,6 +609,13 @@
       "errors": {
         "alreadyAccepted": "This change order has already been accepted."
       }
+    },
+    "finalLine": "Final payment",
+    "publicInvoice": {
+      "pageTitle": "Invoice",
+      "howToPay": "How to pay",
+      "paidTitle": "This invoice is paid.",
+      "paidHelp": "Thank you! No further action is needed."
     }
   }
 }

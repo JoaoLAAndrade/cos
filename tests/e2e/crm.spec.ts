@@ -75,8 +75,8 @@ test("create a customer, then a job linked to it, and change its status", async 
   await page.getByRole("link", { name: j.tabs.budget }).click();
   await expect(page).toHaveURL(`${jobUrl}/budget`);
   // Tabs that are not built yet say so.
-  await page.getByRole("link", { name: j.tabs.invoices }).click();
-  await expect(page).toHaveURL(`${jobUrl}/invoices`);
+  await page.getByRole("link", { name: j.tabs.expenses }).click();
+  await expect(page).toHaveURL(`${jobUrl}/expenses`);
   await expect(page.getByText(en.nav.comingSoon)).toBeVisible();
   await fits(page);
   expect((await page.goto(`${jobUrl}/nonsense`))!.status()).toBe(404);
