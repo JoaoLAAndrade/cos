@@ -41,7 +41,7 @@ describe("invoices screens schema", () => {
   });
 
   it("sending a draft that already has money keeps it sent after the payment is deleted", async () => {
-    const invoice = await asUser(db, alice, () =>
+    const invoice = await asService(db, () =>
       one("insert into public.invoices (organization_id, job_id, kind, subtotal_cents, tax_cents, total_cents) values ($1, $2, 'deposit', 1000, 0, 1000) returning id", [org, job]),
     );
     const status = async () => (await db.query<{ status: string }>("select status from public.invoices where id = $1", [invoice])).rows[0].status;
@@ -55,11 +55,11 @@ describe("invoices screens schema", () => {
   });
 
   it("a job has one open final invoice; a voided one can be replaced", async () => {
-    const first = await asUser(db, alice, finalInvoice);
-    await asUser(db, alice, async () => {
+    const first = await asService(db, finalInvoice);
+    await asService(db, async () => {
       await expect(finalInvoice()).rejects.toThrow(/invoices_one_open_final_idx/);
     });
     await asService(db, () => db.query("update public.invoices set status = 'void' where id = $1", [first]));
-    await expect(asUser(db, alice, finalInvoice)).resolves.toBeTruthy();
+    await expect(asService(db, finalInvoice)).resolves.toBeTruthy();
   });
 });

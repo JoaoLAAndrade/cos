@@ -101,9 +101,10 @@ describe("last owner", () => {
   });
 
   it("does not stop a whole company from being deleted", async () => {
-    const org = await createOrg(bob, "Temporary");
+    const owner = await createUser(db, "temporary@example.com");
+    const org = await createOrg(owner, "Temporary");
     await asService(db, () => db.query("delete from public.organizations where id = $1", [org]));
-    expect(await roleOf(bob, org)).toBeUndefined();
+    expect(await roleOf(owner, org)).toBeUndefined();
   });
 });
 

@@ -60,7 +60,8 @@ export function MemberControls({ userId, role, roles, canReset }: { userId: stri
           <>
             {/* The key re-reads the stored role after a change. */}
             <NativeSelect key={role} name="role" aria-label={t("role")} defaultValue={role} className="w-auto flex-1">
-              <RoleOptions roles={roles} />
+              {/* A role no longer handed out is still shown as the current one. */}
+              <RoleOptions roles={roles.includes(role) ? roles : [role, ...roles]} />
             </NativeSelect>
             <Button type="submit" variant="outline" disabled={pending}>
               {t("changeRole")}

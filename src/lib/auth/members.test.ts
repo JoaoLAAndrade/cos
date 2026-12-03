@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignableRoles, canManageCompany, parseNewMember } from "./members";
+import { assignableRoles, canManageCompany, canManageMember, parseNewMember } from "./members";
 import { generateTempPassword } from "./temp-password";
 
 describe("temporary password", () => {
@@ -23,10 +23,17 @@ describe("roles", () => {
     expect(["owner", "admin", "pm", "field", "accounting"].filter(canManageCompany)).toEqual(["owner", "admin"]);
   });
 
-  it("only an owner hands out the owner role", () => {
-    expect(assignableRoles("owner")).toContain("owner");
-    expect(assignableRoles("admin")).toEqual(["admin", "pm", "field", "accounting"]);
+  it("only owner and admin can be handed out until the role matrix exists", () => {
+    expect(assignableRoles("owner")).toEqual(["owner", "admin"]);
+    expect(assignableRoles("admin")).toEqual(["admin"]);
     expect(assignableRoles("pm")).toEqual([]);
+  });
+
+  it("members who already hold another role stay manageable", () => {
+    expect(canManageMember("owner", "owner")).toBe(true);
+    expect(canManageMember("admin", "field")).toBe(true);
+    expect(canManageMember("admin", "owner")).toBe(false);
+    expect(canManageMember("pm", "field")).toBe(false);
   });
 });
 

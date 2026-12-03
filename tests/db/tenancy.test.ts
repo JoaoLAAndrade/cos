@@ -47,7 +47,7 @@ beforeAll(async () => {
     await addMember(pm, orgA, "pm");
     await addMember(admin, orgA, "admin");
   });
-  await asUser(db, bob, () => nextNumber(orgB, "estimate"));
+  await asService(db, () => nextNumber(orgB, "estimate"));
 }, 60_000);
 
 afterAll(async () => {
@@ -217,7 +217,7 @@ describe("profiles", () => {
 
 describe("document numbers", () => {
   it("next_document_number returns INV-1001 then INV-1002", async () => {
-    await asUser(db, alice, async () => {
+    await asService(db, async () => {
       expect(await nextNumber(orgA, "invoice")).toBe("INV-1001");
       expect(await nextNumber(orgA, "invoice")).toBe("INV-1002");
       expect(await nextNumber(orgA, "estimate")).toBe("EST-1001");
@@ -227,15 +227,16 @@ describe("document numbers", () => {
   });
 
   it("counters are per organization", async () => {
-    expect(await asUser(db, bob, () => nextNumber(orgB, "invoice"))).toBe("INV-1001");
+    expect(await asService(db, () => nextNumber(orgB, "invoice"))).toBe("INV-1001");
   });
 
   it("rejects an unknown document kind", async () => {
-    await expect(asUser(db, alice, () => nextNumber(orgA, "receipt"))).rejects.toThrow(/unknown document kind/i);
+    await expect(asService(db, () => nextNumber(orgA, "receipt"))).rejects.toThrow(/unknown document kind/i);
   });
 
-  it("user A cannot consume or rewrite numbers of org B", async () => {
+  it("users cannot consume or rewrite numbers", async () => {
     await asUser(db, alice, async () => {
+      await expect(nextNumber(orgA, "invoice")).rejects.toThrow(DENIED);
       await expect(nextNumber(orgB, "invoice")).rejects.toThrow(DENIED);
       await expect(db.query("update public.document_counters set next_value = 1 where organization_id = $1", [orgB])).rejects.toThrow(DENIED);
       await expect(db.query("insert into public.document_counters (organization_id, kind) values ($1, 'proposal')", [orgB])).rejects.toThrow(DENIED);

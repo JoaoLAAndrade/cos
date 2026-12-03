@@ -3,22 +3,11 @@ import { z } from "zod";
 import type { InvoiceSnapshot } from "../documents/snapshot";
 import type { Unit } from "../format";
 import { parseLocale } from "../locale";
-import { type Cents, parseUSD } from "../money";
+import { parseUSD } from "../money";
 import { addressLines, type ProposalRows } from "../proposals/rules";
-import { finalAmount, type InvoiceKind } from "./calc";
+import type { InvoiceKind } from "./calc";
 
 export const PAYMENT_METHODS = ["check", "zelle", "ach", "cash", "card", "other"] as const;
-
-/** The rest of the original contract. The deposit carried its share of the tax; the final takes what is left. */
-export function finalInvoiceAmounts(
-  contractTotalCents: Cents,
-  contractTaxCents: Cents,
-  deposit: { totalCents: Cents; taxCents: Cents },
-) {
-  const totalCents = finalAmount(contractTotalCents, deposit.totalCents);
-  const taxCents = Math.min(Math.max(contractTaxCents - deposit.taxCents, 0), totalCents);
-  return { subtotalCents: totalCents - taxCents, taxCents, totalCents };
-}
 
 /** Whether the amount fits the balance is decided by validatePayment, which needs the invoice. */
 export const paymentSchema = z.object({

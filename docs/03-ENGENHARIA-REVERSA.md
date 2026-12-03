@@ -108,6 +108,14 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | **3 — Cliente** | Portal do cliente, selections, pagamento online (Stripe — autorização), warranty, mensagens, forms | Experiência premium |
 | **4 — SaaS** | Cobrança de assinantes, onboarding, QuickBooks, AIA, RFIs/submittals/punch list, IA | Vender para outras empresas |
 
+### Backlog da Fase 2 (auditoria de 03/12/2026 — `docs/reviews/2026-12-03-auditoria-fase-1.md`)
+
+- **Matriz de papéis (ALTO-1):** hoje só owner/admin podem ser atribuídos. Antes de liberar pm/field/accounting: criar a matriz, trocar `is_member` por `has_role(...)` nas policies de escrita (finanças, catálogo, jobs, estimates) e no RPC `create_final_invoice`, e espelhar a mesma regra nas actions.
+- **BAIXO-1:** link público de fatura nunca expira → dar validade (ex.: 90 dias após pagamento total) e botão "Revogar link".
+- **BAIXO-4:** gerar proposta revoga o link antigo antes de inserir o novo → fazer os dois num RPC só (uma transação).
+- **BAIXO-5:** snapshot de proposta/change order pode divergir das linhas em edição simultânea → comparar hash das linhas no banco, não só o subtotal.
+- **BAIXO-8:** IP da assinatura vem do primeiro `x-forwarded-for` → preferir `x-vercel-forwarded-for` / `x-real-ip` e documentar a dependência da Vercel.
+
 ## 6. Decisões registradas
 
 | # | Decisão | Status |

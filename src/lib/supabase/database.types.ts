@@ -1597,6 +1597,10 @@ export type Database = {
         }
         Returns: Json
       }
+      create_final_invoice: {
+        Args: { p_job: string; p_org: string }
+        Returns: string
+      }
       create_organization: { Args: { p_name: string }; Returns: string }
       decline_change_order: {
         Args: {
@@ -1617,6 +1621,10 @@ export type Database = {
           p_user_agent: string
         }
         Returns: Json
+      }
+      discard_receipt: {
+        Args: { p_file: string; p_job: string; p_org: string }
+        Returns: string
       }
       duplicate_estimate: { Args: { p_estimate: string }; Returns: string }
       member_names: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftInvoiceSchema, finalInvoiceAmounts, invoiceSnapshot, parsePaymentForm, paymentSchema } from "./rules";
+import { draftInvoiceSchema, invoiceSnapshot, parsePaymentForm, paymentSchema } from "./rules";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -7,24 +7,6 @@ const form = (values: Record<string, string>) => {
   return data;
 };
 const valid = { amount: "1,000.50", method: "zelle", paidOn: "2026-12-02", reference: " #42 " };
-
-describe("finalInvoiceAmounts", () => {
-  it("bills the rest of the contract and the rest of the tax", () => {
-    expect(finalInvoiceAmounts(157000, 7000, { totalCents: 78501, taxCents: 3500 })).toEqual({
-      subtotalCents: 74999,
-      taxCents: 3500,
-      totalCents: 78499,
-    });
-  });
-
-  it("refuses a deposit above the contract", () => {
-    expect(() => finalInvoiceAmounts(1000, 0, { totalCents: 1001, taxCents: 0 })).toThrow(RangeError);
-  });
-
-  it("never gives more tax than the amount", () => {
-    expect(finalInvoiceAmounts(1000, 500, { totalCents: 900, taxCents: 0 })).toEqual({ subtotalCents: 0, taxCents: 100, totalCents: 100 });
-  });
-});
 
 describe("payment input", () => {
   it("reads US money and trims the reference", () => {

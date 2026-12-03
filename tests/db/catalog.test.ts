@@ -53,7 +53,8 @@ afterAll(async () => {
 
 describe("organization defaults", () => {
   it("new org gets 7 cost codes and 9 catalog items", async () => {
-    const org = await createOrg(alice, "Fresh");
+    const owner = await createUser(db, "fresh@example.com");
+    const org = await createOrg(owner, "Fresh");
     expect(await count("cost_codes", org)).toBe(7);
     expect(await count("catalog_items", org)).toBe(9);
   });
@@ -87,8 +88,9 @@ describe("organization defaults", () => {
   });
 
   it("seeding again changes nothing, even after the examples were edited", async () => {
-    const org = await createOrg(alice, "Edited");
-    await asUser(db, alice, () =>
+    const owner = await createUser(db, "edited@example.com");
+    const org = await createOrg(owner, "Edited");
+    await asUser(db, owner, () =>
       db.query("update public.catalog_items set name = 'My ' || name where organization_id = $1", [org]),
     );
     await asService(db, () => db.query("select public.seed_organization_defaults($1)", [org]));

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { getActiveOrgId, getMembership } from "@/lib/auth/active-org";
 import { canManageCompany } from "@/lib/auth/members";
-import { removeJobFile } from "@/lib/files/server";
+import { discardReceipt, removeJobFile } from "@/lib/files/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 import { type ExpenseInput, expenseSchema } from "@/lib/validation/expense";
@@ -32,7 +32,7 @@ export async function createExpense(jobId: string, input: ExpenseInput, receiptF
       })
     : null;
   if (!saved || saved.error) {
-    if (receiptFileId) await removeJobFile(supabase, orgId, receiptFileId);
+    if (receiptFileId) await discardReceipt(supabase, orgId, jobId, receiptFileId);
     return failed(saved ? "generic" : "invalidInput");
   }
   revalidatePath("/jobs", "layout");

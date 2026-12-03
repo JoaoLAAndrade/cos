@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { getMembership, type Membership } from "@/lib/auth/active-org";
-import { type AppRole, APP_ROLES, assignableRoles, canManageCompany, parseNewMember } from "@/lib/auth/members";
+import { type AppRole, APP_ROLES, assignableRoles, canManageCompany, canManageMember, parseNewMember } from "@/lib/auth/members";
 import { generateTempPassword } from "@/lib/auth/temp-password";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -61,7 +61,7 @@ export async function resetMemberPassword(userId: string): Promise<PasswordResul
   const memberships = await admin.from("memberships").select("organization_id, role").eq("user_id", userId);
   if (memberships.error) return failed("generic");
   const target = memberships.data.find((m) => m.organization_id === caller.orgId);
-  if (!target || !assignableRoles(caller.role).includes(target.role)) return failed("forbidden");
+  if (!target || !canManageMember(caller.role, target.role)) return failed("forbidden");
   // A password opens every company the person belongs to, not only this one.
   if (memberships.data.length > 1) return failed("sharedAccount");
 

@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, type Page, test } from "@playwright/test";
 import ptBR from "../../messages/pt-BR.json";
 import type { Database } from "../../src/lib/supabase/database.types";
-import { createTestUserWithOrg, db, signIn, type TestUser } from "./helpers";
+import { addToOrg, createTestUser, createTestUserWithOrg, db, signIn, type TestUser } from "./helpers";
 
 const cleanups: (() => Promise<void>)[] = [];
 const track = <T extends TestUser>(user: T) => (cleanups.push(user.cleanup), user);
@@ -109,4 +109,32 @@ test("an expense with a receipt photo, closed to another company", async ({ page
   await expect(page.getByText(e.none)).toBeVisible();
   await expect.poll(async () => (await admin.storage.from("job-files").list(`${org}/${jobId}`)).data?.length).toBe(0);
   expect((await admin.from("files").select("id").eq("organization_id", org)).data).toEqual([]);
+});
+
+// The real storage stamps the owner of each object; the in-memory database only imitates it.
+test("a colleague cannot remove another's upload; its uploader can discard it", async () => {
+  const owner = track(await createTestUserWithOrg());
+  const [first, second] = [track(await createTestUser()), track(await createTestUser())];
+  for (const user of [first, second]) await addToOrg(user.id, owner.orgId, "field");
+  const admin = db();
+  const org = owner.orgId;
+  const customer = await admin.from("contacts").insert({ organization_id: org, type: "customer", name: "Ann" }).select("id").single();
+  const job = await admin.from("jobs").insert({ organization_id: org, customer_id: customer.data!.id, name: "Lee bath", deposit_bp: 5000 }).select("id").single();
+  expect(job.error).toBeNull();
+  const jobId = job.data!.id;
+  const [mine, theirs] = [await apiClient(first), await apiClient(second)];
+  const path = `${org}/${jobId}/${crypto.randomUUID()}.jpg`;
+  const stored = async () => (await admin.storage.from("job-files").list(`${org}/${jobId}`)).data?.length;
+
+  expect((await mine.storage.from("job-files").upload(path, new Blob(["x"], { type: "image/jpeg" }))).error).toBeNull();
+  await theirs.storage.from("job-files").remove([path]);
+  expect(await stored()).toBe(1);
+
+  const file = await mine.from("files").insert({ organization_id: org, job_id: jobId, storage_path: path, mime_type: "image/jpeg", size_bytes: 1 }).select("id").single();
+  expect(file.error).toBeNull();
+  const args = { p_org: org, p_job: jobId, p_file: file.data!.id };
+  expect((await theirs.rpc("discard_receipt", args)).data).toBeNull();
+  expect((await mine.rpc("discard_receipt", args)).data).toBe(path);
+  expect((await mine.storage.from("job-files").remove([path])).error).toBeNull();
+  expect(await stored()).toBe(0);
 });

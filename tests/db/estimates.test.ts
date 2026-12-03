@@ -101,9 +101,10 @@ afterAll(async () => {
 
 describe("estimates", () => {
   it("estimate number uses EST counter", async () => {
-    const org = await createOrg(alice, "Numbered");
-    const job = await createJob(alice, org);
-    await asUser(db, alice, async () => {
+    const owner = await createUser(db, "numbered@example.com");
+    const org = await createOrg(owner, "Numbered");
+    const job = await createJob(owner, org);
+    await asUser(db, owner, async () => {
       const first = await addEstimate(org, job);
       const second = await addEstimate(org, job);
       expect(

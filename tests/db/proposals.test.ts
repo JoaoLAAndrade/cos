@@ -341,3 +341,58 @@ describe("proposals", () => {
     }
   });
 });
+
+describe("create_final_invoice", () => {
+  const bill = (userId: string, org: string, job: string) =>
+    asUser(db, userId, () => one("select public.create_final_invoice($1, $2) as id", [org, job]));
+  const sold = async (o: Options = {}) => {
+    const p = await propose(o);
+    const { invoiceId } = await accept(p.hash);
+    return { ...p, deposit: invoiceId };
+  };
+
+  it("bills the rest of the contract and of the signed tax, computed by the database", async () => {
+    // contract 157000 with 7000 of tax; a 50.001% deposit leaves an odd rest
+    const p = await sold({ depositBp: 5001, language: "pt-BR" });
+    const invoice = await bill(alice, p.org, p.job);
+    const [deposit] = await rows<{ total: number; tax: number }>(
+      "select total_cents::int as total, tax_cents::int as tax from public.invoices where id = $1", [p.deposit]);
+    expect(
+      await rows("select kind, status, language, number like 'INV-%' as numbered, subtotal_cents::int as subtotal, tax_cents::int as tax, total_cents::int as total, created_by from public.invoices where id = $1", [invoice]),
+    ).toEqual([
+      {
+        kind: "final", status: "draft", language: "pt-BR", numbered: true,
+        subtotal: 157000 - deposit.total - (7000 - deposit.tax), tax: 7000 - deposit.tax, total: 157000 - deposit.total, created_by: alice,
+      },
+    ]);
+    expect(
+      await rows("select description, qty::float8 as qty, unit_price_cents::int as price, amount_cents::int as amount from public.invoice_lines where invoice_id = $1", [invoice]),
+    ).toEqual([
+      {
+        description: `${ptBR.documents.finalLine} - ${p.snapshot.number}`, qty: 1,
+        price: 157000 - deposit.total - (7000 - deposit.tax), amount: 157000 - deposit.total - (7000 - deposit.tax),
+      },
+    ]);
+    await expect(bill(alice, p.org, p.job)).rejects.toThrow(/finalExists/);
+  });
+
+  it("uses the English line text", async () => {
+    const p = await sold();
+    const invoice = await bill(alice, p.org, p.job);
+    expect(await rows("select description from public.invoice_lines where invoice_id = $1", [invoice])).toEqual([
+      { description: `${en.documents.finalLine} - ${p.snapshot.number}` },
+    ]);
+  });
+
+  it("refuses a job without a deposit and a contract with nothing left", async () => {
+    await expect(bill(alice, orgA, await createJob(alice, orgA))).rejects.toThrow(/noDeposit/);
+    const p = await sold({ depositBp: 10000 });
+    await expect(bill(alice, p.org, p.job)).rejects.toThrow(/nothingLeft/);
+  });
+
+  it("refuses another company", async () => {
+    const p = await sold();
+    await expect(bill(bob, p.org, p.job)).rejects.toThrow(/permission denied/);
+    await expect(bill(bob, orgB, p.job)).rejects.toThrow(/noDeposit/);
+  });
+});

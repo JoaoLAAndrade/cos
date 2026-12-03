@@ -39,11 +39,12 @@ const createJob = async (userId: string, org: string) =>
     ]);
   });
 
-const addInvoice = (org: string, job: string, total = 1000) =>
+// Users cannot write invoices or their lines: fixtures come from the server.
+const addInvoice = (org: string, job: string, total = 1000, kind = "deposit") =>
   one(
     `insert into public.invoices (organization_id, job_id, kind, subtotal_cents, tax_cents, total_cents)
-     values ($1, $2, 'deposit', $3, 0, $3) returning id`,
-    [org, job, total],
+     values ($1, $2, $4, $3, 0, $3) returning id`,
+    [org, job, total, kind],
   );
 const addInvoiceLine = (org: string, invoice: string) =>
   one(
@@ -67,7 +68,7 @@ const state = async (invoice: string) =>
   )[0];
 
 const sentInvoice = async (total = 1000) => {
-  const invoice = await asUser(db, alice, () => addInvoice(orgA, jobA, total));
+  const invoice = await asService(db, () => addInvoice(orgA, jobA, total));
   await setStatus(invoice, "sent");
   return invoice;
 };
@@ -109,9 +110,10 @@ afterAll(async () => {
 
 describe("finance", () => {
   it("invoice number uses INV counter and starts as an unpaid English draft", async () => {
-    const org = await createOrg(alice, "Numbered");
-    const job = await createJob(alice, org);
-    await asUser(db, alice, async () => {
+    const owner = await createUser(db, "numbered@example.com");
+    const org = await createOrg(owner, "Numbered");
+    const job = await createJob(owner, org);
+    await asService(db, async () => {
       const first = await addInvoice(org, job);
       const second = await addInvoice(org, job);
       expect(
@@ -127,8 +129,8 @@ describe("finance", () => {
   });
 
   it("users cannot write number, status or paid_cents", async () => {
+    const id = await asService(db, () => addInvoice(orgA, jobA));
     await asUser(db, alice, async () => {
-      const id = await addInvoice(orgA, jobA);
       for (const [column, value] of [["number", "INV-1"], ["status", "paid"], ["paid_cents", "5"], ["public_token_hash", "x"]]) {
         await expect(db.query(`update public.invoices set ${column} = $1 where id = $2`, [value, id])).rejects.toThrow(DENIED);
         await expect(
@@ -156,7 +158,7 @@ describe("finance", () => {
   });
 
   it("a draft that was paid and unpaid goes back to draft", async () => {
-    const invoice = await asUser(db, alice, () => addInvoice(orgA, jobA));
+    const invoice = await asService(db, () => addInvoice(orgA, jobA));
     const payment = await asUser(db, alice, () => pay(orgA, invoice, 400));
     expect(await state(invoice)).toEqual({ status: "partially_paid", paid: 400 });
     await asUser(db, alice, () => db.query("delete from public.payments where id = $1", [payment]));
@@ -167,7 +169,7 @@ describe("finance", () => {
     for (const sent of [false, true]) {
       for (const paid of [0, 400, 1000]) {
         for (const voided of [false, true]) {
-          const invoice = await asUser(db, alice, () => addInvoice(orgA, jobA));
+          const invoice = await asService(db, () => addInvoice(orgA, jobA));
           if (sent) await setStatus(invoice, "sent");
           if (paid) await asUser(db, alice, () => pay(orgA, invoice, paid));
           if (voided) await setStatus(invoice, "void");
@@ -232,32 +234,34 @@ describe("finance", () => {
   });
 
   it("only draft invoices can change or be deleted", async () => {
-    const { invoice, line } = await asUser(db, alice, async () => {
+    const { invoice, line } = await asService(db, async () => {
       const id = await addInvoice(orgA, jobA);
       return { invoice: id, line: await addInvoiceLine(orgA, id) };
     });
     await setStatus(invoice, "sent");
-    const attempts = [
+    const dates = () => db.query("update public.invoices set due_date = '2027-01-01' where id = $1", [invoice]);
+    const money = [
       () => addInvoiceLine(orgA, invoice),
       () => db.query("update public.invoice_lines set amount_cents = 1 where id = $1", [line]),
       () => db.query("delete from public.invoice_lines where id = $1", [line]),
       () => db.query("update public.invoices set total_cents = 2000, subtotal_cents = 2000 where id = $1", [invoice]),
-      () => db.query("update public.invoices set due_date = '2027-01-01' where id = $1", [invoice]),
     ];
     await asUser(db, alice, async () => {
-      for (const attempt of attempts) await expect(attempt()).rejects.toThrow(LOCKED);
+      for (const attempt of money) await expect(attempt()).rejects.toThrow(DENIED);
+      await expect(dates()).rejects.toThrow(LOCKED);
       expect(await affected("delete from public.invoices where id = $1", [invoice])).toBe(0);
     });
     await asService(db, async () => {
-      for (const attempt of attempts) await expect(attempt()).rejects.toThrow(LOCKED);
+      for (const attempt of [...money, dates]) await expect(attempt()).rejects.toThrow(LOCKED);
     });
   });
 
-  it("owner/admin delete a draft invoice with its lines, unless it holds a payment", async () => {
-    const [empty, paid] = await asUser(db, alice, async () => {
-      const a = await addInvoice(orgA, jobA);
+  it("owner/admin delete a draft final invoice with its lines, unless it holds a payment", async () => {
+    const [jobX, jobY] = [await createJob(alice, orgA), await createJob(alice, orgA)];
+    const [empty, paid] = await asService(db, async () => {
+      const a = await addInvoice(orgA, jobX, 1000, "final");
       await addInvoiceLine(orgA, a);
-      return [a, await addInvoice(orgA, jobA)];
+      return [a, await addInvoice(orgA, jobY, 1000, "final")];
     });
     await asUser(db, field, async () => {
       expect(await affected("delete from public.invoices where id = $1", [empty])).toBe(0);
@@ -274,16 +278,16 @@ describe("finance", () => {
   });
 
   it("invoice totals must add up and never be negative", async () => {
-    await asUser(db, alice, async () => {
-      const id = await addInvoice(orgA, jobA);
+    const id = await asService(db, () => addInvoice(orgA, jobA));
+    await asService(db, async () => {
       for (const set of ["total_cents = 999", "tax_cents = -1, total_cents = 999", "subtotal_cents = -1, total_cents = -1"]) {
         await expect(db.query(`update public.invoices set ${set} where id = $1`, [id])).rejects.toThrow(CHECK);
       }
-      // a total can never drop below what was already paid
-      await pay(orgA, id, 500);
     });
+    // a total can never drop below what was already paid
+    await asUser(db, alice, () => pay(orgA, id, 500));
     await asService(db, async () => {
-      await expect(db.query("update public.invoices set paid_cents = 1001 where job_id = $1", [jobA])).rejects.toThrow(CHECK);
+      await expect(db.query("update public.invoices set paid_cents = 1001 where id = $1", [id])).rejects.toThrow(CHECK);
     });
   });
 
@@ -308,10 +312,10 @@ describe("finance", () => {
     const job = await createJob(alice, orgA);
     const { estimate, budget, line } = await addBudget(orgA, job);
     const invoice = await sentInvoice();
-    const draft = await asUser(db, alice, () => addInvoice(orgA, jobA));
-    await asUser(db, alice, () => addInvoiceLine(orgA, draft));
+    const draft = await asService(db, () => addInvoice(orgA, jobA));
+    await asService(db, () => addInvoiceLine(orgA, draft));
     const payment = await asUser(db, alice, () => pay(orgA, invoice, 100));
-    const own = await asUser(db, bob, () => addInvoice(orgB, jobB));
+    const own = await asService(db, () => addInvoice(orgB, jobB));
     await asUser(db, bob, async () => {
       for (const table of TABLES) {
         expect(await rows(`select id from public.${table} where organization_id = $1`, [orgA])).toEqual([]);
@@ -323,14 +327,14 @@ describe("finance", () => {
       await expect(addInvoiceLine(orgA, draft)).rejects.toThrow(DENIED);
       await expect(pay(orgA, invoice, 1)).rejects.toThrow(DENIED);
       // own organization_id, someone else's parent
-      await expect(addInvoice(orgB, jobA)).rejects.toThrow(/foreign key/i);
-      await expect(addInvoiceLine(orgB, draft)).rejects.toThrow(/foreign key/i);
       await expect(pay(orgB, invoice, 1)).rejects.toThrow(/foreign key/i);
       expect(own).toBeTruthy();
     });
     expect(await state(invoice)).toEqual({ status: "partially_paid", paid: 100 });
     // the server cannot link across organizations either
     await asService(db, async () => {
+      await expect(addInvoice(orgB, jobA)).rejects.toThrow(/foreign key/i);
+      await expect(addInvoiceLine(orgB, draft)).rejects.toThrow(/foreign key/i);
       await expect(
         db.query("insert into public.budgets (organization_id, job_id, estimate_id, contract_total_cents) values ($1, $2, $3, 1)", [orgB, jobB, estimate]),
       ).rejects.toThrow(/foreign key/i);

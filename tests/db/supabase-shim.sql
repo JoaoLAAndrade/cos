@@ -46,6 +46,8 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
   name text not null,
+  -- the storage API stamps the uploader here
+  owner_id text default (auth.uid())::text,
   unique (bucket_id, name)
 );
 

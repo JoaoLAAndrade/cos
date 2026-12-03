@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getMembership } from "@/lib/auth/active-org";
-import { assignableRoles, canManageCompany } from "@/lib/auth/members";
+import { assignableRoles, canManageCompany, canManageMember } from "@/lib/auth/members";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { AddMemberForm, MemberControls } from "./member-forms";
@@ -41,7 +41,7 @@ export default async function MembersPage() {
         {members.map((member) => {
           const self = member.user_id === userId;
           // An admin cannot touch an owner.
-          const manageable = roles.includes(member.role);
+          const manageable = canManageMember(role, member.role);
           return (
             <li key={member.user_id} className="flex flex-col gap-3 rounded-lg border p-3">
               <div className="min-w-0 break-words">

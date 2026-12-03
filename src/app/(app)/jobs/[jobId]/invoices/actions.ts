@@ -7,10 +7,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { getActiveOrgId, getMembership } from "@/lib/auth/active-org";
 import { canManageCompany } from "@/lib/auth/members";
 import { validatePayment } from "@/lib/invoicing/calc";
-import { draftInvoiceSchema, type DraftInvoiceInput, finalInvoiceAmounts, parsePaymentForm, type PaymentInput, paymentSchema } from "@/lib/invoicing/rules";
-import { parseLocale } from "@/lib/locale";
-import { documentTexts } from "@/lib/pdf/layout";
-import { snapshotOf } from "@/lib/proposals/server";
+import { draftInvoiceSchema, type DraftInvoiceInput, parsePaymentForm, type PaymentInput, paymentSchema } from "@/lib/invoicing/rules";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -25,58 +22,17 @@ const done = () => {
   return { ok: true as const };
 };
 
+const FINAL_ERRORS = ["finalExists", "noDeposit", "nothingLeft"];
+
+/** The database computes every amount from the budget and the signed documents. */
 export async function createFinalInvoice(jobId: string): Promise<ActionResult> {
   const orgId = await getActiveOrgId();
   if (!isUuid(jobId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
-  const [budget, invoices, proposal] = await Promise.all([
-    supabase.from("budgets").select("contract_total_cents").eq("organization_id", orgId).eq("job_id", jobId).maybeSingle(),
-    supabase.from("invoices").select("kind, language, total_cents, tax_cents")
-      .eq("organization_id", orgId).eq("job_id", jobId).neq("status", "void"),
-    supabase.from("proposals").select("number, snapshot").eq("organization_id", orgId).eq("job_id", jobId).eq("status", "accepted").maybeSingle(),
-  ]);
-  if (budget.error || invoices.error || proposal.error) return failed("generic");
-  if (invoices.data.some((i) => i.kind === "final")) return failed("finalExists");
-  const deposit = invoices.data.find((i) => i.kind === "deposit");
-  if (!budget.data || !deposit || !proposal.data) return failed("noDeposit");
-
-  // The contract tax is the one the client signed, not today's setting.
-  const amounts = finalInvoiceAmounts(budget.data.contract_total_cents, snapshotOf(proposal.data).totals.taxCents, {
-    totalCents: deposit.total_cents,
-    taxCents: deposit.tax_cents,
-  });
-  if (amounts.totalCents === 0) return failed("nothingLeft");
-
-  const language = parseLocale(deposit.language);
-  // The number comes from the company counter (database trigger); users cannot send it.
-  const row = {
-    organization_id: orgId,
-    job_id: jobId,
-    kind: "final",
-    language,
-    subtotal_cents: amounts.subtotalCents,
-    tax_cents: amounts.taxCents,
-    total_cents: amounts.totalCents,
-  } as Tables["invoices"]["Insert"];
-  const created = await supabase.from("invoices").insert(row).select("id").single();
-  // Unique index: another click got there first.
-  if (created.error) return failed(created.error.code === "23505" ? "finalExists" : "generic");
-  const line = await supabase.from("invoice_lines").insert({
-    organization_id: orgId,
-    invoice_id: created.data.id,
-    description: `${documentTexts[language].finalLine} - ${proposal.data.number}`,
-    qty: 1,
-    unit: "each",
-    unit_price_cents: amounts.subtotalCents,
-    amount_cents: amounts.subtotalCents,
-  });
-  if (line.error) {
-    // Server key: only owners and admins may delete, and an empty invoice must not stay.
-    await createAdminSupabase().from("invoices").delete().eq("organization_id", orgId).eq("id", created.data.id);
-    return failed("generic");
-  }
+  const created = await supabase.rpc("create_final_invoice", { p_org: orgId, p_job: jobId });
+  if (created.error) return failed(FINAL_ERRORS.find((key) => key === created.error.message) ?? "generic");
   revalidatePath("/jobs", "layout");
-  redirect(`/jobs/${jobId}/invoices/${created.data.id}`);
+  redirect(`/jobs/${jobId}/invoices/${created.data}`);
 }
 
 /** The invoice of the active company, read as the user. */
