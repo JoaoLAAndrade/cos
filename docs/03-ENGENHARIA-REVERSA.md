@@ -123,6 +123,7 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | D9 | Fase 1 só para os 2 sócios; envio por link + PDF (sem serviço de email) | ✅ tomada |
 | D10 | Sales tax: desligado por padrão; quando ligado, proporcional no depósito | ✅ tomada (coordenador — Joao pode mudar) |
 | D11 | Preços do catálogo são exemplos "EDIT ·" — Joao precisa colocar os reais | ❗ pendente |
+| D12 | Vercel Hobby (grátis) SÓ para testes com cos-dev e dados falsos — Hobby proíbe uso comercial. Antes do uso real da Skyrise: decidir Vercel Pro (US$ 20/mês, com autorização do Joao) ou migrar | ✅ tomada (02/12) |
 
 ## 7. Primeiro prompt para o Claude Code (copiar e colar)
 
