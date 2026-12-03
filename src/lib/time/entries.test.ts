@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hoursBetween, isForgotten, mapsUrl, summarize, toCsv } from "./entries";
+import { hoursBetween, isForgotten, mapsUrl, summarize, toCsv, toLocalInput, zonedIso } from "./entries";
 
 const entry = (clockInAt: string, clockOutAt: string | null, userId = "u1", jobId = "j1") => ({ userId, jobId, clockInAt, clockOutAt });
 const week = { start: "2026-11-30", end: "2026-12-06" };
@@ -98,5 +98,16 @@ describe("toCsv", () => {
     for (const text of ["=1+1", "+1", "-1", "@SUM(A1)", "\tx"]) {
       expect(toCsv([{ name: text, job: "J", hours: 1, days: 1 }]).split("\r\n")[1], text).toBe(`'${text},J,1.00,1`);
     }
+  });
+});
+
+describe("wall clock of the company", () => {
+  it("reads a typed time in the company time zone, summer and winter", () => {
+    expect(zonedIso("2026-12-03T08:00", "America/New_York")).toBe("2026-12-03T13:00:00.000Z");
+    expect(zonedIso("2026-07-03T08:00", "America/New_York")).toBe("2026-07-03T12:00:00.000Z");
+  });
+
+  it("writes an instant back as the value of a datetime-local field", () => {
+    expect(toLocalInput("2026-12-04T04:30:45Z", "America/New_York")).toBe("2026-12-03T23:30");
   });
 });

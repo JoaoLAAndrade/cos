@@ -26,7 +26,12 @@ export function todayIn(timeZone: string, now: Date): string {
 
 /** The last second of a calendar day in the given time zone. */
 export function endOfDayIn(date: string, timeZone: string): Date {
-  const asUtc = Date.parse(`${date}T23:59:59Z`);
+  return instantIn(`${date}T23:59:59`, timeZone);
+}
+
+/** The instant at which the clocks of the time zone show "YYYY-MM-DDTHH:mm[:ss]". */
+export function instantIn(wallTime: string, timeZone: string): Date {
+  const asUtc = Date.parse(`${wallTime}Z`);
   const offset = (at: number) => {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",

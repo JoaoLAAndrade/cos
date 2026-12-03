@@ -1,5 +1,5 @@
 // Time clock rules. Control of hours and days only: no money (spec R1).
-import { todayIn } from "../proposals/rules";
+import { instantIn, todayIn } from "../proposals/rules";
 import type { DateRange } from "../schedule/tasks";
 
 export type TimeEntry = { userId: string; jobId: string; clockInAt: string; clockOutAt: string | null };
@@ -37,6 +37,18 @@ export function summarize(entries: TimeEntry[], range: DateRange, tz = "America/
 /** Still open after more than 14 hours: somebody forgot to clock out. */
 export function isForgotten(entry: { clockInAt: string; clockOutAt: string | null }, now: Date): boolean {
   return entry.clockOutAt === null && now.getTime() - Date.parse(entry.clockInAt) > FORGOTTEN_AFTER;
+}
+
+/** What was typed in a datetime-local field, read on the company's clock. */
+export function zonedIso(local: string, tz: string): string {
+  return instantIn(local, tz).toISOString();
+}
+
+/** An instant as the value of a datetime-local field, on the company's clock. */
+export function toLocalInput(iso: string, tz: string): string {
+  const at = new Date(iso);
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(at);
+  return `${todayIn(tz, at)}T${time}`;
 }
 
 export function mapsUrl(lat: number, lng: number): string {

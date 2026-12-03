@@ -36,3 +36,8 @@ export function formatDate(value: Date | string, locale: AppLocale): string {
 export function formatQty(qty: number, unit: Unit, locale: AppLocale): string {
   return `${quantity.format(qty)} ${UNIT_LABELS[locale][unit]}`;
 }
+
+/** "08:05 AM", on the clock of the given time zone. */
+export function formatTime(value: Date | string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, CalendarDays, Package, Settings, Users } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Clock, Package, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { can } from "@/lib/auth/permissions";
 // `key` is the namespace whose `title` names the screen.
 const NAV_ITEMS = [
   { href: "/my-week", key: "myWeek", icon: CalendarDays },
+  { href: "/time", key: "time", icon: Clock },
   { href: "/jobs", key: "jobs", icon: BriefcaseBusiness },
   { href: "/contacts", key: "contacts", icon: Users },
   { href: "/catalog", key: "catalog", icon: Package, capability: "catalog.readCost" },
