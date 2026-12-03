@@ -72,8 +72,8 @@ test("create a customer, then a job linked to it, and change its status", async 
   const { data } = await db().from("jobs").select("status, deposit_bp").eq("organization_id", owner.orgId).single();
   expect(data).toEqual({ status: "sold", deposit_bp: 5000 });
 
-  await page.getByRole("link", { name: j.tabs.estimate }).click();
-  await expect(page).toHaveURL(`${jobUrl}/estimate`);
+  await page.getByRole("link", { name: j.tabs.proposal }).click();
+  await expect(page).toHaveURL(`${jobUrl}/proposal`);
   await expect(page.getByText(en.nav.comingSoon)).toBeVisible();
   await fits(page);
   expect((await page.goto(`${jobUrl}/nonsense`))!.status()).toBe(404);

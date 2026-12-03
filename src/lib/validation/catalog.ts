@@ -31,7 +31,7 @@ const ERROR_BY_FIELD: Record<string, string> = {
 };
 
 /** "30", "150%" or "12,5" to basis points; NaN if it is not a percentage. */
-function markupToBp(text: string): number {
+export function markupToBp(text: string): number {
   const match = /^(\d{1,4})(?:[.,](\d{0,2}))?\s*%?$/.exec(text.trim());
   return match ? Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0")) : NaN;
 }
