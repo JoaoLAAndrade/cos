@@ -331,7 +331,47 @@
     }
   },
   "proposals": {
-    "title": "Propostas"
+    "needEstimate": "Crie um orçamento primeiro.",
+    "goToEstimate": "Ir para o orçamento",
+    "fromEstimate": "Orçamento {number}, versão {version}",
+    "generate": "Gerar proposta",
+    "newLink": "Gerar novo link",
+    "olderVersionOpen": "O link da {number} continua aberto e mostra uma versão antiga. Gerar um novo link o substitui.",
+    "linkReady": "Link pronto. Envie ao cliente.",
+    "link": "Link da proposta",
+    "copy": "Copiar link",
+    "copied": "Copiado.",
+    "linkHelp": "Copie agora: ele não aparece de novo. Se perder, gere um novo link.",
+    "none": "Nenhuma proposta ainda.",
+    "revoke": "Revogar link",
+    "download": "Baixar PDF",
+    "downloadSigned": "Baixar PDF assinado",
+    "dates": "Emitida em {issued} · válida até {valid}",
+    "signedBy": "Assinada por {name} em {date}",
+    "declinedBy": "Recusada por {name} em {date}",
+    "reason": "Motivo: {reason}",
+    "languages": {
+      "en": "Documento em inglês",
+      "pt-BR": "Documento em português"
+    },
+    "statuses": {
+      "open": "Aguardando assinatura",
+      "accepted": "Aceita",
+      "declined": "Recusada",
+      "revoked": "Revogada",
+      "expired": "Expirada"
+    },
+    "errors": {
+      "forbidden": "Só o proprietário ou um administrador pode enviar propostas.",
+      "noLines": "Adicione itens ao orçamento primeiro.",
+      "closedEstimate": "Este orçamento está encerrado. Crie uma nova versão na aba Orçamento.",
+      "oldVersion": "Há uma versão mais nova deste orçamento. Recarregue a página.",
+      "alreadySold": "Esta obra já tem uma proposta aceita. Use um change order.",
+      "notOpen": "Este link já não está aberto.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "changeOrders": {
     "title": "Aditivos"
@@ -383,6 +423,37 @@
     "depositDue": "Sinal devido no aceite ({percent}%)",
     "terms": "Termos",
     "signedBy": "Aceito e assinado eletronicamente por {name} em {date}",
-    "page": "Página {page} de {pages}"
+    "page": "Página {page} de {pages}",
+    "public": {
+      "downloadPdf": "Baixar PDF",
+      "downloadSigned": "Baixar PDF assinado",
+      "acceptTitle": "Aceitar esta proposta",
+      "fullName": "Seu nome completo",
+      "signature": "Desenhe sua assinatura",
+      "clear": "Limpar",
+      "consent": "Concordo em assinar eletronicamente. Minha assinatura eletrônica vale como a manuscrita, e aceito o escopo, os preços e os termos desta proposta.",
+      "accept": "Aceitar e assinar",
+      "sending": "Enviando…",
+      "declineTitle": "Recusar esta proposta",
+      "reason": "Motivo (opcional)",
+      "decline": "Recusar proposta",
+      "thanksTitle": "Obrigado! Sua proposta foi assinada.",
+      "thanksHelp": "Recebemos sua assinatura. Guarde uma cópia.",
+      "acceptedTitle": "Esta proposta já foi aceita.",
+      "acceptedHelp": "Nada mais precisa ser feito.",
+      "declinedTitle": "Esta proposta foi recusada.",
+      "declinedHelp": "Fale conosco se quiser uma nova.",
+      "invalidTitle": "Este link não é válido.",
+      "invalidHelp": "Ele pode ter expirado ou sido substituído. Fale com a empresa que o enviou.",
+      "errors": {
+        "nameRequired": "Digite seu nome completo.",
+        "signatureRequired": "Desenhe sua assinatura no quadro.",
+        "consentRequired": "Marque a caixa para concordar com a assinatura eletrônica.",
+        "reasonTooLong": "O motivo está longo demais.",
+        "alreadyAccepted": "Esta proposta já foi aceita.",
+        "invalidLink": "Este link já não é válido. Fale com a empresa.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
+    }
   }
 }

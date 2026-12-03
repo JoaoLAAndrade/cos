@@ -33,6 +33,7 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
     email,
     password,
     async cleanup() {
+      let kept = false;
       const memberships = await client.from("memberships").select("organization_id").eq("user_id", id);
       check(memberships.error);
       for (const { organization_id } of memberships.data ?? []) {
@@ -41,9 +42,19 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
         check(logos.error);
         const paths = (logos.data ?? []).map((file) => `${organization_id}/${file.name}`);
         if (paths.length) check((await client.storage.from("logos").remove(paths)).error);
+        // A signed document can never be deleted, and neither can its company:
+        // that test company stays in the test project, with a user who cannot sign in.
+        const signed = await client.from("signatures").select("id").eq("organization_id", organization_id).limit(1);
+        check(signed.error);
+        if (signed.data!.length) {
+          kept = true;
+          continue;
+        }
+        check((await client.from("proposals").delete().eq("organization_id", organization_id)).error);
         check((await client.from("organizations").delete().eq("id", organization_id)).error);
       }
-      check((await client.auth.admin.deleteUser(id)).error);
+      if (kept) check((await client.auth.admin.updateUserById(id, { ban_duration: "876000h" })).error);
+      else check((await client.auth.admin.deleteUser(id)).error);
     },
   };
 }

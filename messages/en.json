@@ -331,7 +331,47 @@
     }
   },
   "proposals": {
-    "title": "Proposals"
+    "needEstimate": "Create an estimate first.",
+    "goToEstimate": "Go to the estimate",
+    "fromEstimate": "Estimate {number}, version {version}",
+    "generate": "Generate proposal",
+    "newLink": "Generate new link",
+    "olderVersionOpen": "The link of {number} is still open and shows an older version. Generating a new link replaces it.",
+    "linkReady": "Link ready. Send it to your client.",
+    "link": "Proposal link",
+    "copy": "Copy link",
+    "copied": "Copied.",
+    "linkHelp": "Copy it now: it is not shown again. If you lose it, generate a new link.",
+    "none": "No proposals yet.",
+    "revoke": "Revoke link",
+    "download": "Download PDF",
+    "downloadSigned": "Download signed PDF",
+    "dates": "Issued {issued} · valid until {valid}",
+    "signedBy": "Signed by {name} on {date}",
+    "declinedBy": "Declined by {name} on {date}",
+    "reason": "Reason: {reason}",
+    "languages": {
+      "en": "Document in English",
+      "pt-BR": "Document in Portuguese"
+    },
+    "statuses": {
+      "open": "Awaiting signature",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "errors": {
+      "forbidden": "Only an owner or admin can send proposals.",
+      "noLines": "Add items to the estimate first.",
+      "closedEstimate": "This estimate is closed. Make a new version on the Estimate tab.",
+      "oldVersion": "There is a newer version of this estimate. Reload the page.",
+      "alreadySold": "This job already has an accepted proposal. Use a change order.",
+      "notOpen": "This link is no longer open.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "changeOrders": {
     "title": "Change orders"
@@ -383,6 +423,37 @@
     "depositDue": "Deposit due on acceptance ({percent}%)",
     "terms": "Terms",
     "signedBy": "Accepted and signed electronically by {name} on {date}",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "public": {
+      "downloadPdf": "Download PDF",
+      "downloadSigned": "Download signed PDF",
+      "acceptTitle": "Accept this proposal",
+      "fullName": "Your full name",
+      "signature": "Draw your signature",
+      "clear": "Clear",
+      "consent": "I agree to sign electronically. My electronic signature is as valid as a handwritten one, and I accept the scope, prices and terms of this proposal.",
+      "accept": "Accept and sign",
+      "sending": "Sending…",
+      "declineTitle": "Decline this proposal",
+      "reason": "Reason (optional)",
+      "decline": "Decline proposal",
+      "thanksTitle": "Thank you! Your proposal is signed.",
+      "thanksHelp": "We received your signature. Keep a copy for your records.",
+      "acceptedTitle": "This proposal has already been accepted.",
+      "acceptedHelp": "No further action is needed.",
+      "declinedTitle": "This proposal was declined.",
+      "declinedHelp": "Contact us if you would like a new one.",
+      "invalidTitle": "This link is not valid.",
+      "invalidHelp": "It may have expired or been replaced. Please contact the company that sent it to you.",
+      "errors": {
+        "nameRequired": "Enter your full name.",
+        "signatureRequired": "Draw your signature in the box.",
+        "consentRequired": "Check the box to agree to sign electronically.",
+        "reasonTooLong": "The reason is too long.",
+        "alreadyAccepted": "This proposal has already been accepted.",
+        "invalidLink": "This link is no longer valid. Please contact the company.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
   }
 }
