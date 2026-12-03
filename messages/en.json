@@ -140,6 +140,94 @@
       "notFound": "This contact no longer exists.",
       "generic": "Something went wrong. Try again.",
       "forbidden": "You do not have permission to do this."
+    },
+    "compliance": {
+      "title": "W-9 and insurance (COI)",
+      "coiTitle": "Insurance (COI)",
+      "alerts": {
+        "coi_expired": "COI expired or missing",
+        "coi_expiring": "COI expiring",
+        "coiExpiringDays": "COI expires in {days, plural, one {# day} other {# days}}",
+        "coiExpiresToday": "COI expires today",
+        "w9_missing": "W-9 missing",
+        "workers_comp_missing": "No workers comp",
+        "pending_review": "Document waiting for review",
+        "payBlocked": "Payment blocked"
+      },
+      "blocked": {
+        "title": "Payments to this sub are blocked",
+        "no_w9": "There is no accepted W-9.",
+        "coi_expired": "The general liability COI is expired or missing.",
+        "ask": "Ask accounting to check the documents."
+      },
+      "addW9": "Add W-9",
+      "addCoi": "Add COI",
+      "saveW9": "Save W-9",
+      "saveCoi": "Save COI",
+      "saving": "Saving...",
+      "file": "File (PDF, JPG or PNG, up to 5 MB)",
+      "receivedOn": "Received on",
+      "legalName": "Legal name",
+      "businessName": "Business name",
+      "taxClassification": "Tax classification",
+      "tinType": "TIN type",
+      "tinLast4": "TIN: last 4 digits only",
+      "tinHelp": "Never type the full number. It stays only inside the file.",
+      "signedOn": "Signed on",
+      "coverage": "Coverage",
+      "insurer": "Insurer",
+      "policyNumber": "Policy number",
+      "expiresOn": "Expires on",
+      "limit": "Limit (USD)",
+      "classifications": {
+        "individual": "Individual or sole proprietor",
+        "c_corp": "C corporation",
+        "s_corp": "S corporation",
+        "partnership": "Partnership",
+        "llc_c": "LLC taxed as C corp",
+        "llc_s": "LLC taxed as S corp",
+        "llc_p": "LLC taxed as partnership",
+        "other": "Other"
+      },
+      "tinTypes": {
+        "ssn": "SSN",
+        "ein": "EIN"
+      },
+      "coverages": {
+        "general_liability": "General liability",
+        "workers_comp": "Workers comp",
+        "auto": "Auto",
+        "umbrella": "Umbrella"
+      },
+      "statuses": {
+        "pending_review": "Waiting for review",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
+      "none": "No documents yet.",
+      "expires": "Expires {date}",
+      "received": "Received {date}",
+      "open": "Open file",
+      "accept": "Accept",
+      "reject": "Reject",
+      "reason": "Reason (optional)",
+      "confirmReject": "Confirm rejection",
+      "errors": {
+        "tinLast4": "Enter exactly the last 4 digits of the TIN.",
+        "legalName": "Enter the legal name.",
+        "fullTin": "Remove the SSN or EIN from the text fields.",
+        "invalidDate": "Check the dates.",
+        "invalidLimit": "Enter a limit greater than zero, or leave it empty.",
+        "fileRequired": "Choose the file.",
+        "fileType": "Use a PDF, JPG or PNG file.",
+        "fileTooLarge": "The file is larger than 5 MB.",
+        "uploadFailed": "The file could not be uploaded. Try again.",
+        "fileUnavailable": "The file could not be opened. Try again.",
+        "invalidInput": "Check the values and try again.",
+        "notFound": "This item no longer exists.",
+        "forbidden": "You do not have permission to do this.",
+        "generic": "Something went wrong. Try again."
+      }
     }
   },
   "jobs": {

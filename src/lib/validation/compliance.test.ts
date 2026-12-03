@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coiSchema, reviewSchema, w9Schema } from "./compliance";
+import { parseComplianceForm, coiSchema, reviewSchema, w9Schema } from "./compliance";
 
 const w9 = { receivedOn: "2026-12-03", legalName: "Ana Tile LLC", businessName: "", taxClassification: "llc_s", tinType: "ein", tinLast4: "6789", signedOn: "" };
 const coi = { receivedOn: "2026-12-03", coverage: "general_liability", insurer: "", policyNumber: "123456789", expiresOn: "2027-01-01", limitCents: null };
@@ -38,5 +38,36 @@ describe("reviewSchema", () => {
     expect(reviewSchema.parse({ decision: "accepted", reason: "" })).toEqual({ decision: "accepted", reason: null });
     expect(reviewSchema.safeParse({ decision: "pending_review", reason: "" }).success).toBe(false);
     expect(reviewSchema.safeParse({ decision: "rejected", reason: "wrong SSN 123-45-6789" }).success).toBe(false);
+  });
+});
+
+describe("parseComplianceForm", () => {
+  const form = (values: Record<string, string>) => {
+    const data = new FormData();
+    for (const [key, value] of Object.entries(values)) data.set(key, value);
+    return data;
+  };
+  const w9 = { kind: "w9", receivedOn: "2026-12-03", legalName: "Floor Guys LLC", businessName: "", taxClassification: "llc_s", tinType: "ein", tinLast4: "6789", signedOn: "" };
+  const coi = { kind: "coi", receivedOn: "2026-12-03", coverage: "general_liability", insurer: "", policyNumber: "", expiresOn: "2027-01-01", limit: "" };
+
+  it("reads a W-9", () => {
+    expect(parseComplianceForm(form(w9))).toMatchObject({ ok: true, kind: "w9", data: { tinLast4: "6789", businessName: null } });
+  });
+
+  it("reads a COI, with the limit in cents", () => {
+    expect(parseComplianceForm(form({ ...coi, limit: "$1,000,000" }))).toMatchObject({ ok: true, kind: "coi", data: { limitCents: 100_000_000 } });
+    expect(parseComplianceForm(form(coi))).toMatchObject({ ok: true, data: { limitCents: null } });
+  });
+
+  it.each([
+    [{ ...w9, tinLast4: "56789" }, "tinLast4"],
+    [{ ...w9, legalName: "" }, "legalName"],
+    [{ ...w9, businessName: "123-45-6789" }, "fullTin"],
+    [{ ...coi, expiresOn: "" }, "invalidDate"],
+    [{ ...coi, limit: "abc" }, "invalidLimit"],
+    [{ ...coi, limit: "0" }, "invalidLimit"],
+    [{ ...coi, kind: "other" }, "invalidInput"],
+  ])("refuses %o", (values, error) => {
+    expect(parseComplianceForm(form(values))).toEqual({ ok: false, error });
   });
 });

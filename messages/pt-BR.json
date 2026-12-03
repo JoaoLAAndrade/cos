@@ -140,6 +140,94 @@
       "notFound": "Este contato não existe mais.",
       "generic": "Algo deu errado. Tente de novo.",
       "forbidden": "Você não tem permissão para fazer isso."
+    },
+    "compliance": {
+      "title": "W-9 e seguro (COI)",
+      "coiTitle": "Seguro (COI)",
+      "alerts": {
+        "coi_expired": "COI vencido ou faltando",
+        "coi_expiring": "COI vencendo",
+        "coiExpiringDays": "COI vence em {days, plural, one {# dia} other {# dias}}",
+        "coiExpiresToday": "COI vence hoje",
+        "w9_missing": "Falta o W-9",
+        "workers_comp_missing": "Sem workers comp",
+        "pending_review": "Documento esperando revisão",
+        "payBlocked": "Pagamento bloqueado"
+      },
+      "blocked": {
+        "title": "Pagamentos a este sub estão bloqueados",
+        "no_w9": "Não há W-9 aceito.",
+        "coi_expired": "O COI de responsabilidade geral está vencido ou faltando.",
+        "ask": "Peça ao financeiro para conferir os documentos."
+      },
+      "addW9": "Adicionar W-9",
+      "addCoi": "Adicionar COI",
+      "saveW9": "Salvar W-9",
+      "saveCoi": "Salvar COI",
+      "saving": "Salvando...",
+      "file": "Arquivo (PDF, JPG ou PNG, até 5 MB)",
+      "receivedOn": "Recebido em",
+      "legalName": "Nome legal",
+      "businessName": "Nome comercial",
+      "taxClassification": "Classificação fiscal",
+      "tinType": "Tipo de TIN",
+      "tinLast4": "TIN: somente os 4 últimos dígitos",
+      "tinHelp": "Nunca digite o número completo. Ele fica apenas dentro do arquivo.",
+      "signedOn": "Assinado em",
+      "coverage": "Cobertura",
+      "insurer": "Seguradora",
+      "policyNumber": "Número da apólice",
+      "expiresOn": "Vence em",
+      "limit": "Limite (USD)",
+      "classifications": {
+        "individual": "Pessoa física ou sole proprietor",
+        "c_corp": "C corporation",
+        "s_corp": "S corporation",
+        "partnership": "Sociedade (partnership)",
+        "llc_c": "LLC tributada como C corp",
+        "llc_s": "LLC tributada como S corp",
+        "llc_p": "LLC tributada como partnership",
+        "other": "Outra"
+      },
+      "tinTypes": {
+        "ssn": "SSN",
+        "ein": "EIN"
+      },
+      "coverages": {
+        "general_liability": "Responsabilidade geral",
+        "workers_comp": "Workers comp",
+        "auto": "Automóvel",
+        "umbrella": "Umbrella"
+      },
+      "statuses": {
+        "pending_review": "Esperando revisão",
+        "accepted": "Aceito",
+        "rejected": "Rejeitado"
+      },
+      "none": "Nenhum documento ainda.",
+      "expires": "Vence em {date}",
+      "received": "Recebido em {date}",
+      "open": "Abrir arquivo",
+      "accept": "Aceitar",
+      "reject": "Rejeitar",
+      "reason": "Motivo (opcional)",
+      "confirmReject": "Confirmar rejeição",
+      "errors": {
+        "tinLast4": "Digite exatamente os 4 últimos dígitos do TIN.",
+        "legalName": "Informe o nome legal.",
+        "fullTin": "Tire o SSN ou EIN dos campos de texto.",
+        "invalidDate": "Confira as datas.",
+        "invalidLimit": "Informe um limite maior que zero, ou deixe vazio.",
+        "fileRequired": "Escolha o arquivo.",
+        "fileType": "Use um arquivo PDF, JPG ou PNG.",
+        "fileTooLarge": "O arquivo é maior que 5 MB.",
+        "uploadFailed": "Não foi possível enviar o arquivo. Tente de novo.",
+        "fileUnavailable": "Não foi possível abrir o arquivo. Tente de novo.",
+        "invalidInput": "Confira os valores e tente de novo.",
+        "notFound": "Este item não existe mais.",
+        "forbidden": "Você não tem permissão para isso.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
     }
   },
   "jobs": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { complianceAlerts, payBlockReason, type ComplianceDoc } from "./status";
+import { daysToCoiExpiry, complianceAlerts, payBlockReason, type ComplianceDoc } from "./status";
 
 const TODAY = "2026-12-03";
 const sub = { id: "s1", type: "sub" };
@@ -72,5 +72,22 @@ describe("payBlockReason", () => {
   it("vendor is never blocked", () => {
     expect(payBlockReason(vendor, [], TODAY)).toBeNull();
     expect(complianceAlerts(vendor, [], TODAY)).toEqual([]);
+  });
+});
+
+describe("daysToCoiExpiry", () => {
+  const sub = { id: "c", type: "sub" };
+  const coi = (expires_on: string, coverage: "general_liability" | "auto" = "general_liability") =>
+    ({ contact_id: "c", kind: "coi", status: "accepted", coverage, expires_on }) as const;
+
+  it("counts to the nearest policy still valid and within 30 days", () => {
+    expect(daysToCoiExpiry(sub, [coi("2026-12-23"), coi("2026-12-13", "auto")], "2026-12-03")).toBe(10);
+    expect(daysToCoiExpiry(sub, [coi("2026-12-03")], "2026-12-03")).toBe(0);
+  });
+
+  it("is null when nothing is expiring: far, past or renewed", () => {
+    expect(daysToCoiExpiry(sub, [coi("2027-06-01")], "2026-12-03")).toBeNull();
+    expect(daysToCoiExpiry(sub, [coi("2026-12-01")], "2026-12-03")).toBeNull();
+    expect(daysToCoiExpiry(sub, [coi("2026-12-10"), coi("2027-12-10")], "2026-12-03")).toBeNull();
   });
 });

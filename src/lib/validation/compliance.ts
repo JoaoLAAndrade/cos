@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseUSD } from "@/lib/money";
 
 export const TAX_CLASSIFICATIONS = ["individual", "c_corp", "s_corp", "partnership", "llc_c", "llc_s", "llc_p", "other"] as const;
 export const TIN_TYPES = ["ssn", "ein"] as const;
@@ -36,3 +37,39 @@ export const reviewSchema = z.object({
 
 export type W9Input = z.input<typeof w9Schema>;
 export type CoiInput = z.input<typeof coiSchema>;
+
+const ERROR_BY_FIELD: Record<string, string> = {
+  tinLast4: "tinLast4",
+  legalName: "legalName",
+  receivedOn: "invalidDate",
+  signedOn: "invalidDate",
+  expiresOn: "invalidDate",
+  limitCents: "invalidLimit",
+};
+
+export type ParsedComplianceForm =
+  | { ok: true; kind: "w9"; data: z.output<typeof w9Schema> }
+  | { ok: true; kind: "coi"; data: z.output<typeof coiSchema> }
+  | { ok: false; error: string };
+
+/** The compliance form, read by the browser before the upload and again by the server. */
+export function parseComplianceForm(form: FormData): ParsedComplianceForm {
+  const text = (name: string) => String(form.get(name) ?? "");
+  const refused = (error: z.ZodError): ParsedComplianceForm => {
+    const [issue] = error.issues;
+    const field = String(issue.path[0]);
+    return { ok: false, error: issue.message === "fullTin" ? "fullTin" : (ERROR_BY_FIELD[field] ?? "invalidInput") };
+  };
+  const values = (names: string[]) => Object.fromEntries(names.map((name) => [name, text(name)]));
+
+  if (text("kind") === "w9") {
+    const parsed = w9Schema.safeParse(values(["receivedOn", "legalName", "businessName", "taxClassification", "tinType", "tinLast4", "signedOn"]));
+    return parsed.success ? { ok: true, kind: "w9", data: parsed.data } : refused(parsed.error);
+  }
+  if (text("kind") !== "coi") return { ok: false, error: "invalidInput" };
+  const limit = text("limit").trim();
+  const cents = limit ? parseUSD(limit) : null;
+  if (limit && !cents) return { ok: false, error: "invalidLimit" };
+  const parsed = coiSchema.safeParse({ ...values(["receivedOn", "coverage", "insurer", "policyNumber", "expiresOn"]), limitCents: cents });
+  return parsed.success ? { ok: true, kind: "coi", data: parsed.data } : refused(parsed.error);
+}

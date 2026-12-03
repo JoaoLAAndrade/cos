@@ -7,8 +7,11 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { requireCapability } from "@/lib/auth/active-org";
 import { can } from "@/lib/auth/permissions";
+import { todayIn } from "@/lib/proposals/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { CONTACT_TYPES, likePattern } from "@/lib/validation/crm";
+import { ComplianceBadges } from "./[id]/compliance/badges";
+import { listComplianceDocs } from "./[id]/compliance/data";
 import { ContactForm } from "./contact-form";
 
 export default async function ContactsPage({ searchParams }: PageProps<"/contacts">) {
@@ -29,6 +32,9 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
   if (q) query = query.ilike("name", likePattern(q));
   const { data, error } = await query;
   if (error) throw new Error(`contacts unavailable: ${error.message}`);
+
+  const docs = can(role, "coi.read") ? await listComplianceDocs(orgId, role) : null;
+  const today = todayIn("America/New_York", new Date());
 
   return (
     <main className="flex w-full max-w-4xl flex-col gap-4 p-4">
@@ -76,6 +82,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
                   {/* Who cannot edit contacts gets the phone here and the address on the contact itself. */}
                   {(writes ? [contact.company_name, contact.phone, contact.email] : [contact.phone]).filter(Boolean).join(" · ")}
                 </span>
+                {docs && <ComplianceBadges contact={contact} docs={docs} role={role} today={today} compact />}
                 <Badge variant="secondary">{t(`types.${contact.type}`)}</Badge>
               </Link>
             </li>

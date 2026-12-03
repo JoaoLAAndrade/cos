@@ -53,3 +53,17 @@ export async function uploadJobFile(input: {
   }
   return { fileId: row.data.id, path };
 }
+
+export const COMPLIANCE_FILES = "compliance";
+
+/** A W-9 or COI file. The stored name is generated: the original one could carry the TIN. */
+export async function uploadComplianceFile(input: { orgId: string; contactId: string; file: File }): Promise<string> {
+  const file = await compressImage(input.file);
+  const extension = file.type === "image/webp" ? undefined : EXTENSIONS[file.type];
+  if (!extension) throw new UploadError("fileType");
+  if (file.size === 0 || file.size > MAX_BYTES) throw new UploadError("fileTooLarge");
+  const path = `${input.orgId}/${input.contactId}/${crypto.randomUUID()}.${extension}`;
+  const stored = await createBrowserSupabase().storage.from(COMPLIANCE_FILES).upload(path, file, { contentType: file.type });
+  if (stored.error) throw new UploadError("uploadFailed");
+  return path;
+}

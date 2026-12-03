@@ -59,3 +59,10 @@ export function payBlockReason(contact: Contact, docs: ComplianceDoc[], paidOn: 
   if (!hasW9(own)) return "no_w9";
   return (expiries(own).get("general_liability") ?? "") >= paidOn ? null : "coi_expired";
 }
+
+/** Days until the nearest policy still valid runs out; null when none is within the alert window. */
+export function daysToCoiExpiry(contact: Contact, docs: ComplianceDoc[], today: string): number | null {
+  const soon = plusDays(today, EXPIRING_DAYS);
+  const next = [...expiries(docs.filter((d) => d.contact_id === contact.id)).values()].filter((d) => d >= today && d <= soon).sort()[0];
+  return next ? (Date.parse(next) - Date.parse(today)) / 86_400_000 : null;
+}

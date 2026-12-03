@@ -45,6 +45,9 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
         const files = await client.from("files").select("storage_path").eq("organization_id", organization_id);
         check(files.error);
         if (files.data!.length) check((await client.storage.from("job-files").remove(files.data!.map((f) => f.storage_path))).error);
+        const papers = await client.from("contact_compliance_documents").select("storage_path").eq("organization_id", organization_id);
+        check(papers.error);
+        if (papers.data!.length) check((await client.storage.from("compliance").remove(papers.data!.map((d) => d.storage_path))).error);
         // A signed document can never be deleted, and neither can its company:
         // that test company stays in the test project, with a user who cannot sign in.
         const signed = await client.from("signatures").select("id").eq("organization_id", organization_id).limit(1);
