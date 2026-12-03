@@ -100,6 +100,8 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 
 ## 5. Fases
 
+**Status (03/12/2026): Fase 1 concluída.** Detalhes e pendências antes do uso real: `docs/STATUS.md`.
+
 | Fase | Entrega | Resultado para você |
 |---|---|---|
 | **0** | Projeto criado, login, empresas, usuários, papéis | Base segura |
@@ -114,6 +116,7 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 - **BAIXO-1:** link público de fatura nunca expira → dar validade (ex.: 90 dias após pagamento total) e botão "Revogar link".
 - **BAIXO-4:** gerar proposta revoga o link antigo antes de inserir o novo → fazer os dois num RPC só (uma transação).
 - **BAIXO-5:** snapshot de proposta/change order pode divergir das linhas em edição simultânea → comparar hash das linhas no banco, não só o subtotal.
+- **Teste instável:** `tests/e2e/settings.spec.ts:42` (owner adiciona sócio) falhou 1 vez na suíte completa de 03/12 com "Something went wrong"; depois passou 5/5 isolado e 30/30 na suíte. Causa não identificada; `addMember` agora registra o erro no log do servidor.
 - **BAIXO-8:** IP da assinatura vem do primeiro `x-forwarded-for` → preferir `x-vercel-forwarded-for` / `x-real-ip` e documentar a dependência da Vercel.
 
 ## 6. Decisões registradas

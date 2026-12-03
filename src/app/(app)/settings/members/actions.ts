@@ -29,7 +29,11 @@ export async function addMember(input: { email: string; fullName: string; role: 
   const admin = createAdminSupabase();
   const tempPassword = generateTempPassword();
   const created = await admin.auth.admin.createUser({ email, password: tempPassword, email_confirm: true });
-  if (created.error) return failed(created.error.code === "email_exists" ? "emailTaken" : "generic");
+  if (created.error) {
+    if (created.error.code === "email_exists") return failed("emailTaken");
+    console.error("addMember: create user failed", created.error.status, created.error.code, created.error.message);
+    return failed("generic");
+  }
   const userId = created.data.user.id;
 
   const profile = await admin
@@ -38,11 +42,13 @@ export async function addMember(input: { email: string; fullName: string; role: 
     .eq("id", userId)
     .select("id");
   let joined = !profile.error && profile.data.length > 0;
+  if (!joined) console.error("addMember: profile update failed", profile.error?.code, profile.error?.message);
   if (joined) {
     // As the caller, so row level security has the last word on who joins and with which role.
     const supabase = await createServerSupabase();
     const inserted = await supabase.from("memberships").insert({ user_id: userId, organization_id: caller.orgId, role });
     joined = !inserted.error;
+    if (inserted.error) console.error("addMember: membership insert failed", inserted.error.code, inserted.error.message);
   }
   if (!joined) {
     // Half a member would block this email for good.
