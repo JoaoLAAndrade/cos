@@ -550,7 +550,24 @@
     }
   },
   "costing": {
-    "title": "Custos da obra"
+    "title": "Custos da obra",
+    "notSold": "Esta obra ainda não tem proposta assinada: vendido e previsto estão zerados.",
+    "sold": "Vendido",
+    "planned": "Previsto gastar",
+    "spent": "Já gasto",
+    "received": "Recebido",
+    "profit": "Lucro real até agora",
+    "profitHint": "Recebido menos gasto",
+    "invoiced": "Faturado",
+    "receivable": "A receber",
+    "projected": "Lucro previsto",
+    "margin": "Margem prevista",
+    "compare": "Previsto × gasto",
+    "none": "Ainda não há custo previsto nem despesa.",
+    "rowBudget": "Previsto",
+    "rowActual": "Gasto",
+    "rowLeft": "Sobra",
+    "rowOver": "Estourou"
   },
   "dailyLogs": {
     "title": "Diário de obra"

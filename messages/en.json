@@ -550,7 +550,24 @@
     }
   },
   "costing": {
-    "title": "Job costing"
+    "title": "Job costing",
+    "notSold": "This job has no signed proposal yet: sold and planned are zero.",
+    "sold": "Sold",
+    "planned": "Planned cost",
+    "spent": "Spent",
+    "received": "Received",
+    "profit": "Real profit today",
+    "profitHint": "Received minus spent",
+    "invoiced": "Billed",
+    "receivable": "Still to receive",
+    "projected": "Expected profit",
+    "margin": "Expected margin",
+    "compare": "Planned vs. spent",
+    "none": "No planned cost or expense yet.",
+    "rowBudget": "Planned",
+    "rowActual": "Spent",
+    "rowLeft": "Left",
+    "rowOver": "Over budget"
   },
   "dailyLogs": {
     "title": "Daily logs"
