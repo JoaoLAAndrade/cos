@@ -79,6 +79,8 @@ export async function seedOrgWithRoles(db: PGlite) {
 
     const logId = await add("daily_logs", "job_id, body", "$2, 'Log'", [jobId]);
     const taskId = await add("tasks", "job_id, title", "$2, 'Task'", [jobId]);
+    // the field user's own entry is read by the case in time-entries.test.ts; here it is somebody else's
+    const timeEntryId = await add("time_entries", "user_id, job_id, in_location_status", "$2, $3, 'denied'", [users.owner, jobId]);
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -97,7 +99,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     );
 
     return {
-      logId, taskId, photo, receipt, spareReceipt, expenseId,
+      logId, taskId, timeEntryId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -253,6 +255,8 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     update: update("tasks.write", "tasks", "title = 'Renamed'", (s) => s.taskId),
     remove: remove("tasks.write", "tasks", (s) => s.taskId),
   },
+  // the seeded entry is the owner's; nobody writes the table, only the RPCs
+  time_entries: { read: "time.readAll" },
 };
 
 export const ALL_TABLES: Record<string, TableRule> = { ...SALES_TABLES, ...FIELD_TABLES };

@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       budget_lines: {
@@ -1606,6 +1631,114 @@ export type Database = {
           },
         ]
       }
+      time_entries: {
+        Row: {
+          clock_in_at: string
+          clock_out_at: string | null
+          created_at: string
+          created_by: string | null
+          edit_reason: string | null
+          edited_at: string | null
+          edited_by: string | null
+          id: string
+          in_accuracy_m: number | null
+          in_lat: number | null
+          in_lng: number | null
+          in_location_status: Database["public"]["Enums"]["location_status"]
+          job_id: string
+          notes: string | null
+          organization_id: string
+          out_accuracy_m: number | null
+          out_lat: number | null
+          out_lng: number | null
+          out_location_status:
+            | Database["public"]["Enums"]["location_status"]
+            | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clock_in_at?: string
+          clock_out_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          in_accuracy_m?: number | null
+          in_lat?: number | null
+          in_lng?: number | null
+          in_location_status: Database["public"]["Enums"]["location_status"]
+          job_id: string
+          notes?: string | null
+          organization_id: string
+          out_accuracy_m?: number | null
+          out_lat?: number | null
+          out_lng?: number | null
+          out_location_status?:
+            | Database["public"]["Enums"]["location_status"]
+            | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clock_in_at?: string
+          clock_out_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          in_accuracy_m?: number | null
+          in_lat?: number | null
+          in_lng?: number | null
+          in_location_status?: Database["public"]["Enums"]["location_status"]
+          job_id?: string
+          notes?: string | null
+          organization_id?: string
+          out_accuracy_m?: number | null
+          out_lat?: number | null
+          out_lng?: number | null
+          out_location_status?:
+            | Database["public"]["Enums"]["location_status"]
+            | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       job_contract_totals: {
@@ -1668,6 +1801,25 @@ export type Database = {
           unit_cost_cents: number
         }[]
       }
+      clock_in: {
+        Args: {
+          p_accuracy: number
+          p_job: string
+          p_lat: number
+          p_lng: number
+          p_status: Database["public"]["Enums"]["location_status"]
+        }
+        Returns: string
+      }
+      clock_out: {
+        Args: {
+          p_accuracy: number
+          p_lat: number
+          p_lng: number
+          p_status: Database["public"]["Enums"]["location_status"]
+        }
+        Returns: string
+      }
       create_final_invoice: {
         Args: { p_job: string; p_org: string }
         Returns: string
@@ -1698,6 +1850,10 @@ export type Database = {
         Returns: string
       }
       duplicate_estimate: { Args: { p_estimate: string }; Returns: string }
+      edit_time_entry: {
+        Args: { p_id: string; p_in: string; p_out: string; p_reason: string }
+        Returns: undefined
+      }
       issue_proposal: {
         Args: {
           p_document_hash: string
@@ -1754,6 +1910,7 @@ export type Database = {
         | "complete"
         | "warranty"
         | "lost"
+      location_status: "ok" | "denied" | "unavailable"
       payment_method: "check" | "zelle" | "ach" | "cash" | "card" | "other"
       proposal_status: "sent" | "accepted" | "declined" | "revoked" | "expired"
       task_status: "todo" | "in_progress" | "done"
@@ -1883,6 +2040,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["owner", "admin", "pm", "field", "accounting"],
@@ -1901,6 +2061,7 @@ export const Constants = {
         "warranty",
         "lost",
       ],
+      location_status: ["ok", "denied", "unavailable"],
       payment_method: ["check", "zelle", "ach", "cash", "card", "other"],
       proposal_status: ["sent", "accepted", "declined", "revoked", "expired"],
       task_status: ["todo", "in_progress", "done"],
