@@ -10,7 +10,8 @@
     }
   },
   "nav": {
-    "title": "Navigation"
+    "title": "Navigation",
+    "comingSoon": "This screen is coming soon."
   },
   "auth": {
     "title": "Sign in",
@@ -40,7 +41,60 @@
     }
   },
   "settings": {
-    "title": "Settings"
+    "title": "Settings",
+    "members": "Members",
+    "backToSettings": "Back to settings",
+    "company": "Company",
+    "name": "Company name",
+    "address": "Address",
+    "phone": "Phone",
+    "licenseNumber": "License number",
+    "timezone": "Time zone",
+    "documentLanguage": "Default language for client documents",
+    "salesTaxEnabled": "Charge sales tax",
+    "salesTaxPercent": "Sales tax rate (%)",
+    "depositPercent": "Default deposit (%)",
+    "proposalValidDays": "Proposal valid for (days)",
+    "proposalTerms": "Default proposal terms",
+    "save": "Save",
+    "saved": "Saved.",
+    "logo": "Company logo",
+    "logoFile": "Logo file",
+    "logoHelp": "PNG or JPG, up to 1 MB.",
+    "uploadLogo": "Upload logo",
+    "addMember": "Add member",
+    "fullName": "Full name",
+    "email": "Member email",
+    "role": "Role",
+    "newMemberRole": "Role of the new member",
+    "you": "You",
+    "changeRole": "Change role",
+    "resetPassword": "Reset password",
+    "tempPassword": "Temporary password",
+    "tempPasswordHelp": "Copy it now and send it to the member. It is not shown again, and must be replaced at the next sign-in.",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "pm": "Project manager",
+      "field": "Field",
+      "accounting": "Accounting"
+    },
+    "errors": {
+      "nameRequired": "Enter the company name.",
+      "invalidPercent": "Percentages must be between 0 and 100, with up to 2 decimals.",
+      "invalidDays": "Validity must be a whole number of days, from 1 to 365.",
+      "invalidInput": "Check the values and try again.",
+      "invalidEmail": "Enter a valid email.",
+      "fullNameRequired": "Enter the member's name.",
+      "emailTaken": "This email already has an account.",
+      "lastOwner": "A company must keep at least one owner.",
+      "forbidden": "You do not have permission to do this.",
+      "sharedAccount": "This person also belongs to another company, so their password cannot be reset here.",
+      "logoMissing": "Choose a file first.",
+      "logoType": "Use a PNG or JPG image.",
+      "logoSize": "The file must be 1 MB or smaller.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "contacts": {
     "title": "Contacts"

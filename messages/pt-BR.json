@@ -10,7 +10,8 @@
     }
   },
   "nav": {
-    "title": "Navegação"
+    "title": "Navegação",
+    "comingSoon": "Esta tela chega em breve."
   },
   "auth": {
     "title": "Entrar",
@@ -40,7 +41,60 @@
     }
   },
   "settings": {
-    "title": "Configurações"
+    "title": "Configurações",
+    "members": "Membros",
+    "backToSettings": "Voltar para Configurações",
+    "company": "Empresa",
+    "name": "Nome da empresa",
+    "address": "Endereço",
+    "phone": "Telefone",
+    "licenseNumber": "Número da licença",
+    "timezone": "Fuso horário",
+    "documentLanguage": "Idioma padrão dos documentos do cliente",
+    "salesTaxEnabled": "Cobrar sales tax",
+    "salesTaxPercent": "Taxa de sales tax (%)",
+    "depositPercent": "Depósito padrão (%)",
+    "proposalValidDays": "Validade da proposta (dias)",
+    "proposalTerms": "Termos padrão da proposta",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "logo": "Logo da empresa",
+    "logoFile": "Arquivo do logo",
+    "logoHelp": "PNG ou JPG, até 1 MB.",
+    "uploadLogo": "Enviar logo",
+    "addMember": "Adicionar membro",
+    "fullName": "Nome completo",
+    "email": "E-mail do membro",
+    "role": "Função",
+    "newMemberRole": "Função do novo membro",
+    "you": "Você",
+    "changeRole": "Mudar função",
+    "resetPassword": "Redefinir senha",
+    "tempPassword": "Senha temporária",
+    "tempPasswordHelp": "Copie agora e envie ao membro. Ela não aparece de novo e terá de ser trocada no próximo login.",
+    "roles": {
+      "owner": "Dono",
+      "admin": "Administrador",
+      "pm": "Gerente de obra",
+      "field": "Campo",
+      "accounting": "Contabilidade"
+    },
+    "errors": {
+      "nameRequired": "Informe o nome da empresa.",
+      "invalidPercent": "Percentuais vão de 0 a 100, com até 2 casas.",
+      "invalidDays": "A validade deve ser um número inteiro de dias, de 1 a 365.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "invalidEmail": "Informe um e-mail válido.",
+      "fullNameRequired": "Informe o nome do membro.",
+      "emailTaken": "Este e-mail já tem uma conta.",
+      "lastOwner": "A empresa precisa ter pelo menos um dono.",
+      "forbidden": "Você não tem permissão para fazer isso.",
+      "sharedAccount": "Essa pessoa também faz parte de outra empresa, então a senha não pode ser redefinida aqui.",
+      "logoMissing": "Escolha um arquivo primeiro.",
+      "logoType": "Use uma imagem PNG ou JPG.",
+      "logoSize": "O arquivo deve ter no máximo 1 MB.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "contacts": {
     "title": "Contatos"
