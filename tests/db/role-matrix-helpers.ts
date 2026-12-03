@@ -78,6 +78,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     const paymentId = await add("payments", "invoice_id, amount_cents, method", "$2, 100, 'check'", [sentInvoiceId]);
 
     const logId = await add("daily_logs", "job_id, body", "$2, 'Log'", [jobId]);
+    const taskId = await add("tasks", "job_id, title", "$2, 'Task'", [jobId]);
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
       await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
@@ -96,7 +97,7 @@ export async function seedOrgWithRoles(db: PGlite) {
     );
 
     return {
-      logId, photo, receipt, spareReceipt, expenseId,
+      logId, taskId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -244,6 +245,13 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     // someone else's log; authors are covered by their own cases
     update: update("company.manage", "daily_logs", "body = 'Changed'", (s) => s.logId),
     remove: remove("company.manage", "daily_logs", (s) => s.logId),
+  },
+  tasks: {
+    read: "tasks.read",
+    insert: insert("tasks.write", "tasks", "job_id, title", "$2, 'New'", (s) => [s.jobId]),
+    // assigned to nobody: a field user's own tasks are covered in tasks.test.ts
+    update: update("tasks.write", "tasks", "title = 'Renamed'", (s) => s.taskId),
+    remove: remove("tasks.write", "tasks", (s) => s.taskId),
   },
 };
 

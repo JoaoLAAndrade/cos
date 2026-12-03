@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       budget_lines: {
@@ -1547,6 +1522,90 @@ export type Database = {
           },
         ]
       }
+      tasks: {
+        Row: {
+          assignee_contact_id: string | null
+          assignee_user_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          due_on: string | null
+          id: string
+          job_id: string
+          notes: string | null
+          organization_id: string
+          sort_order: number
+          start_on: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignee_contact_id?: string | null
+          assignee_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          job_id: string
+          notes?: string | null
+          organization_id: string
+          sort_order?: number
+          start_on?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_contact_id?: string | null
+          assignee_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          job_id?: string
+          notes?: string | null
+          organization_id?: string
+          sort_order?: number
+          start_on?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_organization_id_assignee_contact_id_fkey"
+            columns: ["organization_id", "assignee_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "tasks_organization_id_assignee_user_id_fkey"
+            columns: ["organization_id", "assignee_user_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["organization_id", "user_id"]
+          },
+          {
+            foreignKeyName: "tasks_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
     }
     Views: {
       job_contract_totals: {
@@ -1697,6 +1756,7 @@ export type Database = {
         | "lost"
       payment_method: "check" | "zelle" | "ach" | "cash" | "card" | "other"
       proposal_status: "sent" | "accepted" | "declined" | "revoked" | "expired"
+      task_status: "todo" | "in_progress" | "done"
       unit: "sqft" | "lf" | "each" | "box" | "hour"
     }
     CompositeTypes: {
@@ -1823,9 +1883,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       app_role: ["owner", "admin", "pm", "field", "accounting"],
@@ -1846,6 +1903,7 @@ export const Constants = {
       ],
       payment_method: ["check", "zelle", "ach", "cash", "card", "other"],
       proposal_status: ["sent", "accepted", "declined", "revoked", "expired"],
+      task_status: ["todo", "in_progress", "done"],
       unit: ["sqft", "lf", "each", "box", "hour"],
     },
   },
