@@ -47,11 +47,27 @@ describe("computeLine", () => {
 
 describe("defaultQtyMode", () => {
   it("follows the room only when the unit can be derived from sq ft", () => {
-    expect(defaultQtyMode("sqft", true, null)).toBe("area_with_waste");
-    expect(defaultQtyMode("box", true, 23.64)).toBe("area_with_waste");
-    expect(defaultQtyMode("box", true, null)).toBe("manual");
-    expect(defaultQtyMode("lf", true, null)).toBe("manual");
-    expect(defaultQtyMode("sqft", false, null)).toBe("manual");
+    expect(defaultQtyMode("material", "sqft", true, null)).toBe("area_with_waste");
+    expect(defaultQtyMode("material", "box", true, 23.64)).toBe("area_with_waste");
+    expect(defaultQtyMode("material", "box", true, null)).toBe("manual");
+    expect(defaultQtyMode("material", "lf", true, null)).toBe("manual");
+    expect(defaultQtyMode("material", "sqft", false, null)).toBe("manual");
+    expect(defaultQtyMode("labor", "lf", true, null)).toBe("manual");
+  });
+
+  it("adds waste by default to material only (D14)", () => {
+    for (const costType of ["labor", "subcontractor", "equipment", "other"]) {
+      expect(defaultQtyMode(costType, "sqft", true, null)).toBe("area");
+      expect(defaultQtyMode(costType, "box", true, 23.64)).toBe("area");
+    }
+  });
+
+  it("prices a 300 sq ft room with 5% waste as 315 for material and 300 for labor", () => {
+    const room = { lengthFt: 20, widthFt: 15, sqft: null, wasteBp: 500 };
+    const qty = (costType: string) =>
+      computeLine({ ...lvp, unit: "sqft", qtyMode: defaultQtyMode(costType, "sqft", true, null) }, room, null).qty;
+    expect(qty("material")).toBe(315);
+    expect(qty("labor")).toBe(300);
   });
 });
 

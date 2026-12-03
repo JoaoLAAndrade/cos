@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../messages/en.json";
 import { estimateTotals, lineQuantity, priceLine } from "../../src/lib/estimating/calc";
+import { defaultQtyMode } from "../../src/lib/estimating/line";
 import { formatUSD } from "../../src/lib/format";
 import { createTestUserWithOrg, db, signIn, type TestUser } from "./helpers";
 
@@ -41,7 +42,7 @@ const fits = async (page: Page) =>
 async function catalogItem(orgId: string, name: string) {
   const { data, error } = await db()
     .from("catalog_items")
-    .select("unit_cost_cents, markup_bp, taxable, coverage_sqft_per_unit")
+    .select("cost_type, unit_cost_cents, markup_bp, taxable, coverage_sqft_per_unit")
     .eq("organization_id", orgId)
     .eq("name", name)
     .single();
@@ -55,7 +56,7 @@ async function expected(orgId: string, wasteBp: number, extra: { costCents: numb
   for (const name of ["EDIT · LVP material", "EDIT · LVP install labor"]) {
     const item = await catalogItem(orgId, name);
     const qty = lineQuantity({
-      qtyMode: "area_with_waste",
+      qtyMode: defaultQtyMode(item.cost_type, "sqft", true, null),
       manualQty: null,
       areaSqft: 300,
       wasteBp,
@@ -83,7 +84,7 @@ async function addRoom(page: Page) {
   await form.getByLabel(e.lengthFt).fill("20");
   await form.getByLabel(e.widthFt).fill("15");
   await expect(form.getByLabel(e.wastePercent)).toHaveValue("10");
-  await expect(form.getByTestId("area-preview")).toHaveText("300 sq ft + 10% waste = 330 sq ft");
+  await expect(form.getByTestId("area-preview")).toHaveText("300 sq ft + 10% waste = 330 sq ft of material");
   await form.getByRole("button", { name: e.addRoom }).click();
   return page.getByRole("region", { name: "Living Room" });
 }
@@ -112,7 +113,7 @@ test("build a room estimate, change the waste, add a free line and make a new ve
   const material = room.getByRole("listitem", { name: "EDIT · LVP material" });
   const labor = room.getByRole("listitem", { name: "EDIT · LVP install labor" });
   await expect(material.getByTestId("line-math")).toContainText("14 box ×");
-  await expect(labor.getByTestId("line-math")).toContainText("330 sq ft ×");
+  await expect(labor.getByTestId("line-math")).toContainText("300 sq ft ×");
   const ten = await expected(owner.orgId, 1000);
   await expect(room.getByTestId("group-material")).toContainText(usd(ten.lines[0].priceCents));
   await expect(room.getByTestId("group-labor")).toContainText(usd(ten.lines[1].priceCents));
@@ -123,7 +124,17 @@ test("build a room estimate, change the waste, add a free line and make a new ve
   await room.getByText(e.editRoom, { exact: true }).click();
   await room.getByLabel(e.wastePercent).fill("5");
   await room.getByRole("button", { name: e.saveRoom }).click();
+  await expect(labor.getByTestId("line-math")).toContainText("300 sq ft ×");
+  // Labor can still be switched to include the waste, line by line (D14).
+  await labor.getByText(e.editLine, { exact: true }).click();
+  await expect(labor.getByLabel(e.qtyMode, { exact: true })).toHaveValue("area");
+  await labor.getByLabel(e.qtyMode, { exact: true }).selectOption("area_with_waste");
+  await labor.getByRole("button", { name: e.saveLine }).click();
   await expect(labor.getByTestId("line-math")).toContainText("315 sq ft ×");
+  await labor.getByLabel(e.qtyMode, { exact: true }).selectOption("area");
+  await labor.getByRole("button", { name: e.saveLine }).click();
+  await expect(labor.getByTestId("line-math")).toContainText("300 sq ft ×");
+  await labor.getByText(e.editLine, { exact: true }).click();
   await expect(material.getByTestId("line-math")).toContainText("14 box ×");
   const five = await expected(owner.orgId, 500);
   await expectTotals(page, five.totals);
@@ -182,5 +193,5 @@ test("deleting a room keeps its items with their quantities", async ({ page }) =
   await room.getByRole("button", { name: e.confirmDeleteRoom }).click();
   await expect(room).toHaveCount(0);
   const kept = page.getByRole("region", { name: e.noRoom }).getByRole("listitem", { name: "EDIT · LVP install labor" });
-  await expect(kept.getByTestId("line-math")).toContainText("330 sq ft ×");
+  await expect(kept.getByTestId("line-math")).toContainText("300 sq ft ×");
 });

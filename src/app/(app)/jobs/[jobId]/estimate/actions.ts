@@ -260,7 +260,7 @@ export async function addLineFromCatalog(areaId: string | null, catalogItemId: s
     .maybeSingle();
   if (error) return failed("generic");
   if (!item) return failed("notFound");
-  const qtyMode = defaultQtyMode(item.unit, room !== null, item.coverage_sqft_per_unit);
+  const qtyMode = defaultQtyMode(item.cost_type, item.unit, room !== null, item.coverage_sqft_per_unit);
   return guarded(() =>
     insertLine(context, room, item.coverage_sqft_per_unit, {
       catalog_item_id: item.id,

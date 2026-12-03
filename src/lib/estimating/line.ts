@@ -14,8 +14,11 @@ const coverageFor = (unit: LineUnit, coverage: number | null) => (unit === "sqft
 export const followsRoom = (unit: LineUnit, hasRoom: boolean, coverage: number | null) =>
   hasRoom && (unit === "sqft" || coverageFor(unit, coverage) !== null);
 
-export const defaultQtyMode = (unit: LineUnit, hasRoom: boolean, coverage: number | null): QtyMode =>
-  followsRoom(unit, hasRoom, coverage) ? "area_with_waste" : "manual";
+/** Waste is added by default to material only (D14); every line can still be changed. */
+export function defaultQtyMode(costType: string, unit: LineUnit, hasRoom: boolean, coverage: number | null): QtyMode {
+  if (!followsRoom(unit, hasRoom, coverage)) return "manual";
+  return costType === "material" ? "area_with_waste" : "area";
+}
 
 export function computeLine(
   line: { unit: LineUnit; qtyMode: QtyMode; manualQty: number | null; unitCostCents: Cents; markupBp: number },
