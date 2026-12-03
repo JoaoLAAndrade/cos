@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getActiveOrgId } from "@/lib/auth/active-org";
 
-export async function ComingSoon({ section }: { section: "jobs" | "contacts" | "catalog" }) {
+export async function ComingSoon({ section }: { section: "catalog" }) {
   await getActiveOrgId();
   const t = await getTranslations();
   return (

@@ -10,12 +10,15 @@ type Props = {
   action: (state: FormResult | null, form: FormData) => Promise<FormResult>;
   children: (pending: boolean) => React.ReactNode;
   success?: string;
+  /** Namespace of the error keys the action returns. */
+  errors?: string;
   className?: string;
 };
 
 /** A settings form: keeps what was typed, and shows the error, success or temporary password. */
-export function SettingsForm({ action, children, success, className = "flex flex-col gap-4" }: Props) {
+export function SettingsForm({ action, children, success, errors = "settings.errors", className = "flex flex-col gap-4" }: Props) {
   const t = useTranslations("settings");
+  const tErrors = useTranslations(errors);
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
@@ -32,7 +35,7 @@ export function SettingsForm({ action, children, success, className = "flex flex
       {children(pending)}
       {state && !state.ok && (
         <p role="alert" className="text-sm text-destructive">
-          {t(`errors.${state.error}`)}
+          {tErrors(state.error)}
         </p>
       )}
       {state?.ok && success && !pending && (

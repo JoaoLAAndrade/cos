@@ -7,6 +7,13 @@
     "languages": {
       "en": "English",
       "pt-BR": "Português"
+    },
+    "addressFields": {
+      "line1": "Street address",
+      "line2": "Apt, suite, etc.",
+      "city": "City",
+      "state": "State",
+      "zip": "ZIP code"
     }
   },
   "nav": {
@@ -97,10 +104,85 @@
     }
   },
   "contacts": {
-    "title": "Contacts"
+    "title": "Contacts",
+    "new": "New contact",
+    "create": "Create contact",
+    "save": "Save contact",
+    "saved": "Saved.",
+    "back": "Back to contacts",
+    "type": "Type",
+    "types": {
+      "lead": "Lead",
+      "customer": "Customer",
+      "sub": "Subcontractor",
+      "vendor": "Vendor"
+    },
+    "name": "Name",
+    "companyName": "Company",
+    "email": "Contact email",
+    "phone": "Phone",
+    "notes": "Notes",
+    "search": "Search by name",
+    "filterType": "Show type",
+    "allTypes": "All",
+    "filter": "Filter",
+    "empty": "No contacts found.",
+    "errors": {
+      "nameRequired": "Enter the name.",
+      "invalidEmail": "Enter a valid email.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This contact no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "jobs": {
-    "title": "Jobs"
+    "title": "Jobs",
+    "new": "New job",
+    "create": "Create job",
+    "back": "Back to jobs",
+    "empty": "No jobs yet.",
+    "customer": "Customer",
+    "chooseCustomer": "Choose a customer",
+    "noCustomers": "Add a customer or lead first.",
+    "goToContacts": "Go to contacts",
+    "name": "Job name",
+    "address": "Job address",
+    "depositPercent": "Deposit (%)",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "status": "Status",
+    "changeStatus": "Update status",
+    "saved": "Saved.",
+    "statuses": {
+      "lead": "Lead",
+      "estimating": "Estimating",
+      "sold": "Sold",
+      "in_progress": "In progress",
+      "complete": "Complete",
+      "warranty": "Warranty",
+      "lost": "Lost"
+    },
+    "tabs": {
+      "summary": "Summary",
+      "estimate": "Estimate",
+      "proposal": "Proposal",
+      "budget": "Budget",
+      "changeOrders": "Change orders",
+      "invoices": "Invoices",
+      "expenses": "Expenses",
+      "costing": "Job costing",
+      "logs": "Daily logs"
+    },
+    "errors": {
+      "nameRequired": "Enter the job name.",
+      "customerRequired": "Choose a customer.",
+      "invalidPercent": "Percentages must be between 0 and 100, with up to 2 decimals.",
+      "invalidDate": "Enter a valid date.",
+      "endBeforeStart": "The end date cannot be before the start date.",
+      "invalidInput": "Check the values and try again.",
+      "notFound": "This job no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "catalog": {
     "title": "Catalog"

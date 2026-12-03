@@ -1,6 +1,6 @@
 # C.O.S — Construction Operating System
 
-Sistema de gestão para empresas de construção nos EUA (primeiro usuário: Skyrise Construction, GA). Futuro SaaS multiempresa.
+Sistema de gestão interno e EXCLUSIVO da Skyrise Construction (GA). Não é SaaS (decisão D13). A estrutura multiempresa já construída fica, mas não será vendida a terceiros.
 Planta-base funcional: JobTread (recriar funções, nunca copiar código/texto/marca).
 
 ## Dono do projeto

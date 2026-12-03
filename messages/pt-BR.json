@@ -7,6 +7,13 @@
     "languages": {
       "en": "English",
       "pt-BR": "Português"
+    },
+    "addressFields": {
+      "line1": "Endereço",
+      "line2": "Complemento",
+      "city": "Cidade",
+      "state": "Estado",
+      "zip": "CEP (ZIP)"
     }
   },
   "nav": {
@@ -97,10 +104,85 @@
     }
   },
   "contacts": {
-    "title": "Contatos"
+    "title": "Contatos",
+    "new": "Novo contato",
+    "create": "Criar contato",
+    "save": "Salvar contato",
+    "saved": "Salvo.",
+    "back": "Voltar aos contatos",
+    "type": "Tipo",
+    "types": {
+      "lead": "Lead",
+      "customer": "Cliente",
+      "sub": "Subempreiteiro",
+      "vendor": "Fornecedor"
+    },
+    "name": "Nome",
+    "companyName": "Empresa",
+    "email": "E-mail do contato",
+    "phone": "Telefone",
+    "notes": "Anotações",
+    "search": "Buscar por nome",
+    "filterType": "Mostrar tipo",
+    "allTypes": "Todos",
+    "filter": "Filtrar",
+    "empty": "Nenhum contato encontrado.",
+    "errors": {
+      "nameRequired": "Informe o nome.",
+      "invalidEmail": "Informe um e-mail válido.",
+      "invalidInput": "Confira os dados e tente de novo.",
+      "notFound": "Este contato não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "jobs": {
-    "title": "Obras"
+    "title": "Obras",
+    "new": "Nova obra",
+    "create": "Criar obra",
+    "back": "Voltar às obras",
+    "empty": "Nenhuma obra ainda.",
+    "customer": "Cliente",
+    "chooseCustomer": "Escolha um cliente",
+    "noCustomers": "Cadastre primeiro um cliente ou lead.",
+    "goToContacts": "Ir para contatos",
+    "name": "Nome da obra",
+    "address": "Endereço da obra",
+    "depositPercent": "Sinal (%)",
+    "startDate": "Data de início",
+    "endDate": "Data de término",
+    "status": "Situação",
+    "changeStatus": "Atualizar situação",
+    "saved": "Salvo.",
+    "statuses": {
+      "lead": "Lead",
+      "estimating": "Orçando",
+      "sold": "Vendida",
+      "in_progress": "Em andamento",
+      "complete": "Concluída",
+      "warranty": "Garantia",
+      "lost": "Perdida"
+    },
+    "tabs": {
+      "summary": "Resumo",
+      "estimate": "Orçamento",
+      "proposal": "Proposta",
+      "budget": "Budget",
+      "changeOrders": "Aditivos",
+      "invoices": "Faturas",
+      "expenses": "Despesas",
+      "costing": "Custos da obra",
+      "logs": "Diário de obra"
+    },
+    "errors": {
+      "nameRequired": "Informe o nome da obra.",
+      "customerRequired": "Escolha um cliente.",
+      "invalidPercent": "Percentuais vão de 0 a 100, com até 2 casas.",
+      "invalidDate": "Informe uma data válida.",
+      "endBeforeStart": "O término não pode ser antes do início.",
+      "invalidInput": "Confira os dados e tente de novo.",
+      "notFound": "Esta obra não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "catalog": {
     "title": "Catálogo"
