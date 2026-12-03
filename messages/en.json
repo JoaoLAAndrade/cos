@@ -13,7 +13,31 @@
     "title": "Navigation"
   },
   "auth": {
-    "title": "Sign in"
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "changePasswordTitle": "Choose a new password",
+    "changePasswordHelp": "Your temporary password must be replaced before you continue.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "savePassword": "Save password",
+    "onboardingTitle": "Set up your company",
+    "onboardingHelp": "You will be the owner. Other details can be filled in later.",
+    "companyName": "Company name",
+    "createCompany": "Create company",
+    "errors": {
+      "missingFields": "Enter your email and password.",
+      "invalidCredentials": "Wrong email or password.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "passwordMismatch": "The two passwords do not match.",
+      "samePassword": "Choose a password different from the current one.",
+      "weakPassword": "This password is too weak. Choose another one.",
+      "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+      "companyNameRequired": "Enter the company name.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "settings": {
     "title": "Settings"

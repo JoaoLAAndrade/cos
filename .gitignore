@@ -48,3 +48,7 @@ next-env.d.ts
 
 # sample documents
 /tmp/
+
+# playwright
+/test-results/
+/playwright-report/

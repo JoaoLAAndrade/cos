@@ -119,6 +119,10 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | D5 | Nenhum gasto sem autorização expressa do Joao | ✅ regra |
 | D6 | Interface bilíngue: inglês + português (troca por usuário; documentos do cliente em inglês por padrão) | ✅ tomada |
 | D7 | Primeiro usuário real = Skyrise Construction (GA) | ✅ tomada |
+| D8 | Supabase do C.O.S em conta grátis NOVA (email da Skyrise); nada pausado | ✅ tomada |
+| D9 | Fase 1 só para os 2 sócios; envio por link + PDF (sem serviço de email) | ✅ tomada |
+| D10 | Sales tax: desligado por padrão; quando ligado, proporcional no depósito | ✅ tomada (coordenador — Joao pode mudar) |
+| D11 | Preços do catálogo são exemplos "EDIT ·" — Joao precisa colocar os reais | ❗ pendente |
 
 ## 7. Primeiro prompt para o Claude Code (copiar e colar)
 

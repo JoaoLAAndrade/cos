@@ -13,7 +13,31 @@
     "title": "Navegação"
   },
   "auth": {
-    "title": "Entrar"
+    "title": "Entrar",
+    "email": "E-mail",
+    "password": "Senha",
+    "signIn": "Entrar",
+    "signOut": "Sair",
+    "changePasswordTitle": "Crie uma nova senha",
+    "changePasswordHelp": "Troque a senha temporária antes de continuar.",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Repita a nova senha",
+    "savePassword": "Salvar senha",
+    "onboardingTitle": "Cadastre sua empresa",
+    "onboardingHelp": "Você será o dono. Os outros dados podem ser preenchidos depois.",
+    "companyName": "Nome da empresa",
+    "createCompany": "Criar empresa",
+    "errors": {
+      "missingFields": "Informe e-mail e senha.",
+      "invalidCredentials": "E-mail ou senha incorretos.",
+      "passwordTooShort": "Use pelo menos 8 caracteres.",
+      "passwordMismatch": "As duas senhas não são iguais.",
+      "samePassword": "Escolha uma senha diferente da atual.",
+      "weakPassword": "Senha muito fraca. Escolha outra.",
+      "tooManyAttempts": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+      "companyNameRequired": "Informe o nome da empresa.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
   },
   "settings": {
     "title": "Configurações"
