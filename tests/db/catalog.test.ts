@@ -9,7 +9,7 @@ let db: PGlite;
 let alice: string; // owner of org A
 let bob: string; // owner of org B
 let field: string; // field in org A
-let both: string; // field in org A and org B
+let both: string; // admin in org A and org B
 let orgA: string;
 let orgB: string;
 
@@ -38,10 +38,10 @@ beforeAll(async () => {
   );
   orgA = await createOrg(alice, "Org A");
   orgB = await createOrg(bob, "Org B");
-  const addMember = (user: string, org: string) =>
-    db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, 'field')", [user, org]);
+  const addMember = (user: string, org: string, role = "admin") =>
+    db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, $3)", [user, org, role]);
   await asUser(db, alice, async () => {
-    await addMember(field, orgA);
+    await addMember(field, orgA, "field");
     await addMember(both, orgA);
   });
   await asUser(db, bob, () => addMember(both, orgB));
@@ -151,10 +151,11 @@ describe("catalog", () => {
     });
   });
 
-  it("members write, only owner/admin delete", async () => {
-    const id = await asUser(db, field, () => addItem(orgA, "Temp"));
+  it("field neither writes nor deletes catalog items", async () => {
+    const id = await asUser(db, alice, () => addItem(orgA, "Temp"));
     await asUser(db, field, async () => {
-      expect(await affected("update public.catalog_items set active = false where id = $1", [id])).toBe(1);
+      await expect(addItem(orgA, "Nope")).rejects.toThrow(DENIED);
+      expect(await affected("update public.catalog_items set active = false where id = $1", [id])).toBe(0);
       expect(await affected("delete from public.catalog_items where id = $1", [id])).toBe(0);
     });
     await asUser(db, alice, async () => {

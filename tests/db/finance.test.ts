@@ -147,9 +147,9 @@ describe("finance", () => {
   it("payment updates paid_cents and status", async () => {
     const invoice = await sentInvoice();
     expect(await state(invoice)).toEqual({ status: "sent", paid: 0 });
-    const first = await asUser(db, field, () => pay(orgA, invoice, 400));
+    const first = await asUser(db, alice, () => pay(orgA, invoice, 400));
     expect(await state(invoice)).toEqual({ status: "partially_paid", paid: 400 });
-    const second = await asUser(db, field, () => pay(orgA, invoice, 600));
+    const second = await asUser(db, alice, () => pay(orgA, invoice, 600));
     expect(await state(invoice)).toEqual({ status: "paid", paid: 1000 });
     await asUser(db, alice, () => db.query("delete from public.payments where id = $1", [second]));
     expect(await state(invoice)).toEqual({ status: "partially_paid", paid: 400 });

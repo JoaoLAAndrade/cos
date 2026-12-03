@@ -9,7 +9,7 @@ let db: PGlite;
 let alice: string; // owner of org A
 let bob: string; // owner of org B
 let field: string; // field in org A
-let both: string; // field in org A and org B
+let both: string; // admin in org A and org B
 let orgA: string;
 let orgB: string;
 let jobA: string;
@@ -84,10 +84,10 @@ beforeAll(async () => {
   );
   orgA = await createOrg(alice, "Org A");
   orgB = await createOrg(bob, "Org B");
-  const addMember = (user: string, org: string) =>
-    db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, 'field')", [user, org]);
+  const addMember = (user: string, org: string, role = "admin") =>
+    db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, $3)", [user, org, role]);
   await asUser(db, alice, async () => {
-    await addMember(field, orgA);
+    await addMember(field, orgA, "field");
     await addMember(both, orgA);
   });
   await asUser(db, bob, () => addMember(both, orgB));
@@ -135,11 +135,11 @@ describe("estimates", () => {
   it("duplicate_estimate copies areas and lines with version 2", async () => {
     const { estimate, area } = await filledEstimate();
     await setStatus(estimate, "approved");
-    await asUser(db, field, async () => {
+    await asUser(db, alice, async () => {
       const copy = await duplicate(estimate);
       const [source] = await rows<{ number: string }>("select number from public.estimates where id = $1", [estimate]);
       expect(await rows("select number, version, status, job_id, created_by from public.estimates where id = $1", [copy])).toEqual([
-        { number: source.number, version: 2, status: "draft", job_id: jobA, created_by: field },
+        { number: source.number, version: 2, status: "draft", job_id: jobA, created_by: alice },
       ]);
       expect(await snapshot(copy)).toEqual(await snapshot(estimate));
       expect(await snapshot(copy)).toHaveLength(2);
@@ -190,7 +190,7 @@ describe("estimates", () => {
 
   it("deleting area sets lines area_id null", async () => {
     const { estimate, area, line } = await filledEstimate();
-    await asUser(db, field, async () => {
+    await asUser(db, alice, async () => {
       expect(await affected("delete from public.estimate_areas where id = $1", [area])).toBe(1);
       expect(await rows("select area_id, estimate_id, organization_id from public.estimate_lines where id = $1", [line])).toEqual([
         { area_id: null, estimate_id: estimate, organization_id: orgA },

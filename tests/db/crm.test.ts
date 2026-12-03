@@ -9,7 +9,8 @@ let alice: string; // owner of org A
 let bob: string; // owner of org B
 let admin: string; // admin in org A
 let field: string; // field in org A
-let both: string; // field in org A and org B
+let pm: string; // pm in org A
+let both: string; // admin in org A and org B
 let orgA: string;
 let orgB: string;
 let customerA: string;
@@ -30,8 +31,8 @@ const addJob = (org: string, customer: string, name = "Floors") =>
 
 beforeAll(async () => {
   db = await createTestDb();
-  [alice, bob, admin, field, both] = await Promise.all(
-    ["alice", "bob", "admin", "field", "both"].map((n) => createUser(db, `${n}@example.com`)),
+  [alice, bob, admin, field, both, pm] = await Promise.all(
+    ["alice", "bob", "admin", "field", "both", "pm"].map((n) => createUser(db, `${n}@example.com`)),
   );
   orgA = await createOrg(alice, "Org A");
   orgB = await createOrg(bob, "Org B");
@@ -40,11 +41,12 @@ beforeAll(async () => {
   await asUser(db, alice, async () => {
     await addMember(admin, orgA, "admin");
     await addMember(field, orgA, "field");
-    await addMember(both, orgA, "field");
+    await addMember(pm, orgA, "pm");
+    await addMember(both, orgA, "admin");
     customerA = await addContact(orgA, "Customer A");
   });
   await asUser(db, bob, async () => {
-    await addMember(both, orgB, "field");
+    await addMember(both, orgB, "admin");
     customerB = await addContact(orgB, "Customer B");
   });
 }, 60_000);
@@ -55,10 +57,10 @@ afterAll(async () => {
 
 describe("contacts", () => {
   it("member CRUD own contacts", async () => {
-    await asUser(db, field, async () => {
+    await asUser(db, pm, async () => {
       const id = await addContact(orgA, "New Lead");
       expect(await rows("select name, state, created_by from public.contacts where id = $1", [id])).toEqual([
-        { name: "New Lead", state: "GA", created_by: field },
+        { name: "New Lead", state: "GA", created_by: pm },
       ]);
       expect(await affected("update public.contacts set type = 'vendor', phone = '555-0100' where id = $1", [id])).toBe(1);
       // delete is reserved to owner/admin
@@ -116,10 +118,10 @@ describe("jobs", () => {
     });
   });
 
-  it("field role cannot delete job", async () => {
-    const id = await asUser(db, field, () => addJob(orgA, customerA, "Keep"));
+  it("field role cannot change or delete job", async () => {
+    const id = await asUser(db, alice, () => addJob(orgA, customerA, "Keep"));
     await asUser(db, field, async () => {
-      expect(await affected("update public.jobs set status = 'estimating' where id = $1", [id])).toBe(1);
+      expect(await affected("update public.jobs set status = 'estimating' where id = $1", [id])).toBe(0);
       expect(await affected("delete from public.jobs where id = $1", [id])).toBe(0);
     });
     await asUser(db, admin, async () => {
