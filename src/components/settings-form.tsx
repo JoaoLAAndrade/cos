@@ -35,7 +35,7 @@ export function SettingsForm({ action, children, success, errors = "settings.err
       {children(pending)}
       {state && !state.ok && (
         <p role="alert" className="text-sm text-destructive">
-          {tErrors(state.error)}
+          {tErrors(state.error, state.params)}
         </p>
       )}
       {state?.ok && success && !pending && (

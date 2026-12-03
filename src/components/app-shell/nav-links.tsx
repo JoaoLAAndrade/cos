@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, CalendarDays, Clock, Package, Settings, Users } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Clock, Package, Receipt, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/time", key: "time", icon: Clock },
   { href: "/jobs", key: "jobs", icon: BriefcaseBusiness },
   { href: "/contacts", key: "contacts", icon: Users },
+  { href: "/bills", key: "bills", icon: Receipt, capability: "bills.read" },
   { href: "/catalog", key: "catalog", icon: Package, capability: "catalog.readCost" },
   { href: "/settings", key: "settings", icon: Settings },
 ] as const;

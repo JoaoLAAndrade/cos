@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireCapability } from "@/lib/auth/active-org";
 import { invoiceSums, jobCostingReport } from "@/lib/costing/report";
@@ -89,6 +90,18 @@ export default async function CostingPage({ params }: PageProps<"/jobs/[jobId]/c
           ))}
         </dl>
       )}
+      <section className="flex flex-col gap-1 rounded-lg border p-3">
+        <h2 className="font-medium">{t("bills")}</h2>
+        <dl className="flex flex-col gap-1">
+          {([["billsApproved", report.billsApprovedCents], ["paidToVendors", report.paidToVendorsCents]] as const).map(([key, cents]) => (
+            <div key={key} className="flex justify-between gap-3">
+              <dt>{t(key)}</dt>
+              <dd data-testid={`costing-${key}`}>{usd(cents)}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href={`/jobs/${job.id}/bills`} className="w-fit py-1 text-sm underline">{t("seeBills")}</Link>
+      </section>
       <h2 className="font-medium">{t("compare")}</h2>
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("none")}</p>

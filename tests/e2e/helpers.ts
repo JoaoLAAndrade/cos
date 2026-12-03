@@ -59,6 +59,7 @@ export async function createTestUser(options: { mustChangePassword?: boolean } =
           kept = true;
           continue;
         }
+        check((await client.from("bills").delete().eq("organization_id", organization_id)).error);
         check((await client.from("purchase_orders").delete().eq("organization_id", organization_id)).error);
         check((await client.from("proposals").delete().eq("organization_id", organization_id)).error);
         check((await client.from("change_orders").delete().eq("organization_id", organization_id)).error);

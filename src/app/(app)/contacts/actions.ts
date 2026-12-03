@@ -60,7 +60,8 @@ export async function updateContact(contactId: string, input: ContactInput): Pro
     .eq("organization_id", orgId)
     .eq("id", contactId)
     .select("id");
-  if (error) return failed("generic");
+  // The database lets only the office take the sub type away: it would lift the payment block.
+  if (error) return failed(error.message.includes("subcontractor") ? "subTypeLocked" : "generic");
   if (data.length === 0) return failed("notFound");
   revalidatePath("/contacts", "layout");
   return { ok: true };

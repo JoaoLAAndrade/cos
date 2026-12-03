@@ -12,6 +12,7 @@ const JOB_TABS = [
   { slug: "change-orders", key: "changeOrders", capability: "sales.read" },
   { slug: "invoices", key: "invoices", capability: "sales.read" },
   { slug: "purchase-orders", key: "purchaseOrders", capability: "po.read" },
+  { slug: "bills", key: "bills", capability: "bills.read" },
   { slug: "expenses", key: "expenses", capability: "expenses.read" },
   { slug: "costing", key: "costing", capability: "costing.cost" },
   { slug: "logs", key: "logs", capability: "jobs.read" },

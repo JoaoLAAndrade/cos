@@ -248,6 +248,6 @@ export async function voidPurchaseOrder(poId: string): Promise<ActionResult> {
     .eq("id", poId)
     .in("status", ["draft", "sent", "accepted", "declined"])
     .select("id");
-  if (error) return failed("generic");
+  if (error) return failed(error.message === "purchase_order_has_bills" ? "poHasBills" : "generic");
   return data.length ? done() : failed("poLocked");
 }
