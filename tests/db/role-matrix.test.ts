@@ -4,7 +4,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { APP_ROLES, type AppRole } from "../../src/lib/auth/members";
 import { can } from "../../src/lib/auth/permissions";
 import { asService, asUser, createTestDb, createUser } from "./harness";
-import { SALES_TABLES, seedOrgWithRoles, type Seed } from "./role-matrix-helpers";
+import { ALL_TABLES, SALES_TABLES, seedOrgWithRoles, type Seed } from "./role-matrix-helpers";
 
 const DENIED = /permission denied|row-level security/i;
 
@@ -36,11 +36,16 @@ afterAll(async () => {
   await db?.close();
 });
 
-describe("role matrix: sales and finance tables", () => {
-  for (const [table, rule] of Object.entries(SALES_TABLES)) {
+const rowsOf = (role: AppRole, name: string) => {
+  const { table = name, where = "true" } = ALL_TABLES[name];
+  return rowsAs(role, `select * from public.${table} where organization_id = $1 and ${where}`, [seed.orgId]);
+};
+
+describe("role matrix: every table", () => {
+  for (const [table, rule] of Object.entries(ALL_TABLES)) {
     it(`${table}: read follows ${rule.read}`, async () => {
       for (const role of APP_ROLES) {
-        const found = await rowsAs(role, `select * from public.${table} where organization_id = $1`, [seed.orgId]);
+        const found = await rowsOf(role, table);
         expect(found.length > 0, `${role} reads ${table}`).toBe(can(role, rule.read));
       }
     });
@@ -144,3 +149,100 @@ describe("cost RPCs", () => {
     expect(own.map((i) => i.id)).not.toContain(seed.catalogItemId);
   });
 });
+
+describe("role matrix: field work, files and storage", () => {
+  const DENIED_OR_NONE = { changed: 0 };
+  const objectsSeen = async (role: AppRole, path: string) =>
+    (await rowsAs(role, "select name from storage.objects where name = $1", [path])).length;
+  const upload = (path: string) => db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
+  const newPath = () => `${seed.orgId}/${seed.jobId}/${crypto.randomUUID()}.jpg`;
+  const addLog = async () =>
+    (await db.query<{ id: string }>("insert into public.daily_logs (organization_id, job_id, body) values ($1, $2, 'Mine') returning id", [seed.orgId, seed.jobId])).rows[0].id;
+  const addFile = (path: string, log: string | null) =>
+    db.query(
+      "insert into public.files (organization_id, job_id, daily_log_id, storage_path, mime_type, size_bytes) values ($1, $2, $3, $4, 'image/jpeg', 1) returning id",
+      [seed.orgId, seed.jobId, log, path],
+    );
+  const removeRows = async (sql: string, params: unknown[]) => (await db.query(sql, params)).affectedRows ?? 0;
+
+  it("field cannot read expense or receipt file row", async () => {
+    expect(await rowsAs("field", "select id from public.job_expenses")).toEqual([]);
+    expect(await rowsAs("field", "select id from public.files where id = $1", [seed.receipt.id])).toEqual([]);
+  });
+
+  it("field can read daily log photo row", async () => {
+    expect(await rowsAs("field", "select id from public.files where id = $1", [seed.photo.id])).toHaveLength(1);
+  });
+
+  it("field cannot download receipt object", async () => {
+    for (const role of APP_ROLES) {
+      expect(await objectsSeen(role, seed.receipt.path), `${role} receipt`).toBe(can(role, "expenses.read") ? 1 : 0);
+      expect(await objectsSeen(role, seed.photo.path), `${role} photo`).toBe(1);
+    }
+  });
+
+  it("pm can read expenses", async () => {
+    expect(await rowsAs("pm", "select id from public.job_expenses where id = $1", [seed.expenseId])).toHaveLength(1);
+  });
+
+  it("role matrix: pm and field read no sell-side rows", async () => {
+    for (const role of ["pm", "field"] as const) {
+      for (const [table, rule] of Object.entries(ALL_TABLES)) {
+        if (can(role, rule.read)) continue;
+        expect(await rowsOf(role, table), `${role} reads ${table}`).toEqual([]);
+      }
+    }
+  });
+
+  it("field uploads and attaches a photo to an own log, but never a receipt", async () => {
+    const path = newPath();
+    await asUser(db, seed.users.field, async () => {
+      const log = await addLog();
+      await upload(path);
+      // the upload is visible to its uploader before any record points at it
+      expect((await db.query("select name from storage.objects where name = $1", [path])).rows).toHaveLength(1);
+      await addFile(path, log);
+      await expect(addFile(newPath(), null)).rejects.toThrow(DENIED);
+    });
+    expect(await objectsSeen("pm", path)).toBe(1);
+  });
+
+  it("nobody adds a photo to another person's log, except owner and admin", async () => {
+    for (const role of APP_ROLES) {
+      const result = await attempt(role, [
+        "insert into public.files (organization_id, job_id, daily_log_id, storage_path, mime_type, size_bytes) values ($1, $2, $3, $4, 'image/jpeg', 1)",
+        [seed.orgId, seed.jobId, seed.logId, newPath()],
+      ]);
+      expect(result.changed, role).toBe(can(role, "company.manage") ? 1 : DENIED_OR_NONE.changed);
+    }
+  });
+
+  it("a loose upload is seen by its uploader and the office, not by another field user", async () => {
+    const path = newPath();
+    await asUser(db, seed.users.pm, () => upload(path));
+    expect(await objectsSeen("pm", path)).toBe(1);
+    expect(await objectsSeen("owner", path)).toBe(1);
+    expect(await objectsSeen("field", path)).toBe(0);
+  });
+
+  it("a recorded receipt stays hidden and undeletable even for a field user who uploaded it", async () => {
+    // someone who was moved to field after filing a receipt
+    const path = newPath();
+    await asUser(db, seed.users.field, () => upload(path));
+    await asService(db, () => addFile(path, null));
+    expect(await objectsSeen("field", path)).toBe(0);
+    expect((await attempt("field", ["delete from storage.objects where name = $1", [path]])).changed).toBe(0);
+  });
+
+  it("an author edits an own log, and deletes it only right after writing it", async () => {
+    const log = await asUser(db, seed.users.field, addLog);
+    const remove = () => attempt("field", ["delete from public.daily_logs where id = $1", [log]]);
+    expect(await asUser(db, seed.users.field, () => removeRows("update public.daily_logs set body = 'Edited' where id = $1", [log]))).toBe(1);
+    // the app throws away a log whose photos failed to upload
+    expect((await remove()).changed).toBe(1);
+    await asService(db, () => db.query("update public.daily_logs set created_at = now() - interval '11 minutes' where id = $1", [log]));
+    expect((await remove()).changed).toBe(0);
+    expect((await attempt("owner", ["delete from public.daily_logs where id = $1", [log]])).changed).toBe(1);
+  });
+});
+

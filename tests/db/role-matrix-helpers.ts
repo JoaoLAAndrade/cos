@@ -1,4 +1,4 @@
-// One company with a user of each role and one record in every sales and finance table.
+// One company with a user of each role and one record in every table of the role matrix.
 import type { PGlite } from "@electric-sql/pglite";
 import type { Capability } from "../../src/lib/auth/permissions";
 import { APP_ROLES, type AppRole } from "../../src/lib/auth/members";
@@ -76,7 +76,26 @@ export async function seedOrgWithRoles(db: PGlite) {
     await db.query("update public.invoices set status = 'sent' where id = $1", [sentInvoiceId]);
     const paymentId = await add("payments", "invoice_id, amount_cents, method", "$2, 100, 'check'", [sentInvoiceId]);
 
+    const logId = await add("daily_logs", "job_id, body", "$2, 'Log'", [jobId]);
+    const file = async (name: string, dailyLogId: string | null) => {
+      const path = `${orgId}/${jobId}/${name}.jpg`;
+      await db.query("insert into storage.objects (bucket_id, name) values ('job-files', $1)", [path]);
+      const id = await add("files", "job_id, daily_log_id, storage_path, mime_type, size_bytes", "$2, $3, $4, 'image/jpeg', 100", [jobId, dailyLogId, path]);
+      return { id, path };
+    };
+    const photo = await file("photo", logId);
+    const receipt = await file("receipt", null);
+    // used by no expense, so it can still be deleted
+    const spareReceipt = await file("spare-receipt", null);
+    const expenseId = await add(
+      "job_expenses",
+      "job_id, spent_on, cost_type, description, amount_cents, receipt_file_id",
+      "$2, '2026-12-02', 'material', 'Thinset', 500, $3",
+      [jobId, receipt.id],
+    );
+
     return {
+      logId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -88,7 +107,15 @@ export async function seedOrgWithRoles(db: PGlite) {
 
 type Statement = (s: Seed) => [sql: string, params: unknown[]];
 type Write = { cap: Capability; run: Statement };
-export type TableRule = { read: Capability; insert?: Write; update?: Write; remove?: Write };
+export type TableRule = {
+  /** When the entry covers only some rows of a table. */
+  table?: string;
+  where?: string;
+  read: Capability;
+  insert?: Write;
+  update?: Write;
+  remove?: Write;
+};
 
 const insert = (cap: Capability, table: string, columns: string, values: string, params: (s: Seed) => unknown[] = () => []): Write => ({
   cap,
@@ -187,3 +214,36 @@ export const SALES_TABLES: Record<string, TableRule> = {
     remove: remove("payments.write", "payments", (s) => s.paymentId),
   },
 };
+
+export const FIELD_TABLES: Record<string, TableRule> = {
+  job_expenses: {
+    read: "expenses.read",
+    insert: insert(
+      "expenses.write", "job_expenses", "job_id, spent_on, cost_type, description, amount_cents",
+      "$2, '2026-12-02', 'material', 'New', 1", (s) => [s.jobId],
+    ),
+    update: update("expenses.write", "job_expenses", "description = 'Renamed'", (s) => s.expenseId),
+    remove: remove("company.manage", "job_expenses", (s) => s.expenseId),
+  },
+  "receipt files": {
+    table: "files",
+    where: "daily_log_id is null",
+    read: "expenses.read",
+    insert: insert(
+      "expenses.write", "files", "job_id, storage_path, mime_type, size_bytes",
+      "$2, $3, 'image/jpeg', 1", (s) => [s.jobId, `${s.orgId}/${s.jobId}/new.jpg`],
+    ),
+    // seeded by the server: nobody is its uploader
+    remove: remove("company.manage", "files", (s) => s.spareReceipt.id),
+  },
+  "photo files": { table: "files", where: "daily_log_id is not null", read: "jobs.read" },
+  daily_logs: {
+    read: "jobs.read",
+    insert: insert("logs.write", "daily_logs", "job_id, body", "$2, 'New'", (s) => [s.jobId]),
+    // someone else's log; authors are covered by their own cases
+    update: update("company.manage", "daily_logs", "body = 'Changed'", (s) => s.logId),
+    remove: remove("company.manage", "daily_logs", (s) => s.logId),
+  },
+};
+
+export const ALL_TABLES: Record<string, TableRule> = { ...SALES_TABLES, ...FIELD_TABLES };

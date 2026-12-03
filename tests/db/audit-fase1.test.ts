@@ -121,14 +121,14 @@ describe("BAIXO-6: discarding the receipt of a refused expense", () => {
   const exists = async (file: string) => (await rows("select id from public.files where id = $1", [file])).length === 1;
 
   it("removes the caller's fresh loose upload and returns its path", async () => {
-    const file = await addFile(field, job);
-    expect(await discard(field, job, file)).toMatch(new RegExp(`^${org}/${job}/`));
+    const file = await addFile(admin, job);
+    expect(await discard(admin, job, file)).toMatch(new RegExp(`^${org}/${job}/`));
     expect(await exists(file)).toBe(false);
   });
 
   it("keeps a file of another job, another person, a daily log, an expense or an old one", async () => {
     const otherJob = await addFile(alice, job2);
-    const someoneElses = await addFile(field, job);
+    const someoneElses = await addFile(admin, job);
     const photo = await addFile(alice, job);
     const used = await addFile(alice, job);
     const old = await addFile(alice, job);

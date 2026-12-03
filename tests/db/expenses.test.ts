@@ -10,6 +10,7 @@ let db: PGlite;
 let alice: string; // owner of org A
 let bob: string; // owner of org B
 let field: string; // field in org A
+let pm: string; // pm in org A
 let orgA: string;
 let orgB: string;
 let jobA: string;
@@ -46,9 +47,11 @@ beforeAll(async () => {
   alice = await createUser(db, "alice@example.com");
   bob = await createUser(db, "bob@example.com");
   field = await createUser(db, "field@example.com");
+  pm = await createUser(db, "pm@example.com");
   orgA = await asUser(db, alice, () => one("select public.create_organization('A') as id"));
   orgB = await asUser(db, bob, () => one("select public.create_organization('B') as id"));
   await asService(db, () => db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, 'field')", [field, orgA]));
+  await asService(db, () => db.query("insert into public.memberships (user_id, organization_id, role) values ($1, $2, 'pm')", [pm, orgA]));
   jobA = await createJob(alice, orgA);
   jobA2 = await createJob(alice, orgA);
   jobB = await createJob(bob, orgB);
@@ -91,20 +94,21 @@ describe("job expenses", () => {
     }
   });
 
-  it("members write, only owner or admin deletes an expense", async () => {
-    const expense = await asUser(db, field, () => addExpense(orgA, jobA));
-    expect(await asUser(db, field, () => affected("delete from public.job_expenses where id = $1", [expense]))).toBe(0);
+  it("field writes none, pm writes, only owner or admin deletes an expense", async () => {
+    await expect(asUser(db, field, () => addExpense(orgA, jobA))).rejects.toThrow(DENIED);
+    const expense = await asUser(db, pm, () => addExpense(orgA, jobA));
+    expect(await asUser(db, pm, () => affected("delete from public.job_expenses where id = $1", [expense]))).toBe(0);
     expect(await asUser(db, alice, () => affected("delete from public.job_expenses where id = $1", [expense]))).toBe(1);
   });
 
   it("a receipt in use cannot be removed; the uploader removes a loose file", async () => {
-    const file = await asUser(db, field, () => addFile(orgA, jobA));
-    await asUser(db, field, () => addExpense(orgA, jobA, 5, { receipt: file }));
+    const file = await asUser(db, pm, () => addFile(orgA, jobA));
+    await asUser(db, pm, () => addExpense(orgA, jobA, 5, { receipt: file }));
     await expect(asUser(db, alice, () => affected("delete from public.files where id = $1", [file]))).rejects.toThrow(FK);
     const loose = await asUser(db, alice, () => addFile(orgA, jobA));
-    expect(await asUser(db, field, () => affected("delete from public.files where id = $1", [loose]))).toBe(0);
-    const own = await asUser(db, field, () => addFile(orgA, jobA));
-    expect(await asUser(db, field, () => affected("delete from public.files where id = $1", [own]))).toBe(1);
+    expect(await asUser(db, pm, () => affected("delete from public.files where id = $1", [loose]))).toBe(0);
+    const own = await asUser(db, pm, () => addFile(orgA, jobA));
+    expect(await asUser(db, pm, () => affected("delete from public.files where id = $1", [own]))).toBe(1);
   });
 });
 
