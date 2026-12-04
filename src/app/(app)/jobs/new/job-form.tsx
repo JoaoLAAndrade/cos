@@ -6,6 +6,7 @@ import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { bpToPercent } from "@/lib/settings/org";
+import { WaiverDetailsFields } from "../waiver-details-fields";
 import { addJob } from "../actions";
 
 type Props = { customers: { id: string; name: string }[]; depositBp: number };
@@ -39,6 +40,12 @@ export function JobForm({ customers, depositBp }: Props) {
           />
           <TextField name="startDate" label={t("startDate")} type="date" />
           <TextField name="endDate" label={t("endDate")} type="date" />
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">{t("waiverDetails.title")}</summary>
+            <div className="mt-4 flex flex-col gap-4">
+              <WaiverDetailsFields />
+            </div>
+          </details>
           <Button type="submit" disabled={pending}>
             {t("create")}
           </Button>

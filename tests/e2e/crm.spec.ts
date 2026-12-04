@@ -59,6 +59,15 @@ test("create a customer, then a job linked to it, and change its status", async 
   await expect(page.getByText("12/15/2026")).toBeVisible();
   await fits(page);
 
+  await page.getByText(j.waiverDetails.title, { exact: true }).click();
+  await page.getByLabel(j.waiverDetails.county).fill("Cobb");
+  await page.getByLabel(j.waiverDetails.hiredBy).fill("Big Builder LLC");
+  await fits(page);
+  await page.getByRole("button", { name: j.waiverDetails.save }).click();
+  await expect(page.getByRole("status")).toHaveText(j.saved);
+  const details = await db().from("jobs").select("property_county, hired_by_name, property_city").eq("organization_id", owner.orgId).single();
+  expect(details.data).toEqual({ property_county: "Cobb", hired_by_name: "Big Builder LLC", property_city: null });
+
   await page.goto("/jobs");
   const row = page.getByRole("listitem").filter({ hasText: "Lee kitchen floor" });
   await expect(row).toContainText(j.statuses.lead);

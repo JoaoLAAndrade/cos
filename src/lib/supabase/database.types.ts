@@ -1454,9 +1454,14 @@ export type Database = {
           customer_id: string
           deposit_bp: number
           end_date: string | null
+          hired_by_name: string | null
           id: string
           name: string
           organization_id: string
+          property_city: string | null
+          property_county: string | null
+          property_legal_description: string | null
+          property_owner_name: string | null
           start_date: string | null
           state: string | null
           status: Database["public"]["Enums"]["job_status"]
@@ -1473,9 +1478,14 @@ export type Database = {
           customer_id: string
           deposit_bp: number
           end_date?: string | null
+          hired_by_name?: string | null
           id?: string
           name: string
           organization_id: string
+          property_city?: string | null
+          property_county?: string | null
+          property_legal_description?: string | null
+          property_owner_name?: string | null
           start_date?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["job_status"]
@@ -1491,9 +1501,14 @@ export type Database = {
           customer_id?: string
           deposit_bp?: number
           end_date?: string | null
+          hired_by_name?: string | null
           id?: string
           name?: string
           organization_id?: string
+          property_city?: string | null
+          property_county?: string | null
+          property_legal_description?: string | null
+          property_owner_name?: string | null
           start_date?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["job_status"]
@@ -1514,6 +1529,152 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      lien_waivers: {
+        Row: {
+          amount_cents: number
+          bill_payment_id: string | null
+          city: string
+          contact_id: string | null
+          contractor_name: string
+          county: string
+          created_at: string
+          created_by: string | null
+          direction: Database["public"]["Enums"]["waiver_direction"]
+          document_hash: string | null
+          form: Database["public"]["Enums"]["waiver_form"]
+          form_text_version: string
+          id: string
+          job_id: string
+          organization_id: string
+          owner_name: string
+          payment_id: string | null
+          project_title: string
+          property_county: string
+          property_description: string
+          signature_path: string | null
+          signed_at: string | null
+          signed_pdf_path: string | null
+          signer_address: string | null
+          signer_company: string | null
+          signer_name: string | null
+          status: Database["public"]["Enums"]["waiver_status"]
+          through_date: string | null
+          updated_at: string
+          upload_file_id: string | null
+          work_description: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          bill_payment_id?: string | null
+          city?: string
+          contact_id?: string | null
+          contractor_name?: string
+          county?: string
+          created_at?: string
+          created_by?: string | null
+          direction: Database["public"]["Enums"]["waiver_direction"]
+          document_hash?: string | null
+          form: Database["public"]["Enums"]["waiver_form"]
+          form_text_version?: string
+          id?: string
+          job_id: string
+          organization_id: string
+          owner_name?: string
+          payment_id?: string | null
+          project_title?: string
+          property_county?: string
+          property_description?: string
+          signature_path?: string | null
+          signed_at?: string | null
+          signed_pdf_path?: string | null
+          signer_address?: string | null
+          signer_company?: string | null
+          signer_name?: string | null
+          status?: Database["public"]["Enums"]["waiver_status"]
+          through_date?: string | null
+          updated_at?: string
+          upload_file_id?: string | null
+          work_description?: string
+        }
+        Update: {
+          amount_cents?: number
+          bill_payment_id?: string | null
+          city?: string
+          contact_id?: string | null
+          contractor_name?: string
+          county?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: Database["public"]["Enums"]["waiver_direction"]
+          document_hash?: string | null
+          form?: Database["public"]["Enums"]["waiver_form"]
+          form_text_version?: string
+          id?: string
+          job_id?: string
+          organization_id?: string
+          owner_name?: string
+          payment_id?: string | null
+          project_title?: string
+          property_county?: string
+          property_description?: string
+          signature_path?: string | null
+          signed_at?: string | null
+          signed_pdf_path?: string | null
+          signer_address?: string | null
+          signer_company?: string | null
+          signer_name?: string | null
+          status?: Database["public"]["Enums"]["waiver_status"]
+          through_date?: string | null
+          updated_at?: string
+          upload_file_id?: string | null
+          work_description?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lien_waivers_organization_id_bill_payment_id_fkey"
+            columns: ["organization_id", "bill_payment_id"]
+            isOneToOne: false
+            referencedRelation: "bill_payments"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "lien_waivers_organization_id_contact_id_fkey"
+            columns: ["organization_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "lien_waivers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lien_waivers_organization_id_job_id_fkey"
+            columns: ["organization_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "lien_waivers_organization_id_job_id_upload_file_id_fkey"
+            columns: ["organization_id", "job_id", "upload_file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "job_id", "id"]
+          },
+          {
+            foreignKeyName: "lien_waivers_organization_id_payment_id_fkey"
+            columns: ["organization_id", "payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -2451,6 +2612,27 @@ export type Database = {
         Args: { p_hash: string; p_po: string; p_snapshot: Json }
         Returns: undefined
       }
+      sign_incoming_waiver: {
+        Args: {
+          p_contact: string
+          p_hash: string
+          p_id: string
+          p_ip: string
+          p_signature_path: string
+          p_signer_name: string
+          p_user_agent: string
+        }
+        Returns: Json
+      }
+      sign_outgoing_waiver: {
+        Args: {
+          p_hash: string
+          p_id: string
+          p_signature_path: string
+          p_signer_name: string
+        }
+        Returns: undefined
+      }
       sub_payable_on: {
         Args: { p_contact: string; p_date: string }
         Returns: boolean
@@ -2501,6 +2683,9 @@ export type Database = {
         | "other"
       tin_type: "ssn" | "ein"
       unit: "sqft" | "lf" | "each" | "box" | "hour"
+      waiver_direction: "outgoing" | "incoming"
+      waiver_form: "interim" | "final"
+      waiver_status: "draft" | "requested" | "signed" | "void"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2678,6 +2863,9 @@ export const Constants = {
       ],
       tin_type: ["ssn", "ein"],
       unit: ["sqft", "lf", "each", "box", "hour"],
+      waiver_direction: ["outgoing", "incoming"],
+      waiver_form: ["interim", "final"],
+      waiver_status: ["draft", "requested", "signed", "void"],
     },
   },
 } as const

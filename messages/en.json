@@ -275,6 +275,16 @@
     "status": "Status",
     "changeStatus": "Update status",
     "saved": "Saved.",
+    "waiverDetails": {
+      "title": "Lien waiver details",
+      "hint": "Printed on Georgia lien waivers. Leave a field blank to use the client or the job address.",
+      "city": "City of the property",
+      "county": "County of the property",
+      "owner": "Property owner (blank: the client)",
+      "hiredBy": "Hired by (blank: the client; use the builder's name)",
+      "legal": "Legal property description (optional)",
+      "save": "Save waiver details"
+    },
     "statuses": {
       "lead": "Lead",
       "estimating": "Estimating",

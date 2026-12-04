@@ -1,5 +1,6 @@
 // Fictitious documents used by the tests and by scripts/sample-pdf.ts.
 import type { ChangeOrderSnapshot, InvoiceSnapshot, ProposalSnapshot } from "../documents/snapshot";
+import type { WaiverFields } from "../lien-waivers/fill";
 import type { PurchaseOrderSnapshot } from "../purchasing/snapshot";
 
 export const logoPng = new Uint8Array(
@@ -76,3 +77,20 @@ export const purchaseOrder = (): PurchaseOrderSnapshot => {
     totalCents: 77000,
   };
 };
+
+export const waiver = (): WaiverFields => ({
+  signCounty: "Cobb",
+  contractorName: "Acme Construction",
+  workDescription: "Tile and flooring labor and materials",
+  projectTitle: "Kitchen remodel",
+  city: "Marietta",
+  propertyCounty: "Cobb",
+  ownerName: "Jane Client",
+  propertyDescription: "200 Example Ave, Marietta, GA 30060",
+  amountCents: 1234567,
+  throughDate: "2026-11-30",
+  signedOn: "2026-12-03",
+  signerName: "Maria Oliveira",
+  signerCompany: "Ana Tile LLC",
+  signerAddress: "100 Sample St, Atlanta, GA 30301",
+});

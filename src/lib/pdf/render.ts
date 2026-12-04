@@ -2,10 +2,12 @@
 import { type DocumentProps, renderToBuffer } from "@react-pdf/renderer";
 import { createElement, type ReactElement } from "react";
 import type { ChangeOrderSnapshot, InvoiceSnapshot, ProposalSnapshot } from "../documents/snapshot";
+import type { FilledWaiver } from "../lien-waivers/fill";
 import type { PurchaseOrderSnapshot } from "../purchasing/snapshot";
 import { ChangeOrderPdf } from "./change-order-pdf";
 import { InvoicePdf } from "./invoice-pdf";
 import type { Assets, Signature } from "./layout";
+import { LienWaiverPdf } from "./lien-waiver-pdf";
 import { ProposalPdf } from "./proposal-pdf";
 import { PurchaseOrderPdf } from "./purchase-order-pdf";
 
@@ -30,4 +32,8 @@ export function renderInvoicePdf(s: InvoiceSnapshot, assets?: Assets) {
 
 export function renderPurchaseOrderPdf(s: PurchaseOrderSnapshot, signature?: Signature, assets?: Assets) {
   return render(createElement(PurchaseOrderPdf, { s, signature, assets }));
+}
+
+export function renderLienWaiverPdf(doc: FilledWaiver, signature?: { imagePng?: Uint8Array }) {
+  return render(createElement(LienWaiverPdf, { doc, imagePng: signature?.imagePng }));
 }

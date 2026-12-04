@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUuid, likePattern, parseContactForm, parseJobForm } from "./crm";
+import { isUuid, likePattern, parseContactForm, parseJobForm, parseWaiverDetailsForm } from "./crm";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -39,6 +39,23 @@ describe("job form", () => {
     [{ startDate: "2026-12-10", endDate: "2026-12-09" }, "endBeforeStart"],
   ])("rejects %o with %s", (values, error) => {
     expect(parseJobForm(form({ ...base, ...values }))).toEqual({ ok: false, error });
+  });
+});
+
+describe("job lien waiver details", () => {
+  const base = { customerId: id, name: "Kitchen floor", depositPercent: "40" };
+
+  it("are optional and blank ones become null", () => {
+    expect(parseJobForm(form(base))).toMatchObject({ ok: true, input: { propertyCity: null, hiredByName: null, propertyLegalDescription: null } });
+    const typed = form({ propertyCity: " Marietta ", propertyCounty: "Cobb", propertyOwnerName: "Jane", hiredByName: "", propertyLegalDescription: "Land lot 1" });
+    expect(parseWaiverDetailsForm(typed)).toEqual({
+      ok: true,
+      input: { propertyCity: "Marietta", propertyCounty: "Cobb", propertyOwnerName: "Jane", hiredByName: null, propertyLegalDescription: "Land lot 1" },
+    });
+  });
+
+  it("have a size limit", () => {
+    expect(parseWaiverDetailsForm(form({ propertyLegalDescription: "x".repeat(2001) }))).toEqual({ ok: false, error: "invalidInput" });
   });
 });
 

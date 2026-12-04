@@ -32,6 +32,17 @@ export const contactSchema = z.object({
   ...address,
 });
 
+// What the Georgia lien waiver asks about the property; blank means "use the client or job".
+const waiverDetails = {
+  propertyCity: optionalText(100).default(null),
+  propertyCounty: optionalText(100).default(null),
+  propertyOwnerName: optionalText(200).default(null),
+  hiredByName: optionalText(200).default(null),
+  propertyLegalDescription: optionalText(2000).default(null),
+};
+
+export const waiverDetailsSchema = z.object(waiverDetails);
+
 export const jobSchema = z
   .object({
     customerId: z.guid(),
@@ -40,6 +51,7 @@ export const jobSchema = z
     startDate: optionalDate,
     endDate: optionalDate,
     ...address,
+    ...waiverDetails,
   })
   // ISO dates sort as text.
   .refine((job) => !job.startDate || !job.endDate || job.endDate >= job.startDate, {
@@ -48,6 +60,7 @@ export const jobSchema = z
 
 export type ContactInput = z.input<typeof contactSchema>;
 export type JobInput = z.input<typeof jobSchema>;
+export type WaiverDetailsInput = z.input<typeof waiverDetailsSchema>;
 
 const ERROR_BY_FIELD: Record<string, string> = {
   name: "nameRequired",
@@ -90,6 +103,18 @@ export function parseContactForm(form: FormData) {
   });
 }
 
+const waiverDetailsFields = (text: (name: string) => string) => ({
+  propertyCity: text("propertyCity"),
+  propertyCounty: text("propertyCounty"),
+  propertyOwnerName: text("propertyOwnerName"),
+  hiredByName: text("hiredByName"),
+  propertyLegalDescription: text("propertyLegalDescription"),
+});
+
+export function parseWaiverDetailsForm(form: FormData) {
+  return parse(waiverDetailsSchema, waiverDetailsFields(reader(form)));
+}
+
 export function parseJobForm(form: FormData) {
   const text = reader(form);
   return parse(jobSchema, {
@@ -99,5 +124,6 @@ export function parseJobForm(form: FormData) {
     startDate: text("startDate"),
     endDate: text("endDate"),
     ...addressFields(text),
+    ...waiverDetailsFields(text),
   });
 }

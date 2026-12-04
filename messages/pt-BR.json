@@ -275,6 +275,16 @@
     "status": "Situação",
     "changeStatus": "Atualizar situação",
     "saved": "Salvo.",
+    "waiverDetails": {
+      "title": "Dados para lien waiver",
+      "hint": "Saem nos lien waivers da Geórgia. Campo em branco usa o cliente ou o endereço da obra.",
+      "city": "Cidade do imóvel",
+      "county": "Condado (county) do imóvel",
+      "owner": "Dono do imóvel (em branco: o cliente)",
+      "hiredBy": "Quem contratou (em branco: o cliente; use o nome do builder)",
+      "legal": "Descrição legal do imóvel (opcional)",
+      "save": "Salvar dados do waiver"
+    },
     "statuses": {
       "lead": "Lead",
       "estimating": "Orçando",

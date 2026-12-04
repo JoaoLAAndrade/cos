@@ -1,7 +1,9 @@
 import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
-import { renderChangeOrderPdf, renderInvoicePdf, renderProposalPdf, renderPurchaseOrderPdf } from "./render";
-import { changeOrder, invoice, logoPng, proposal, purchaseOrder } from "./sample-data";
+import { fillGaWaiver } from "../lien-waivers/fill";
+import { GA_NOTICE } from "../lien-waivers/ga-forms";
+import { renderChangeOrderPdf, renderInvoicePdf, renderLienWaiverPdf, renderProposalPdf, renderPurchaseOrderPdf } from "./render";
+import { changeOrder, invoice, logoPng, proposal, purchaseOrder, waiver } from "./sample-data";
 
 async function textOf(pdf: Uint8Array): Promise<string> {
   const parser = new PDFParse({ data: new Uint8Array(pdf) });
@@ -125,5 +127,51 @@ describe("renderPurchaseOrderPdf", () => {
     expect(text).toContain("Accepted and signed electronically by Ana Lima on 12/04/2026");
     expect(text).not.toContain("SCOPE OF WORK");
     expect(hasImage(pdf)).toBe(true);
+  });
+});
+
+describe("renderLienWaiverPdf", () => {
+  const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+
+  async function pagesOf(pdf: Uint8Array): Promise<string[]> {
+    const parser = new PDFParse({ data: new Uint8Array(pdf) });
+    try {
+      return (await parser.getText()).pages.map((page) => flat(page.text));
+    } finally {
+      await parser.destroy();
+    }
+  }
+
+  it("pdf contains NOTICE", async () => {
+    for (const form of ["interim", "final"] as const) {
+      const doc = fillGaWaiver(form, waiver());
+      const pdf = await renderLienWaiverPdf(doc);
+      expect(startsAsPdf(pdf)).toBe(true);
+      const pages = await pagesOf(pdf);
+      // an ordinary waiver is a single Letter page
+      expect(pages).toHaveLength(1);
+      expect(pages[0]).toContain(flat(GA_NOTICE));
+      expect(pages[0]).toContain(doc.title);
+      for (const paragraph of doc.paragraphs) expect(pages[0]).toContain(flat(paragraph));
+      expect(pages[0]).toContain("$12,345.67");
+      expect(Buffer.from(pdf).toString("latin1")).toContain("/MediaBox [0 0 612 792]");
+      expect(hasImage(pdf)).toBe(false);
+    }
+  });
+
+  it("draws the signature", async () => {
+    expect(hasImage(await renderLienWaiverPdf(fillGaWaiver("final", waiver()), { imagePng: logoPng }))).toBe(true);
+  });
+
+  it("never leaves the NOTICE alone on a page, however long the description", async () => {
+    for (const lines of [4, 8, 12, 16, 20, 30]) {
+      const propertyDescription = Array.from({ length: lines }, () => "ALL THAT TRACT OR PARCEL OF LAND LYING IN LAND LOT 1").join("; ");
+      const pages = await pagesOf(await renderLienWaiverPdf(fillGaWaiver("interim", { ...waiver(), propertyDescription }), { imagePng: logoPng }));
+      const withNotice = pages.filter((page) => page.includes("NOTICE: WHEN YOU EXECUTE"));
+      expect(withNotice, `${lines} lines`).toHaveLength(1);
+      expect(withNotice[0]).toContain(flat(GA_NOTICE));
+      expect(withNotice[0]).toContain("(SEAL)");
+      expect(withNotice[0]).toContain("(ADDRESS)");
+    }
   });
 });

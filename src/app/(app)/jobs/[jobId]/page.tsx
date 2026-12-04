@@ -7,6 +7,7 @@ import { parseLocale } from "@/lib/locale";
 import { bpToPercent } from "@/lib/settings/org";
 import { getJob } from "./get-job";
 import { StatusForm } from "./status-form";
+import { WaiverDetailsForm } from "./waiver-details-form";
 
 export default async function JobSummaryPage({ params }: PageProps<"/jobs/[jobId]">) {
   // Pages check on their own: layouts are not re-run on every navigation.
@@ -43,7 +44,10 @@ export default async function JobSummaryPage({ params }: PageProps<"/jobs/[jobId
         ))}
       </dl>
       {can(role, "jobs.write") ? (
-        <StatusForm key={job.id} jobId={job.id} status={job.status} />
+        <>
+          <StatusForm key={job.id} jobId={job.id} status={job.status} />
+          <WaiverDetailsForm key={`waiver-${job.id}`} jobId={job.id} values={job} />
+        </>
       ) : (
         <p>{t(`statuses.${job.status}`)}</p>
       )}

@@ -19,7 +19,7 @@ export type Signature = { name: string; signedAt: string; imagePng?: Uint8Array 
 /** Files the snapshot only points to. The caller loads them. */
 export type Assets = { logoImage?: Uint8Array };
 
-function imageSource(bytes: Uint8Array | undefined) {
+export function imageSource(bytes: Uint8Array | undefined) {
   if (!bytes) return null;
   const format = bytes[0] === 0x89 && bytes[1] === 0x50 ? "png" : bytes[0] === 0xff && bytes[1] === 0xd8 ? "jpg" : null;
   return format ? { data: Buffer.from(bytes), format: format as "png" | "jpg" } : null;
