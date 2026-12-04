@@ -19,7 +19,9 @@
       "city": "Cidade",
       "state": "Estado",
       "zip": "CEP (ZIP)"
-    }
+    },
+    "cancel": "Cancelar",
+    "confirmDelete": "Sim, apagar"
   },
   "nav": {
     "title": "Navegação"
@@ -1200,8 +1202,12 @@
       "notPayable": "Este sub não pode ser pago nessa data: confira o W-9 e o COI de responsabilidade geral.",
       "forbidden": "Você não tem permissão para isso.",
       "notFound": "Este item não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
-    }
+      "generic": "Algo deu errado. Tente de novo.",
+      "waiverSigned": "Este pagamento tem um lien waiver assinado e não pode ser apagado."
+    },
+    "deletePayment": "Apagar pagamento",
+    "deletePaymentTitle": "Apagar este pagamento?",
+    "deletePaymentText": "A conta volta a dever o que devia antes. Um lien waiver não assinado deste pagamento é anulado. Não dá para desfazer."
   },
   "waivers": {
     "outgoing": "Waivers que entregamos",

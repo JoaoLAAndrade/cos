@@ -5,6 +5,7 @@ import { listComplianceDocs } from "@/app/(app)/contacts/[id]/compliance/data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireCapability } from "@/lib/auth/active-org";
+import { canManageCompany } from "@/lib/auth/members";
 import { can } from "@/lib/auth/permissions";
 import { getSignedUrl } from "@/lib/files/server";
 import { formatDate, formatUSD } from "@/lib/format";
@@ -16,7 +17,7 @@ import { poTotals } from "@/lib/purchasing/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 import { RequestWaiverForm } from "../../jobs/[jobId]/waivers/waiver-forms";
-import { ApproveBillForm, PaymentForm, RejectBillForm, VoidBillForm } from "../bill-forms";
+import { ApproveBillForm, DeletePaymentButton, PaymentForm, RejectBillForm, VoidBillForm } from "../bill-forms";
 
 export default async function BillPage({ params }: PageProps<"/bills/[billId]">) {
   const { orgId, role } = await requireCapability("bills.read");
@@ -158,6 +159,7 @@ export default async function BillPage({ params }: PageProps<"/bills/[billId]">)
                     )}
                   </div>
                 )}
+                {canManageCompany(role) && <DeletePaymentButton id={p.id} />}
               </li>
             ))}
           </ul>

@@ -57,7 +57,7 @@ async function company() {
   return { orgId: org, jobId, subId, poId };
 }
 
-async function enterAs(page: Page, orgId: string, role: "pm" | "accounting" | "field") {
+async function enterAs(page: Page, orgId: string, role: "admin" | "pm" | "accounting" | "field") {
   const user = track(await createTestUser());
   await addToOrg(user.id, orgId, role);
   await page.context().clearCookies();
@@ -146,6 +146,9 @@ test("a bill goes from the project manager to approval, a blocked payment, a new
   await expect(page.getByRole("form", { name: b.pay })).toHaveCount(0);
   await expect(page.getByRole("button", { name: b.void })).toHaveCount(0);
 
+  // Accounting cannot delete a payment.
+  await expect(page.getByRole("button", { name: b.deletePayment })).toHaveCount(0);
+
   await page.goto(`/jobs/${jobId}/costing`);
   await expect(page.getByTestId("costing-spent")).toHaveText("$500.00");
   await expect(page.getByTestId("costing-billsApproved")).toHaveText("$500.00");
@@ -162,6 +165,20 @@ test("a bill goes from the project manager to approval, a blocked payment, a new
   await expect(page.getByText("Wrong amount")).toBeVisible();
   await page.getByRole("button", { name: b.void }).click();
   await expect(page.getByTestId("bill-status")).toHaveText(b.statuses.void);
+
+  // The owner side deletes a wrong payment, after being asked.
+  await enterAs(page, orgId, "admin");
+  await page.goto(billUrl);
+  const payments = page.getByTestId("bill-payments").getByRole("listitem");
+  await payments.filter({ hasText: "$300.00" }).getByRole("button", { name: b.deletePayment }).click();
+  const ask = page.getByRole("alertdialog", { name: b.deletePaymentTitle });
+  await ask.getByRole("button", { name: en.common.cancel }).click();
+  await expect(payments).toHaveCount(2);
+  await payments.filter({ hasText: "$300.00" }).getByRole("button", { name: b.deletePayment }).click();
+  await ask.getByRole("button", { name: en.common.confirmDelete }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(payments).toHaveCount(1);
+  await expect(page.getByTestId("bill-status")).toHaveText(b.statuses.partially_paid);
 
   await enterAs(page, orgId, "field");
   await expect(page.getByRole("link", { name: b.title, exact: true })).toHaveCount(0);

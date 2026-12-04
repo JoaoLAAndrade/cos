@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Field } from "@/components/form-fields";
 import { PhotoPicker } from "@/components/photo-picker";
 import { SettingsForm } from "@/components/settings-form";
@@ -16,7 +17,7 @@ import { PAYMENT_METHODS } from "@/lib/invoicing/rules";
 import { parseUSD } from "@/lib/money";
 import { parseBillForm } from "@/lib/validation/bill";
 import { COST_TYPES } from "@/lib/validation/catalog";
-import { approveBill, createBill, recordBillPayment, rejectBill, voidBill } from "./actions";
+import { approveBill, createBill, deleteBillPayment, recordBillPayment, rejectBill, voidBill } from "./actions";
 
 const ERRORS = "bills.errors";
 
@@ -197,6 +198,19 @@ function ActionButton({ action, label, variant }: { action: () => Promise<Action
         </Button>
       )}
     </SettingsForm>
+  );
+}
+
+export function DeletePaymentButton({ id }: { id: string }) {
+  const t = useTranslations("bills");
+  return (
+    <ConfirmDelete
+      label={t("deletePayment")}
+      title={t("deletePaymentTitle")}
+      description={t("deletePaymentText")}
+      action={() => deleteBillPayment(id)}
+      errors={ERRORS}
+    />
   );
 }
 

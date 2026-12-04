@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { listComplianceDocs } from "@/app/(app)/contacts/[id]/compliance/data";
 import type { ActionResult } from "@/lib/action-result";
 import { assertCapability, getMembership } from "@/lib/auth/active-org";
+import { canManageCompany } from "@/lib/auth/members";
 import { discardReceipt } from "@/lib/files/server";
 import { requestIncomingWaiver } from "@/lib/lien-waivers/server";
 import { parseLocale } from "@/lib/locale";
@@ -140,6 +141,24 @@ export async function recordBillPayment(id: string, form: FormData): Promise<Act
     // The money is recorded either way; the bill page offers to ask again.
     console.error("lien waiver request", cause);
   }
+  return done();
+}
+
+/** For a payment recorded by mistake: the bill gets its balance back. */
+export async function deleteBillPayment(billPaymentId: string): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "bills.pay");
+  if (denied) return denied;
+  const { orgId, role } = membership;
+  if (!canManageCompany(role)) return failed("forbidden");
+  if (!isUuid(billPaymentId)) return failed("invalidInput");
+  const supabase = await createServerSupabase();
+  const found = await supabase.from("bill_payments").select("id").eq("organization_id", orgId).eq("id", billPaymentId).maybeSingle();
+  if (found.error) return failed("generic");
+  if (!found.data) return failed("notFound");
+  // The database checks the role again, voids an unsigned waiver and refuses a signed one.
+  const { error } = await supabase.rpc("delete_bill_payment", { p_id: billPaymentId });
+  if (error) return failed(error.message === "waiver_signed" ? "waiverSigned" : "generic");
   return done();
 }
 

@@ -19,7 +19,9 @@
       "city": "City",
       "state": "State",
       "zip": "ZIP code"
-    }
+    },
+    "cancel": "Cancel",
+    "confirmDelete": "Yes, delete"
   },
   "nav": {
     "title": "Navigation"
@@ -1200,8 +1202,12 @@
       "notPayable": "This sub cannot be paid on that date: check the W-9 and the general liability COI.",
       "forbidden": "You do not have permission to do this.",
       "notFound": "This item no longer exists.",
-      "generic": "Something went wrong. Try again."
-    }
+      "generic": "Something went wrong. Try again.",
+      "waiverSigned": "This payment has a signed lien waiver and cannot be deleted."
+    },
+    "deletePayment": "Delete payment",
+    "deletePaymentTitle": "Delete this payment?",
+    "deletePaymentText": "The bill goes back to what it owed before. An unsigned lien waiver of this payment is voided. This cannot be undone."
   },
   "waivers": {
     "outgoing": "Waivers we give",
