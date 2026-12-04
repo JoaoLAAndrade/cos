@@ -79,7 +79,7 @@ beforeAll(async () => {
     // the payment is a vendor's; the waivers below that point at it use that contact
     sub = vendor;
     billPayment = await insertInto("bill_payments", { organization_id: org, bill_id: bill, amount_cents: 1000, method: "check", paid_on: "2026-12-03" });
-    upload = await insertInto("files", { organization_id: org, job_id: job, storage_path: `${org}/${job}/paper.pdf`, mime_type: "application/pdf", size_bytes: 10 });
+    upload = await insertInto("files", { organization_id: org, job_id: job, storage_path: `${org}/${job}/paper.pdf`, mime_type: "application/pdf", size_bytes: 10, uploaded_by: accounting });
   });
 }, 60_000);
 

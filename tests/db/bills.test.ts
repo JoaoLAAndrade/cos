@@ -108,13 +108,15 @@ describe("payment block (spec R6)", () => {
     expect(await billRow(bill)).toMatchObject({ status: "approved", paid: 0 });
   });
 
-  it("bill payment blocked when COI expires before paid_on", async () => {
+  it("bill payment blocked once the COI has expired", async () => {
     await w9();
-    await coi("2026-12-10");
+    // yesterday, whatever the day: a payment dated back then is refused today
+    await coi("2020-01-01");
     const bill = await approved();
-    await expect(pay(bill, 500, "2026-12-11")).rejects.toThrow(/sub_not_payable/);
-    await pay(bill, 500, "2026-12-09");
-    await pay(bill, 500, "2026-12-10");
+    await expect(pay(bill, 500, "2019-12-31")).rejects.toThrow(/sub_not_payable/);
+    await coi("2999-12-31");
+    await pay(bill, 500, "2019-12-31");
+    await pay(bill, 500, "2026-12-03");
     expect(await billRow(bill)).toMatchObject({ status: "paid", paid: 1000 });
   });
 

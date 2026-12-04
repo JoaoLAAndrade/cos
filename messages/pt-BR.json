@@ -1043,6 +1043,7 @@
       "notIn": "Você não está no ponto.",
       "reasonRequired": "Escreva o motivo (pelo menos 3 letras).",
       "invalidTimes": "A saída precisa ser depois da entrada.",
+      "ownEntry": "Peça a um owner ou admin para corrigir o seu próprio ponto.",
       "futureTime": "O horário não pode ser no futuro.",
       "notFound": "Este registro não existe mais.",
       "generic": "Algo deu errado. Confira a internet e tente de novo."
@@ -1190,6 +1191,7 @@
       "reasonRequired": "Escreva o motivo.",
       "billChanged": "Esta conta mudou. Recarregue a página.",
       "notApproved": "Só conta aprovada pode ser paga.",
+      "futureDate": "A data do pagamento não pode ser no futuro.",
       "overBalance": "O pagamento passa do saldo.",
       "noW9": "Sem W-9 aceito: registre no contato antes de pagar.",
       "coiMissing": "Sem COI de responsabilidade geral aceito: registre no contato antes de pagar.",
@@ -1271,6 +1273,7 @@
       "nameRequired": "Informe o nome completo.",
       "signatureRequired": "Desenhe a assinatura.",
       "generic": "Algo deu errado. Tente de novo.",
+      "scanNotAllowed": "Envie o scan de novo: use um arquivo novo enviado por você, não o de uma bill ou recibo.",
       "fileRequired": "Escolha o arquivo.",
       "fileType": "Use um PDF ou uma foto.",
       "fileTooLarge": "O arquivo passa de 5 MB.",

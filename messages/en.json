@@ -1043,6 +1043,7 @@
       "notIn": "You are not on the clock.",
       "reasonRequired": "Write the reason (at least 3 letters).",
       "invalidTimes": "The clock out must be after the clock in.",
+      "ownEntry": "Ask an owner or admin to correct your own hours.",
       "futureTime": "A time cannot be in the future.",
       "notFound": "This entry no longer exists.",
       "generic": "Something went wrong. Check the connection and try again."
@@ -1190,6 +1191,7 @@
       "reasonRequired": "Write the reason.",
       "billChanged": "This bill has changed. Reload the page.",
       "notApproved": "Only an approved bill can be paid.",
+      "futureDate": "The payment date cannot be in the future.",
       "overBalance": "The payment is larger than the balance.",
       "noW9": "No accepted W-9: record it on the contact before paying.",
       "coiMissing": "No accepted general liability COI: record it on the contact before paying.",
@@ -1271,6 +1273,7 @@
       "nameRequired": "Enter the full name.",
       "signatureRequired": "Draw the signature.",
       "generic": "Something went wrong. Try again.",
+      "scanNotAllowed": "Send the scan again: use a new upload of your own, not a bill or receipt file.",
       "fileRequired": "Choose the file.",
       "fileType": "Use a PDF or a photo.",
       "fileTooLarge": "The file is larger than 5 MB.",

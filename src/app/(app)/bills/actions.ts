@@ -91,6 +91,7 @@ const DATABASE_ERRORS: Record<string, string> = {
   sub_not_payable: "notPayable",
   bill_not_approved: "notApproved",
   bill_over_balance: "overBalance",
+  payment_in_future: "futureDate",
 };
 
 export async function recordBillPayment(id: string, form: FormData): Promise<ActionResult> {
@@ -110,7 +111,9 @@ export async function recordBillPayment(id: string, form: FormData): Promise<Act
   const bill = found.data;
   const contact = found.data.contacts;
   // The friendly message; the database refuses the payment on its own (trigger).
-  const block = payBlockDetail(contact, await listComplianceDocs(orgId, role, contact.id), payment.paidOn);
+  // The papers must be good today, whatever past date was typed.
+  const today = todayIn("America/New_York", new Date());
+  const block = payBlockDetail(contact, await listComplianceDocs(orgId, role, contact.id), today);
   const verdict = validateBillPayment(
     { status: bill.status, amountCents: bill.amount_cents, paidCents: bill.paid_cents },
     payment.amountCents,
@@ -119,7 +122,7 @@ export async function recordBillPayment(id: string, form: FormData): Promise<Act
   if (verdict === "not_approved") return failed("notApproved");
   if (verdict === "over_balance") return failed("overBalance");
   if (block) {
-    const message = payBlockMessage(block, todayIn("America/New_York", new Date()), parseLocale(await getLocale()));
+    const message = payBlockMessage(block, today, parseLocale(await getLocale()));
     return failed(message.error, message.values);
   }
   const { data, error } = await supabase.from("bill_payments").insert({

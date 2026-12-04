@@ -2375,6 +2375,7 @@ export type Database = {
           revoked_at: string | null
           token_hash: string
           updated_at: string
+          upload_bytes: number
           upload_count: number
           upload_day: string | null
         }
@@ -2390,6 +2391,7 @@ export type Database = {
           revoked_at?: string | null
           token_hash: string
           updated_at?: string
+          upload_bytes?: number
           upload_count?: number
           upload_day?: string | null
         }
@@ -2404,6 +2406,7 @@ export type Database = {
           revoked_at?: string | null
           token_hash?: string
           updated_at?: string
+          upload_bytes?: number
           upload_count?: number
           upload_day?: string | null
         }
@@ -2553,6 +2556,7 @@ export type Database = {
         }
         Returns: Json
       }
+      delete_bill_payment: { Args: { p_id: string }; Returns: undefined }
       discard_receipt: {
         Args: { p_file: string; p_job: string; p_org: string }
         Returns: string
@@ -2601,7 +2605,10 @@ export type Database = {
         Args: { p_kind: string; p_org: string }
         Returns: string
       }
-      portal_upload_allowed: { Args: { p_link: string }; Returns: boolean }
+      portal_upload_allowed: {
+        Args: { p_bytes: number; p_link: string }
+        Returns: boolean
+      }
       resolve_portal_link: { Args: { p_token_hash: string }; Returns: Json }
       revoke_portal_link: { Args: { p_contact: string }; Returns: undefined }
       seed_organization_defaults: {

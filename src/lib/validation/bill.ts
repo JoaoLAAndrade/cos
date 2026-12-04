@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PAYMENT_METHODS } from "@/lib/invoicing/rules";
 import { parseUSD } from "@/lib/money";
+import { todayIn } from "@/lib/proposals/rules";
 import { COST_TYPES } from "./catalog";
 
 const blankToNull = <T extends z.ZodType>(schema: T) => z.union([z.literal("").transform(() => null), z.null(), schema]);
@@ -65,4 +66,9 @@ export const portalBillSchema = z.object({
 export const parsePortalBillForm = (form: FormData) =>
   parse(portalBillSchema, form, ["against", "vendorRef", "billDate"], { ...ERRORS, against: "againstRequired", vendorRef: "numberRequired" });
 
-export const parseBillPaymentForm = (form: FormData) => parse(billPaymentSchema, form, ["method", "paidOn", "reference"]);
+/** No payment is dated in the future (New York); the database refuses it too. */
+export function parseBillPaymentForm(form: FormData) {
+  const parsed = parse(billPaymentSchema, form, ["method", "paidOn", "reference"]);
+  if (parsed.ok && parsed.input.paidOn > todayIn("America/New_York", new Date())) return { ok: false as const, error: "futureDate" };
+  return parsed;
+}

@@ -78,6 +78,7 @@ export async function editEntry(id: string, input: EditEntryInput): Promise<Acti
   const newOut = typedOut ? instant(typedOut, entry.data.clock_out_at) : null;
   if (Math.max(Date.parse(newIn), newOut ? Date.parse(newOut) : 0) > Date.now()) return failed("futureTime");
   const { error } = await supabase.rpc("edit_time_entry", { p_id: id, p_in: newIn, p_out: newOut as string, p_reason: reason });
+  if (error?.message === "own_time_entry") return failed("ownEntry");
   if (error) return failed(error.code === "23514" ? "invalidTimes" : "generic");
   revalidate();
   return { ok: true };

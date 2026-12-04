@@ -88,7 +88,7 @@ async function issue(contact: string) {
   const [link] = await rows<{ id: string }>("select id from public.vendor_portal_links where token_hash = $1", [hashToken(token)]);
   return { token, linkId: link.id };
 }
-const allowed = (link: string) => asService(db, async () => (await rows<{ r: boolean }>("select public.portal_upload_allowed($1) as r", [link]))[0].r);
+const allowed = (link: string) => asService(db, async () => (await rows<{ r: boolean }>("select public.portal_upload_allowed($1, 1) as r", [link]))[0].r);
 
 const sentPo = (contact: string, onJob: string) =>
   asService(db, async () => {
@@ -171,9 +171,9 @@ describe("portal_upload_allowed", () => {
   it("is the server's alone, and a dead link gets nothing", async () => {
     const { linkId } = await issue(subA);
     for (const by of [owner, field]) {
-      await expect(asUser(db, by, () => db.query("select public.portal_upload_allowed($1)", [linkId]))).rejects.toThrow(DENIED);
+      await expect(asUser(db, by, () => db.query("select public.portal_upload_allowed($1, 1)", [linkId]))).rejects.toThrow(DENIED);
     }
-    await expect(asAnon(db, () => db.query("select public.portal_upload_allowed($1)", [linkId]))).rejects.toThrow(DENIED);
+    await expect(asAnon(db, () => db.query("select public.portal_upload_allowed($1, 1)", [linkId]))).rejects.toThrow(DENIED);
     await expect(asUser(db, owner, () => db.query("update public.vendor_portal_links set upload_count = 0"))).rejects.toThrow(DENIED);
     await issue(subA);
     expect(await allowed(linkId)).toBe(false);

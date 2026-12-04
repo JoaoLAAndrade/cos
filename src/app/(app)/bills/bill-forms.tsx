@@ -173,7 +173,7 @@ export function PaymentForm({ billId, balanceCents, today }: { billId: string; b
               </NativeSelect>
             </Field>
             <Field id={`${uid}paidOn`} label={t("paidOn")}>
-              <Input id={`${uid}paidOn`} name="paidOn" type="date" defaultValue={today} required />
+              <Input id={`${uid}paidOn`} name="paidOn" type="date" defaultValue={today} max={today} required />
             </Field>
             <Field id={`${uid}reference`} label={t("reference")}>
               <Input id={`${uid}reference`} name="reference" maxLength={100} />

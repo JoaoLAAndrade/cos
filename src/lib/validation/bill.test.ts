@@ -45,6 +45,7 @@ describe("parseBillPaymentForm", () => {
     [{ amount: "" }, "nonPositive"],
     [{ paidOn: "" }, "invalidDate"],
     [{ method: "gold" }, "invalidInput"],
+    [{ paidOn: "2999-01-01" }, "futureDate"],
   ])("refuses %o", (change, error) => {
     expect(parseBillPaymentForm(form({ ...payment, ...change }))).toEqual({ ok: false, error });
   });

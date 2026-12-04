@@ -217,7 +217,7 @@ export async function attachPaperWaiver(waiverId: string, form: FormData): Promi
   if (!file.data) return failed("fileRequired");
   const { data, error } = await supabase.from("lien_waivers").update({ status: "signed", upload_file_id: fileId })
     .eq("organization_id", orgId).eq("id", waiverId).eq("status", "requested").select("id");
-  if (error) return refuse("generic");
+  if (error) return refuse(error.message === "waiver_scan" ? "scanNotAllowed" : "generic");
   if (!data.length) return refuse("locked");
   revalidatePath("/bills", "layout");
   return done();

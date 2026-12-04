@@ -104,9 +104,13 @@ export async function seedOrgWithRoles(db: PGlite) {
     const approvedBillId = await bill();
     await db.query("update public.bills set status = 'approved' where id = $1", [approvedBillId]);
     const billPaymentId = await add("bill_payments", "bill_id, amount_cents, method, paid_on", "$2, 100, 'check', '2026-12-03'", [approvedBillId]);
-    // no payment link: it would hold the payments the matrix deletes
-    const outgoingWaiverId = await add("lien_waivers", "job_id, direction, form, amount_cents", "$2, 'outgoing', 'final', 100", [jobId]);
-    const incomingWaiverId = await add("lien_waivers", "job_id, direction, form, amount_cents, contact_id", "$2, 'incoming', 'final', 100, $3", [jobId, contactSubId]);
+    // the waivers hang on payments of their own: a waiver holds the payment the matrix deletes
+    const waivedPaymentId = await add("payments", "invoice_id, amount_cents, method", "$2, 100, 'check'", [sentInvoiceId]);
+    const waivedBillId = await bill();
+    await db.query("update public.bills set status = 'approved' where id = $1", [waivedBillId]);
+    const waivedBillPaymentId = await add("bill_payments", "bill_id, amount_cents, method, paid_on", "$2, 100, 'check', '2026-12-03'", [waivedBillId]);
+    const outgoingWaiverId = await add("lien_waivers", "job_id, direction, form, amount_cents, payment_id", "$2, 'outgoing', 'final', 100, $3", [jobId, waivedPaymentId]);
+    const incomingWaiverId = await add("lien_waivers", "job_id, direction, form, amount_cents, contact_id, bill_payment_id", "$2, 'incoming', 'final', 100, $3, $4", [jobId, contactVendorId, waivedBillPaymentId]);
     const portalLinkId = await add("vendor_portal_links", "contact_id, token_hash, expires_at", "$2, $3, now() + interval '30 days'", [contactSubId, HASH]);
     const file = async (name: string, dailyLogId: string | null) => {
       const path = `${orgId}/${jobId}/${name}.jpg`;
@@ -127,7 +131,7 @@ export async function seedOrgWithRoles(db: PGlite) {
 
     return {
       contactSubId, purchaseOrderId, purchaseOrderLineId, contactVendorId, billId, approvedBillId, billPaymentId,
-      outgoingWaiverId, incomingWaiverId, portalLinkId, logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
+      waivedPaymentId, waivedBillPaymentId, outgoingWaiverId, incomingWaiverId, portalLinkId, logId, taskId, timeEntryId, coiId, photo, receipt, spareReceipt, expenseId,
       contactId, spareContactId, jobId, spareJobId, costCodeId, spareCostCodeId, catalogItemId,
       estimateId, areaId, estimateLineId, proposalId, signatureId, budgetId, budgetLineId,
       changeOrderId, changeOrderLineId, draftInvoiceId, invoiceLineId, sentInvoiceId, paymentId,
@@ -316,7 +320,7 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     table: "lien_waivers",
     where: "direction = 'outgoing'",
     read: "waivers.outgoing.prepare",
-    insert: insert("waivers.outgoing.prepare", "lien_waivers", "job_id, direction, form, amount_cents", "$2, 'outgoing', 'final', 1", (s) => [s.jobId]),
+    insert: insert("waivers.outgoing.prepare", "lien_waivers", "job_id, direction, form, amount_cents, payment_id", "$2, 'outgoing', 'final', 1, $3", (s) => [s.jobId, s.waivedPaymentId]),
     update: update("waivers.outgoing.prepare", "lien_waivers", "contractor_name = 'Changed'", (s) => s.outgoingWaiverId),
     remove: remove("waivers.outgoing.prepare", "lien_waivers", (s) => s.outgoingWaiverId),
   },
@@ -324,7 +328,7 @@ export const FIELD_TABLES: Record<string, TableRule> = {
     table: "lien_waivers",
     where: "direction = 'incoming'",
     read: "waivers.incoming.read",
-    insert: insert("waivers.incoming.manage", "lien_waivers", "job_id, direction, form, amount_cents, contact_id", "$2, 'incoming', 'final', 1, $3", (s) => [s.jobId, s.contactSubId]),
+    insert: insert("waivers.incoming.manage", "lien_waivers", "job_id, direction, form, amount_cents, contact_id, bill_payment_id", "$2, 'incoming', 'final', 100, $3, $4", (s) => [s.jobId, s.contactVendorId, s.waivedBillPaymentId]),
     update: update("waivers.incoming.manage", "lien_waivers", "contractor_name = 'Changed'", (s) => s.incomingWaiverId),
     remove: remove("waivers.incoming.manage", "lien_waivers", (s) => s.incomingWaiverId),
   },

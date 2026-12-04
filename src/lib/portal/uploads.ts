@@ -31,7 +31,7 @@ async function readUpload(form: FormData): Promise<Upload | { error: string }> {
 /** Counts against the daily allowance of the link and stores under `folder`. */
 async function store(session: PortalSession, bucket: string, folder: string, upload: Upload): Promise<{ path: string } | { error: string }> {
   const admin = createAdminSupabase();
-  const allowed = await admin.rpc("portal_upload_allowed", { p_link: session.linkId });
+  const allowed = await admin.rpc("portal_upload_allowed", { p_link: session.linkId, p_bytes: upload.bytes.length });
   if (allowed.error) return { error: "generic" };
   if (!allowed.data) return { error: "uploadLimit" };
   const path = `${folder}/${randomUUID()}.${upload.extension}`;

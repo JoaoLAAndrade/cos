@@ -62,6 +62,18 @@ Roteiro de conferência para os sócios: `docs/FASE-1-CHECKLIST.md`.
 - Registro mais confiável do IP na assinatura.
 - Melhorias pequenas: editar despesa, apagar uma foto, apagar change order em rascunho.
 
+## Backlog da auditoria da Fase 2 (não corrigido ainda)
+
+Detalhes em `docs/reviews/2026-12-04-auditoria-fase-2.md`.
+
+- **BAIXO-3:** a imagem da assinatura feita no portal não conta no limite diário de envios; se der erro, o arquivo fica sobrando.
+- **BAIXO-5:** mudar um contato de sub para vendor tira o bloqueio de pagamento sem registrar quem mudou.
+- **BAIXO-6:** accounting vê a localização (GPS) do ponto. O GPS vem do celular: é só indicativo.
+- **BAIXO-7:** o PM consegue ler todas as colunas do COI, não só status e validade.
+- **BAIXO-8:** o código do link do portal aparece no endereço da página (logs e histórico do navegador).
+- Pagamento de bill errado: o banco já deixa owner/admin apagar, mas **ainda não existe botão na tela**.
+- Não há exceção para o owner lançar pagamento antigo de sub com COI vencido hoje.
+
 ## Checagem final (03/12/2026)
 
 - Testes: 363 automáticos e 30 de tela passaram; lint, tipos e build sem erro. Um teste de "adicionar membro" falhou uma vez e depois passou (instável, anotado no backlog).
