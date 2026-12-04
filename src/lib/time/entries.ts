@@ -56,12 +56,12 @@ export function mapsUrl(lat: number, lng: number): string {
 }
 
 // A leading quote keeps spreadsheets from running a name as a formula.
-function cell(text: string): string {
+export function csvCell(text: string): string {
   const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 export function toCsv(rows: CsvRow[]): string {
-  const lines = rows.map((r) => [cell(r.name), cell(r.job), r.hours.toFixed(2), String(r.days)].join(","));
+  const lines = rows.map((r) => [csvCell(r.name), csvCell(r.job), r.hours.toFixed(2), String(r.days)].join(","));
   return ["name,job,hours,days", ...lines].map((line) => `${line}\r\n`).join("");
 }

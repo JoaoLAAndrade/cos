@@ -1270,5 +1270,23 @@
       "fileTooLarge": "The file is larger than 5 MB.",
       "uploadFailed": "The file could not be uploaded."
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "nec": {
+      "title": "1099-NEC report",
+      "help": "Yearly totals paid to each subcontractor, for your accountant, who files with the IRS. Card payments are left out (the card processor reports them).",
+      "year": "Year",
+      "show": "Show",
+      "csv": "Download CSV",
+      "threshold": "1099-NEC threshold for {year}: {amount}. Confirm with your accountant.",
+      "none": "No subcontractor payments in this year.",
+      "total": "Total paid",
+      "needs": "Needs a 1099",
+      "below": "Below the threshold",
+      "missingW9": "No accepted W-9",
+      "corpExempt": "Corporation: generally exempt, confirm with your accountant",
+      "noAddress": "No address"
+    }
   }
 }

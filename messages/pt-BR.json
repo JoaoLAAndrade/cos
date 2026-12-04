@@ -1270,5 +1270,23 @@
       "fileTooLarge": "O arquivo passa de 5 MB.",
       "uploadFailed": "Não foi possível enviar o arquivo."
     }
+  },
+  "reports": {
+    "title": "Relatórios",
+    "nec": {
+      "title": "Relatório 1099-NEC",
+      "help": "Total pago no ano a cada sub, para o contador, que envia ao IRS. Pagamentos com cartão ficam de fora (a processadora do cartão informa).",
+      "year": "Ano",
+      "show": "Mostrar",
+      "csv": "Baixar CSV",
+      "threshold": "Limite do 1099-NEC em {year}: {amount}. Confirme com o contador.",
+      "none": "Nenhum pagamento a sub neste ano.",
+      "total": "Total pago",
+      "needs": "Precisa de 1099",
+      "below": "Abaixo do limite",
+      "missingW9": "Sem W-9 aceito",
+      "corpExempt": "Corporação: geralmente isenta, confirme com o contador",
+      "noAddress": "Sem endereço"
+    }
   }
 }

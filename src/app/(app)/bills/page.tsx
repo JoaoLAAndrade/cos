@@ -2,16 +2,18 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { cn } from "cn";
 import { requireCapability } from "@/lib/auth/active-org";
+import { can } from "@/lib/auth/permissions";
 import { BILL_FILTERS, billMatches, FILTER_STATUSES } from "@/lib/payables/rules";
 import { todayIn } from "@/lib/proposals/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { BillList, LIST_COLUMNS } from "./bill-list";
 
 export default async function BillsPage({ searchParams }: PageProps<"/bills">) {
-  const { orgId } = await requireCapability("bills.read");
+  const { orgId, role } = await requireCapability("bills.read");
   const asked = (await searchParams).filter;
   const filter = BILL_FILTERS.find((f) => f === asked) ?? "open";
   const t = await getTranslations("bills");
+  const tr = await getTranslations("reports");
   const supabase = await createServerSupabase();
   const today = todayIn("America/New_York", new Date());
 
@@ -26,6 +28,11 @@ export default async function BillsPage({ searchParams }: PageProps<"/bills">) {
   return (
     <main className="flex w-full max-w-2xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      {can(role, "report1099.read") && (
+        <Link href="/reports/1099" className="text-sm underline md:hidden">
+          {tr("title")}
+        </Link>
+      )}
       <nav aria-label={t("filter")} className="flex flex-wrap gap-1">
         {BILL_FILTERS.map((f) => (
           <Link
