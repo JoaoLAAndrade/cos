@@ -306,7 +306,8 @@
       "expenses": "Despesas",
       "costing": "Custos da obra",
       "logs": "Diário de obra",
-      "bills": "Contas"
+      "bills": "Contas",
+      "waivers": "Lien waivers"
     },
     "errors": {
       "nameRequired": "Informe o nome da obra.",
@@ -655,7 +656,8 @@
       "exceedsBalance": "O valor é maior que o saldo a pagar.",
       "invalidInput": "Confira os valores e tente de novo.",
       "notFound": "Este item não existe mais.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "paymentHasWaiver": "Este pagamento tem um lien waiver. Apague o rascunho antes; um waiver assinado mantém o pagamento."
     }
   },
   "expenses": {
@@ -1163,6 +1165,63 @@
       "notPayable": "Este sub não pode ser pago nessa data: confira o W-9 e o COI de responsabilidade geral.",
       "forbidden": "Você não tem permissão para isso.",
       "notFound": "Este item não existe mais.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
+  },
+  "waivers": {
+    "outgoing": "Waivers que entregamos",
+    "help": "Formulário oficial da Geórgia, sempre em inglês. Prepare a partir de um pagamento na fatura.",
+    "none": "Nenhum lien waiver ainda.",
+    "generate": "Gerar lien waiver",
+    "form": "Tipo de waiver",
+    "forms": {
+      "interim": "Pagamento parcial (interim)",
+      "final": "Pagamento final"
+    },
+    "statuses": {
+      "draft": "Rascunho",
+      "requested": "Pedido",
+      "signed": "Assinado",
+      "void": "Anulado"
+    },
+    "through": "até {date}",
+    "details": "Dados do waiver",
+    "fields": {
+      "through_date": "Cobre até a data",
+      "contractor_name": "Contratante (quem nos contratou)",
+      "owner_name": "Dono do imóvel",
+      "project_title": "Nome do projeto",
+      "work_description": "Trabalho fornecido",
+      "property_description": "Descrição do imóvel",
+      "city": "Cidade do imóvel",
+      "property_county": "Condado do imóvel",
+      "county": "Condado onde é assinado",
+      "signer_company": "Empresa que assina",
+      "signer_address": "Endereço da empresa"
+    },
+    "save": "Salvar rascunho",
+    "saved": "Salvo.",
+    "preview": "Ler o texto completo",
+    "signHelp": "Você assina pela empresa. Depois de assinado, o waiver não pode ser alterado nem apagado.",
+    "signerName": "Nome completo de quem assina",
+    "signature": "Assinatura",
+    "clear": "Limpar",
+    "sign": "Assinar waiver",
+    "ownerSigns": "Só owner ou admin pode assinar.",
+    "remove": "Apagar rascunho",
+    "signedBy": "Assinado por {name} em {date}",
+    "download": "Baixar PDF",
+    "errors": {
+      "forbidden": "Você não tem permissão para isso.",
+      "invalidInput": "Confira os valores e tente de novo.",
+      "invalidDate": "Informe uma data válida.",
+      "notFound": "Este item não existe mais.",
+      "notFullyPaid": "O waiver final só fica disponível depois que o contrato e os change orders estiverem 100% pagos.",
+      "missingFields": "Preencha todos os campos e salve antes de assinar.",
+      "changed": "O rascunho mudou. Recarregue a página e leia de novo.",
+      "locked": "Este waiver não pode mais ser alterado.",
+      "nameRequired": "Informe o nome completo.",
+      "signatureRequired": "Desenhe a assinatura.",
       "generic": "Algo deu errado. Tente de novo."
     }
   }

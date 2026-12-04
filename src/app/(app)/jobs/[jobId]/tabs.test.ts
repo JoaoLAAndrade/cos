@@ -13,7 +13,7 @@ describe("job tabs by role", () => {
   });
 
   it.each(["owner", "admin", "accounting"] as const)("%s sees every tab", (role) => {
-    expect(keys(role)).toEqual(["summary", "schedule", "estimate", "proposal", "budget", "changeOrders", "invoices", "purchaseOrders", "bills", "expenses", "costing", "logs"]);
+    expect(keys(role)).toEqual(["summary", "schedule", "estimate", "proposal", "budget", "changeOrders", "invoices", "waivers", "purchaseOrders", "bills", "expenses", "costing", "logs"]);
   });
 
   it("costing is full, cost only or nothing", () => {

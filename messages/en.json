@@ -306,7 +306,8 @@
       "expenses": "Expenses",
       "costing": "Job costing",
       "logs": "Daily logs",
-      "bills": "Bills"
+      "bills": "Bills",
+      "waivers": "Lien waivers"
     },
     "errors": {
       "nameRequired": "Enter the job name.",
@@ -655,7 +656,8 @@
       "exceedsBalance": "The amount is more than the balance due.",
       "invalidInput": "Check the values and try again.",
       "notFound": "This item no longer exists.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "paymentHasWaiver": "This payment has a lien waiver. Remove the draft first; a signed waiver keeps its payment."
     }
   },
   "expenses": {
@@ -1163,6 +1165,63 @@
       "notPayable": "This sub cannot be paid on that date: check the W-9 and the general liability COI.",
       "forbidden": "You do not have permission to do this.",
       "notFound": "This item no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "waivers": {
+    "outgoing": "Waivers we give",
+    "help": "Georgia statutory form, always in English. Prepare it from a payment on an invoice.",
+    "none": "No lien waivers yet.",
+    "generate": "Generate lien waiver",
+    "form": "Waiver type",
+    "forms": {
+      "interim": "Interim payment",
+      "final": "Final payment"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "requested": "Requested",
+      "signed": "Signed",
+      "void": "Void"
+    },
+    "through": "through {date}",
+    "details": "Waiver details",
+    "fields": {
+      "through_date": "Through date",
+      "contractor_name": "Contractor who hired us",
+      "owner_name": "Property owner",
+      "project_title": "Project name",
+      "work_description": "Work furnished",
+      "property_description": "Property description",
+      "city": "City of the property",
+      "property_county": "County of the property",
+      "county": "County where signed",
+      "signer_company": "Signing company",
+      "signer_address": "Company address"
+    },
+    "save": "Save draft",
+    "saved": "Saved.",
+    "preview": "Read the full text",
+    "signHelp": "You sign for the company. Once signed, the waiver cannot be changed or deleted.",
+    "signerName": "Full name of the signer",
+    "signature": "Signature",
+    "clear": "Clear",
+    "sign": "Sign waiver",
+    "ownerSigns": "Only an owner or admin can sign.",
+    "remove": "Delete draft",
+    "signedBy": "Signed by {name} on {date}",
+    "download": "Download PDF",
+    "errors": {
+      "forbidden": "You do not have permission for this.",
+      "invalidInput": "Check the values and try again.",
+      "invalidDate": "Enter a valid date.",
+      "notFound": "This item no longer exists.",
+      "notFullyPaid": "The final waiver is only available after the contract and change orders are paid in full.",
+      "missingFields": "Fill in every field and save before signing.",
+      "changed": "The draft changed. Reload the page and read it again.",
+      "locked": "This waiver can no longer be changed.",
+      "nameRequired": "Enter the full name.",
+      "signatureRequired": "Draw the signature.",
       "generic": "Something went wrong. Try again."
     }
   }

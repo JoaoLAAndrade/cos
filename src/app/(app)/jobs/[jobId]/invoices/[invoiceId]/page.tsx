@@ -10,6 +10,7 @@ import { todayIn } from "@/lib/proposals/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 import { getJob } from "../../get-job";
+import { GenerateWaiverForm } from "../../waivers/waiver-forms";
 import { DatesForm, DeletePaymentForm, SendInvoiceForm, VoidInvoiceForm } from "../invoice-forms";
 import { PaymentDialog } from "../payment-dialog";
 
@@ -41,6 +42,7 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
   const open = invoice.status !== "void";
   const writes = can(role, "invoices.write");
   const pays = can(role, "payments.write");
+  const waives = can(role, "waivers.outgoing.prepare");
   const totals = [
     ["subtotal", invoice.subtotal_cents],
     ["tax", invoice.tax_cents],
@@ -95,6 +97,7 @@ export default async function InvoicePage({ params }: PageProps<"/jobs/[jobId]/i
                   <span className="font-medium tabular-nums">{usd(payment.amount_cents)}</span>
                 </span>
                 {payment.reference && <span className="text-sm text-muted-foreground break-words">{payment.reference}</span>}
+                {waives && <GenerateWaiverForm paymentId={payment.id} />}
                 {pays && <DeletePaymentForm id={payment.id} />}
               </li>
             ))}

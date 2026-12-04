@@ -165,6 +165,7 @@ export async function deletePayment(paymentId: string): Promise<ActionResult> {
   if (!isUuid(paymentId)) return failed("invalidInput");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from("payments").delete().eq("organization_id", orgId).eq("id", paymentId).select("id");
-  if (error) return failed("generic");
+  // A lien waiver points at its payment: a draft is removed first; a signed one keeps the payment.
+  if (error) return failed(error.code === "23503" ? "paymentHasWaiver" : "generic");
   return data.length ? done() : failed("notFound");
 }
