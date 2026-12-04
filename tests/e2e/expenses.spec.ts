@@ -104,6 +104,25 @@ test("an expense with a receipt photo, closed to another company", async ({ page
   expect((await theirs.from("job_expenses").select("id")).data).toEqual([]);
   expect((await admin.storage.from("job-files").list(`${org}/${jobId}`)).data).toHaveLength(1);
 
+  // Editing keeps the receipt when no new file is chosen.
+  await item.getByRole("button", { name: e.edit, exact: true }).click();
+  const editing = item.getByRole("form", { name: e.edit });
+  await expect(editing.getByLabel(e.amount)).toHaveValue("184.37");
+  await expect(editing.getByLabel(e.vendor)).toHaveValue(vendor.data!.id);
+  await editing.getByLabel(e.amount).fill("190.00");
+  await editing.getByRole("button", { name: e.saveChanges }).click();
+  await expect(editing).toHaveCount(0);
+  await expect(page.getByTestId("expenses-total")).toHaveText("$190.00");
+  await expect(thumb).toBeVisible();
+
+  // A new receipt replaces the old one, file and record.
+  await item.getByRole("button", { name: e.edit, exact: true }).click();
+  await editing.getByRole("group", { name: e.receipt }).getByLabel(ptBR.common.photoPicker.choose).setInputFiles(await photo(page));
+  await editing.getByRole("button", { name: e.saveChanges }).click();
+  await expect(editing).toHaveCount(0);
+  await expect.poll(async () => (await admin.storage.from("job-files").list(`${org}/${jobId}`)).data?.map((o) => `${org}/${jobId}/${o.name}`)).not.toContain(file.storage_path);
+  expect((await admin.from("files").select("id").eq("organization_id", org)).data).toHaveLength(1);
+
   // Deleting the expense also removes the photo.
   await item.getByRole("button", { name: e.delete }).click();
   await expect(page.getByText(e.none)).toBeVisible();

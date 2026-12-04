@@ -696,7 +696,10 @@
       "forbidden": "Only an owner or admin can do this.",
       "notFound": "This item no longer exists.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "edit": "Edit expense",
+    "saveChanges": "Save changes",
+    "keepReceipt": "Leave empty to keep the current receipt."
   },
   "costing": {
     "title": "Job costing",

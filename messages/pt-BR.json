@@ -696,7 +696,10 @@
       "forbidden": "Só um dono ou administrador pode fazer isso.",
       "notFound": "Este item não existe mais.",
       "generic": "Algo deu errado. Tente de novo."
-    }
+    },
+    "edit": "Editar despesa",
+    "saveChanges": "Salvar alterações",
+    "keepReceipt": "Deixe vazio para manter o recibo atual."
   },
   "costing": {
     "title": "Custos da obra",

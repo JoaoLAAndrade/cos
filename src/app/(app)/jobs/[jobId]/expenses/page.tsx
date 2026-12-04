@@ -1,13 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireCapability } from "@/lib/auth/active-org";
 import { canManageCompany } from "@/lib/auth/members";
+import { can } from "@/lib/auth/permissions";
 import { getSignedUrl } from "@/lib/files/server";
 import { formatDate, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
 import { todayIn } from "@/lib/proposals/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getJob } from "../get-job";
-import { DeleteExpenseForm, ExpenseForm } from "./expense-form";
+import { DeleteExpenseForm, EditExpense, ExpenseForm } from "./expense-form";
 
 export default async function ExpensesPage({ params }: PageProps<"/jobs/[jobId]/expenses">) {
   const job = await getJob((await params).jobId);
@@ -41,15 +42,13 @@ export default async function ExpensesPage({ params }: PageProps<"/jobs/[jobId]/
   );
   const total = expenses.data.reduce((sum, expense) => sum + expense.amount_cents, 0);
 
+  const writes = can(role, "expenses.write");
+  const suppliers = vendors.data.filter(({ type }) => type === "vendor" || type === "sub");
+  const form = { orgId, jobId: job.id, today: todayIn(org.data.timezone, new Date()), costCodes: codes.data };
+
   return (
     <div className="flex flex-col gap-4">
-      <ExpenseForm
-        orgId={orgId}
-        jobId={job.id}
-        today={todayIn(org.data.timezone, new Date())}
-        vendors={vendors.data.filter(({ type }) => type === "vendor" || type === "sub")}
-        costCodes={codes.data}
-      />
+      {writes && <ExpenseForm {...form} vendors={suppliers} />}
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("none")}</p>
       ) : (
@@ -85,6 +84,22 @@ export default async function ExpensesPage({ params }: PageProps<"/jobs/[jobId]/
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
+                {writes && (
+                  <EditExpense
+                    {...form}
+                    // A contact that stopped being a vendor stays choosable on its own expense.
+                    vendors={vendor && !suppliers.includes(vendor) ? [...suppliers, vendor] : suppliers}
+                    expense={{
+                      id: expense.id,
+                      spentOn: expense.spent_on,
+                      amountCents: expense.amount_cents,
+                      description: expense.description,
+                      costType: expense.cost_type,
+                      costCodeId: expense.cost_code_id,
+                      vendorId: expense.vendor_id,
+                    }}
+                  />
+                )}
                 {canManageCompany(role) && <DeleteExpenseForm id={expense.id} />}
               </div>
             </li>

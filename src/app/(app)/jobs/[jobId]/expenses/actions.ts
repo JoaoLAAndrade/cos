@@ -42,6 +42,48 @@ export async function createExpense(jobId: string, input: ExpenseInput, receiptF
   return { ok: true };
 }
 
+/** `receiptFileId` null keeps the receipt; a new one replaces it. */
+export async function updateExpense(expenseId: string, input: ExpenseInput, receiptFileId: string | null): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "expenses.write");
+  if (denied) return denied;
+  const { orgId } = membership;
+  if (!isUuid(expenseId) || (receiptFileId !== null && !isUuid(receiptFileId))) return failed("invalidInput");
+  const supabase = await createServerSupabase();
+  const found = await supabase.from("job_expenses").select("job_id, receipt_file_id")
+    .eq("organization_id", orgId).eq("id", expenseId).maybeSingle();
+  if (found.error) return failed("generic");
+  if (!found.data) return failed("notFound");
+  const { job_id: jobId, receipt_file_id: oldReceipt } = found.data;
+  const refuse = async (error: string) => {
+    if (receiptFileId) await discardReceipt(supabase, orgId, jobId, receiptFileId);
+    return failed(error);
+  };
+  const parsed = expenseSchema.safeParse(input);
+  if (!parsed.success) return refuse("invalidInput");
+  const v = parsed.data;
+  const { data, error } = await supabase
+    .from("job_expenses")
+    .update({
+      spent_on: v.spentOn,
+      vendor_id: v.vendorId,
+      cost_type: v.costType,
+      cost_code_id: v.costCodeId,
+      description: v.description,
+      amount_cents: v.amountCents,
+      ...(receiptFileId && { receipt_file_id: receiptFileId }),
+    })
+    .eq("organization_id", orgId)
+    .eq("id", expenseId)
+    .select("id");
+  if (error) return refuse("generic");
+  if (!data.length) return refuse("notFound");
+  // Stays behind when row level security does not let this user remove another's file.
+  if (receiptFileId && oldReceipt) await removeJobFile(supabase, orgId, oldReceipt);
+  revalidatePath("/jobs", "layout");
+  return { ok: true };
+}
+
 export async function deleteExpense(expenseId: string): Promise<ActionResult> {
   const membership = await getMembership();
   const denied = assertCapability(membership, "expenses.write");
