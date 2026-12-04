@@ -4,8 +4,13 @@ import { documentMetadata, InvalidLink, Notice } from "@/components/public-docum
 import { formatDate, formatQty, formatUSD } from "@/lib/format";
 import { type AppLocale, LOCALES, parseLocale } from "@/lib/locale";
 import { documentTexts, fill } from "@/lib/pdf/layout";
+import { fillGaWaiver } from "@/lib/lien-waivers/fill";
+import { officeBlanks } from "@/lib/lien-waivers/incoming";
+import { waiverFieldsOf } from "@/lib/lien-waivers/outgoing";
+import type { Waiver } from "@/lib/lien-waivers/server";
 import { billOptions } from "@/lib/portal/rules";
 import { portalOrder, portalView, resolvePortal } from "@/lib/portal/server";
+import { portalWaiver } from "@/lib/portal/waivers";
 import { addressLines, todayIn } from "@/lib/proposals/rules";
 import { type PurchaseOrder, snapshotOf } from "@/lib/purchasing/server";
 import { loadLogo } from "@/lib/signing/server";
@@ -14,6 +19,7 @@ import ptBR from "../../../../messages/pt-BR.json";
 import { BillForm } from "./bill-form";
 import { PortalCoiForm, PortalW9Form } from "./compliance-form";
 import { PoAcceptForm } from "./po-accept-form";
+import { WaiverSignForm } from "./waiver-sign-form";
 
 export async function generateMetadata({ searchParams }: PageProps<"/v/[token]">): Promise<Metadata> {
   // noindex and no-referrer; the title says nothing about whose portal it is.
@@ -34,8 +40,10 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
   const view = await portalView(session.orgId, session.contactId);
   // An id that is not of this contact is simply not there.
   const order = typeof query.po === "string" ? await portalOrder(session, query.po) : null;
+  const waiver = typeof query.waiver === "string" ? await portalWaiver(session, query.waiver) : null;
   const logo = await loadLogo({ org: { name: view.org.name, address: null, phone: null, license: null, logoPath: view.org.logo_path } });
   const href = (po: string | null, lang: AppLocale) => `/v/${token}?lang=${lang}${po ? `&po=${po}` : ""}`;
+  const waiverHref = (id: string, lang: AppLocale) => `/v/${token}?lang=${lang}&waiver=${id}`;
   const usd = (cents: number) => formatUSD(cents, language);
   const date = (value: string) => formatDate(value, language);
   const when = (task: { start_on: string | null; due_on: string | null }) => {
@@ -57,7 +65,7 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
       <header className="flex flex-col gap-1 border-b-2 border-foreground pb-4">
         <nav className="flex gap-3 self-end text-sm">
           {LOCALES.map((l) => (
-            <Link key={l} href={href(order?.id ?? null, l)} lang={l} aria-current={l === language ? "true" : undefined} className={l === language ? "font-semibold" : "underline"}>
+            <Link key={l} href={waiver ? waiverHref(waiver.id, l) : href(order?.id ?? null, l)} lang={l} aria-current={l === language ? "true" : undefined} className={l === language ? "font-semibold" : "underline"}>
               {l === "en" ? "EN" : "PT"}
             </Link>
           ))}
@@ -72,7 +80,14 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
         <p className="text-sm">{fill(t.portal.hello, { name: view.contact.name })}</p>
       </header>
 
-      {order ? (
+      {waiver ? (
+        <>
+          <Link href={href(null, language)} className="w-fit text-sm underline">
+            {t.portal.back}
+          </Link>
+          <WaiverDetail waiver={waiver} token={token} language={language} />
+        </>
+      ) : order ? (
         <>
           <Link href={href(null, language)} className="w-fit text-sm underline">
             {t.portal.back}
@@ -81,6 +96,27 @@ export default async function PortalPage({ params, searchParams }: PageProps<"/v
         </>
       ) : (
         <>
+          {view.waivers.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h2 className="text-lg font-semibold">{t.portal.waiver.title}</h2>
+              <ul data-testid="portal-waivers" className="flex flex-col gap-2">
+                {view.waivers.map((w) => (
+                  <li key={w.id} className={card}>
+                    <div className="flex justify-between gap-3">
+                      <span className="font-medium">{t.portal.waiver.forms[w.form]}</span>
+                      <span className="font-medium tabular-nums">{usd(w.amount_cents)}</span>
+                    </div>
+                    <p className="text-sm">{w.jobs?.name}</p>
+                    {w.through_date && <p className="text-sm text-muted-foreground">{fill(t.portal.waiver.through, { date: date(w.through_date) })}</p>}
+                    <Link href={waiverHref(w.id, language)} className="w-fit font-medium underline">
+                      {t.portal.waiver.open}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{t.portal.orders}</h2>
             {view.orders.length === 0 && <p className="text-muted-foreground">{t.portal.noOrders}</p>}
@@ -206,6 +242,44 @@ function Order({ order, token, language }: { order: PurchaseOrder; token: string
         {order.status === "accepted" ? t.public.downloadSigned : t.public.downloadPdf}
       </a>
       {order.status === "sent" && <PoAcceptForm key={order.id} token={token} poId={order.id} language={language} pdfHref={pdfHref} />}
+    </section>
+  );
+}
+
+/** The statutory text is always in English; what surrounds it follows the visitor. */
+function WaiverDetail({ waiver, token, language }: { waiver: Waiver; token: string; language: AppLocale }) {
+  const t = documentTexts[language];
+  const texts = t.portal.waiver;
+  if (waiver.status === "signed") {
+    return (
+      <Notice title={texts.thanksTitle}>
+        <p className="text-sm">{texts.thanksHelp}</p>
+      </Notice>
+    );
+  }
+  const text = fillGaWaiver(waiver.form, waiverFieldsOf(waiver, "", ""));
+  return (
+    <section className="flex flex-col gap-4">
+      <div data-testid="portal-waiver-text" lang="en" className="flex flex-col gap-2 text-sm">
+        <h2 className="text-base font-bold">{text.title}</h2>
+        {text.paragraphs.map((paragraph, i) => (
+          <p key={i} className="whitespace-pre-line">{paragraph}</p>
+        ))}
+        <p className="font-semibold whitespace-pre-line">{text.notice}</p>
+      </div>
+      {officeBlanks(waiver).length > 0 ? (
+        <p className="font-medium">{texts.errors.incomplete}</p>
+      ) : (
+        <WaiverSignForm
+          key={waiver.id}
+          token={token}
+          waiverId={waiver.id}
+          version={waiver.updated_at}
+          signerAddress={waiver.signer_address ?? ""}
+          texts={texts}
+          padTexts={{ signature: t.public.signature, clear: t.public.clear, sending: t.public.sending }}
+        />
+      )}
     </section>
   );
 }

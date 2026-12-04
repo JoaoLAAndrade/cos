@@ -40,7 +40,7 @@ export async function portalOrder({ orgId, contactId }: PortalSession, poId: str
 /** What the home of the portal shows. Columns are named one by one: notes and reasons written by the office stay inside. */
 export async function portalView(orgId: string, contactId: string) {
   const admin = createAdminSupabase();
-  const [org, contact, orders, bills, tasks] = await Promise.all([
+  const [org, contact, orders, bills, tasks, waivers] = await Promise.all([
     admin.from("organizations").select("name, logo_path").eq("id", orgId).single(),
     admin.from("contacts").select("name").eq("organization_id", orgId).eq("id", contactId).single(),
     admin
@@ -62,10 +62,18 @@ export async function portalView(orgId: string, contactId: string) {
       .eq("organization_id", orgId)
       .eq("assignee_contact_id", contactId)
       .order("due_on", { ascending: true, nullsFirst: false }),
+    admin
+      .from("lien_waivers")
+      .select("id, form, amount_cents, through_date, jobs(name)")
+      .eq("organization_id", orgId)
+      .eq("contact_id", contactId)
+      .eq("direction", "incoming")
+      .eq("status", "requested")
+      .order("created_at", { ascending: false }),
   ]);
-  const error = org.error ?? contact.error ?? orders.error ?? bills.error ?? tasks.error;
+  const error = org.error ?? contact.error ?? orders.error ?? bills.error ?? tasks.error ?? waivers.error;
   if (error) throw new Error(`portal unavailable: ${error.message}`);
-  return { org: org.data!, contact: contact.data!, orders: orders.data!, bills: bills.data!, tasks: tasks.data! };
+  return { org: org.data!, contact: contact.data!, orders: orders.data!, bills: bills.data!, tasks: tasks.data!, waivers: waivers.data! };
 }
 
 const failed = (error: string): ActionResult => ({ ok: false, error });

@@ -15,6 +15,7 @@ import { todayIn } from "@/lib/proposals/rules";
 import { poTotals } from "@/lib/purchasing/rules";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
+import { RequestWaiverForm } from "../../jobs/[jobId]/waivers/waiver-forms";
 import { ApproveBillForm, PaymentForm, RejectBillForm, VoidBillForm } from "../bill-forms";
 
 export default async function BillPage({ params }: PageProps<"/bills/[billId]">) {
@@ -67,6 +68,13 @@ export default async function BillPage({ params }: PageProps<"/bills/[billId]">)
       if (!payable.data) blocked = { error: "notPayable" };
     }
   }
+  const waivers = contact.type === "sub" && can(role, "waivers.incoming.read")
+    ? await supabase.from("lien_waivers").select("bill_payment_id, form, status")
+        .eq("organization_id", orgId).in("bill_payment_id", payments.data.map((p) => p.id)).neq("status", "void")
+    : null;
+  if (waivers?.error) throw new Error(`waivers unavailable: ${waivers.error.message}`);
+  const waiverTexts = await getTranslations("waivers");
+  const waiverOf = (paymentId: string) => waivers?.data?.find((w) => w.bill_payment_id === paymentId);
   const fileUrl = bill.files ? await getSignedUrl(bill.files.storage_path) : null;
   const approves = can(role, "bills.approve");
   const facts = [
@@ -136,6 +144,20 @@ export default async function BillPage({ params }: PageProps<"/bills/[billId]">)
               <li key={p.id} className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm">
                 <span>{[formatDate(p.paid_on, locale), methods(p.method), p.reference].filter(Boolean).join(" · ")}</span>
                 <span className="font-medium tabular-nums">{usd(p.amount_cents)}</span>
+                {waivers && (
+                  <div data-testid="payment-waiver" className="w-full">
+                    {waiverOf(p.id) ? (
+                      <Link href={`/jobs/${bill.job_id}/waivers`} className="underline">
+                        {waiverTexts("onPayment", {
+                          form: waiverTexts(`forms.${waiverOf(p.id)!.form}`),
+                          status: waiverTexts(`statuses.${waiverOf(p.id)!.status}`),
+                        })}
+                      </Link>
+                    ) : (
+                      can(role, "waivers.incoming.manage") && <RequestWaiverForm billPaymentId={p.id} />
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

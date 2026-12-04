@@ -6,6 +6,7 @@ import { listComplianceDocs } from "@/app/(app)/contacts/[id]/compliance/data";
 import type { ActionResult } from "@/lib/action-result";
 import { assertCapability, getMembership } from "@/lib/auth/active-org";
 import { discardReceipt } from "@/lib/files/server";
+import { requestIncomingWaiver } from "@/lib/lien-waivers/server";
 import { parseLocale } from "@/lib/locale";
 import { payBlockMessage } from "@/lib/payables/message";
 import { type BillStatus, payBlockDetail, validateBillPayment } from "@/lib/payables/rules";
@@ -121,14 +122,36 @@ export async function recordBillPayment(id: string, form: FormData): Promise<Act
     const message = payBlockMessage(block, todayIn("America/New_York", new Date()), parseLocale(await getLocale()));
     return failed(message.error, message.values);
   }
-  const { error } = await supabase.from("bill_payments").insert({
+  const { data, error } = await supabase.from("bill_payments").insert({
     organization_id: orgId,
     bill_id: id,
     amount_cents: payment.amountCents,
     method: payment.method,
     paid_on: payment.paidOn,
     reference: payment.reference,
-  });
+  }).select("id").single();
   if (error) return failed(DATABASE_ERRORS[error.message] ?? "generic");
+  try {
+    await requestIncomingWaiver(supabase, orgId, data.id);
+  } catch (cause) {
+    // The money is recorded either way; the bill page offers to ask again.
+    console.error("lien waiver request", cause);
+  }
+  return done();
+}
+
+/** For a payment with no waiver: one made before waivers existed, or whose request failed. */
+export async function requestPaymentWaiver(billPaymentId: string): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "waivers.incoming.manage");
+  if (denied) return denied;
+  if (!isUuid(billPaymentId)) return failed("invalidInput");
+  try {
+    const result = await requestIncomingWaiver(await createServerSupabase(), membership.orgId, billPaymentId);
+    if (result === "notFound" || result === "notSub") return failed("notFound");
+  } catch (cause) {
+    console.error("lien waiver request", cause);
+    return failed("generic");
+  }
   return done();
 }

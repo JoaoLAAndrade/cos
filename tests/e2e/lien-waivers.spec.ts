@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { PDFParse } from "pdf-parse";
 import en from "../../messages/en.json";
 import { buildProposalSnapshot, canonicalHash } from "../../src/lib/documents/snapshot";
+import { buildPurchaseOrderSnapshot } from "../../src/lib/purchasing/snapshot";
 import type { Database, Json } from "../../src/lib/supabase/database.types";
 import { generateToken, hashToken } from "../../src/lib/tokens";
 import { addToOrg, createTestUser, createTestUserWithOrg, db, signIn, type TestUser } from "./helpers";
@@ -202,4 +204,127 @@ test("owner signs a waiver for a payment; final waits for the whole contract; ac
   await page.goto(`/jobs/${jobId}/waivers`);
   await draft.getByRole("button", { name: w.remove }).click();
   await expect(draft).toHaveCount(0);
+});
+
+/** A job with the property data on it, a payable sub with a sent order of $1,000.00 and its approved bill. */
+async function subJob() {
+  const owner = track(await createTestUserWithOrg());
+  const client = db();
+  const org = owner.orgId;
+  const customer = await insert(client.from("contacts").insert({ organization_id: org, type: "customer", name: "Ann Customer" }).select("id").single());
+  const job = await insert(
+    client.from("jobs").insert({ organization_id: org, customer_id: customer.id, name: "Lee floors", deposit_bp: 5000, address_line1: "22 Site Ave", city: "Marietta", property_county: "Cobb" }).select("id").single(),
+  );
+  async function sub(name: string, company: string) {
+    const contact = await insert(client.from("contacts").insert({ organization_id: org, type: "sub", name, company_name: company }).select("id").single());
+    const token = generateToken();
+    await insert(
+      client.from("vendor_portal_links").insert({ organization_id: org, contact_id: contact.id, token_hash: hashToken(token), expires_at: new Date(Date.now() + 86_400_000).toISOString() }).select("id").single(),
+    );
+    return { id: contact.id, url: `/v/${token}` };
+  }
+  const tile = await sub("Tina Tile", "Tile Pros LLC");
+  const other = await sub("Paul Paint", "Paint Crew LLC");
+  const paper = { organization_id: org, contact_id: tile.id, received_on: "2026-12-01", status: "accepted" as const };
+  await insert(
+    client.from("contact_compliance_documents").insert({ ...paper, kind: "w9", storage_path: `${org}/${tile.id}/${randomUUID()}.pdf`, legal_name: "Tile Pros LLC", tax_classification: "llc_s", tin_type: "ein", tin_last4: "4321" }).select("id").single(),
+  );
+  await insert(
+    client.from("contact_compliance_documents").insert({ ...paper, kind: "coi", storage_path: `${org}/${tile.id}/${randomUUID()}.pdf`, coverage: "general_liability", insurer: "Acme", policy_number: "GL-1", expires_on: "2099-01-01" }).select("id").single(),
+  );
+
+  const po = await client.from("purchase_orders").insert({ organization_id: org, job_id: job.id, contact_id: tile.id, kind: "work_order" } as Tables["purchase_orders"]["Insert"]).select("id, number").single();
+  expect(po.error).toBeNull();
+  const line = { description: "Set tile", qty: 1, unit: "each" as const, unitCostCents: 100_000, amountCents: 100_000 };
+  await insert(
+    client.from("purchase_order_lines").insert({ organization_id: org, purchase_order_id: po.data!.id, cost_type: "subcontractor", description: line.description, qty: 1, unit: "each", unit_cost_cents: 100_000, amount_cents: 100_000 }).select("id").single(),
+  );
+  const snapshot = buildPurchaseOrderSnapshot({
+    org: { name: "E2E Co", address: null, phone: null, license: null, logoPath: null },
+    vendor: { name: "Tina Tile", address: null, email: null, phone: null },
+    job: { name: "Lee floors", address: "22 Site Ave, Marietta, GA" },
+    number: po.data!.number, kind: "work_order", language: "en", issuedOn: "2026-12-03", scope: null, lines: [{ ...line, sortOrder: 0 }],
+  });
+  expect((await client.from("purchase_orders").update({ status: "sent", snapshot, document_hash: canonicalHash(snapshot), issued_on: "2026-12-03" }).eq("id", po.data!.id)).error).toBeNull();
+  const bill = await insert(client.from("bills").insert({ organization_id: org, job_id: job.id, contact_id: tile.id, purchase_order_id: po.data!.id, bill_date: "2026-12-01", amount_cents: 100_000 }).select("id").single());
+  expect((await client.from("bills").update({ status: "approved" }).eq("id", bill.id)).error).toBeNull();
+  return { ...owner, jobId: job.id, billId: bill.id, tile, other };
+}
+
+async function payBill(page: Page, amount: string) {
+  const form = page.getByRole("form", { name: en.bills.pay });
+  await form.getByLabel(en.bills.paymentAmount).fill(amount);
+  await form.getByRole("button", { name: en.bills.recordPayment }).click();
+  await expect(page.getByTestId("bill-payments")).toContainText(`$${amount}`);
+}
+
+test("paying a sub asks for a waiver; the sub signs on the phone, another comes on paper", async ({ page, browser }) => {
+  const { orgId, jobId, billId, tile, other } = await subJob();
+  const accountant = track(await createTestUser());
+  await addToOrg(accountant.id, orgId, "accounting");
+  await signIn(page, accountant.email, accountant.password);
+  await expect(page.getByRole("heading", { name: "E2E Co" })).toBeVisible();
+
+  // Part of the order: interim. The rest: final. Neither payment waits for a waiver.
+  await page.goto(`/bills/${billId}`);
+  await payBill(page, "400.00");
+  const payments = page.getByTestId("bill-payments").getByRole("listitem");
+  await expect(payments.filter({ hasText: "$400.00" }).getByTestId("payment-waiver")).toContainText(w.statuses.requested);
+  await payBill(page, "600.00");
+  await expect(page.getByTestId("bill-status")).toHaveText(en.bills.statuses.paid);
+  await expect(payments.filter({ hasText: "$600.00" }).getByTestId("payment-waiver")).toContainText(w.forms.final);
+
+  await page.goto(`/jobs/${jobId}/waivers`);
+  const cards = page.getByTestId("incoming-waiver");
+  await expect(cards).toHaveCount(2);
+  const interim = cards.filter({ hasText: "$400.00" });
+  await expect(interim).toContainText(w.forms.interim);
+  await expect(interim).toContainText("Tina Tile");
+  await expect(interim.getByTestId("waiver-status")).toHaveText(w.statuses.requested);
+  await fits(page);
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const vendor = await phone.newPage();
+  const texts = en.documents.portal.waiver;
+  await vendor.goto(tile.url);
+  const list = vendor.getByTestId("portal-waivers").getByRole("listitem");
+  await expect(list).toHaveCount(2);
+  await list.filter({ hasText: "$400.00" }).getByRole("link", { name: texts.open }).click();
+  const document = vendor.getByTestId("portal-waiver-text");
+  await expect(document).toContainText("E2E Co");
+  await expect(document).toContainText("NOTICE");
+  const waiverUrl = vendor.url();
+  // Another sub's link shows nothing of it.
+  await vendor.goto(`${other.url}?waiver=${new URL(waiverUrl).searchParams.get("waiver")}`);
+  await expect(vendor.getByRole("heading", { name: en.documents.portal.title })).toBeVisible();
+  await expect(vendor.getByTestId("portal-waiver-text")).toHaveCount(0);
+  expect(await vendor.content()).not.toMatch(/\$400\.00|Tile Pros/);
+
+  await vendor.goto(waiverUrl);
+  await vendor.getByLabel(texts.signerName).fill("Tina Tile");
+  await vendor.getByLabel(texts.signerAddress).fill("9 Grout Rd, Marietta, GA");
+  await draw(vendor);
+  await vendor.getByRole("checkbox").check();
+  await vendor.getByRole("button", { name: texts.sign }).click();
+  await expect(vendor.getByText(texts.thanksTitle)).toBeVisible();
+  await fits(vendor);
+  await vendor.goto(tile.url);
+  await expect(list).toHaveCount(1);
+  await phone.close();
+
+  await page.reload();
+  await expect(interim.getByTestId("waiver-status")).toHaveText(w.statuses.signed);
+  const pdf = await page.request.get((await interim.getByRole("link", { name: w.download }).getAttribute("href"))!);
+  expect(pdf.status()).toBe(200);
+  const text = await textOf(await pdf.body());
+  for (const expected of ["NOTICE", "$400.00", "E2E Co", "Tina Tile", "9 Grout Rd"]) expect(text).toContain(expected);
+
+  const final = cards.filter({ hasText: "$600.00" });
+  await final.getByText(w.paper.title, { exact: true }).click();
+  await final.locator('input[type="file"]').first().setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nscan") });
+  await final.getByRole("button", { name: w.paper.attach }).click();
+  await expect(final.getByTestId("waiver-status")).toHaveText(w.statuses.signed);
+  await expect(final.getByRole("link", { name: w.paper.view })).toBeVisible();
+  const stored = await db().from("lien_waivers").select("upload_file_id").eq("organization_id", orgId).eq("amount_cents", 60_000).single();
+  expect(stored.data!.upload_file_id).toBeTruthy();
 });

@@ -1,17 +1,20 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import SignatureCanvas from "react-signature-canvas";
 import { Field } from "@/components/form-fields";
+import { PhotoPicker } from "@/components/photo-picker";
 import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { UploadError, uploadJobFile } from "@/lib/files/upload";
 import { WAIVER_TEXT_FIELDS, type WaiverRow } from "@/lib/lien-waivers/outgoing";
 import { waiverMaxLength } from "@/lib/validation/waiver";
-import { deleteWaiverDraft, newOutgoingWaiver, saveWaiverDraft, signOutgoingWaiver } from "./actions";
+import { requestPaymentWaiver } from "../../../bills/actions";
+import { attachPaperWaiver, deleteWaiverDraft, newOutgoingWaiver, saveWaiverDraft, signOutgoingWaiver } from "./actions";
 
 const ERRORS = "waivers.errors";
 
@@ -38,7 +41,7 @@ export function GenerateWaiverForm({ paymentId }: { paymentId: string }) {
   );
 }
 
-export function WaiverDraftForm({ id, waiver }: { id: string; waiver: WaiverRow }) {
+export function WaiverDraftForm({ id, waiver, saveLabel }: { id: string; waiver: WaiverRow; saveLabel?: string }) {
   const t = useTranslations("waivers");
   const uid = useId();
   return (
@@ -59,7 +62,7 @@ export function WaiverDraftForm({ id, waiver }: { id: string; waiver: WaiverRow 
             );
           })}
           <Button type="submit" variant="outline" disabled={pending} className="h-10 self-start">
-            {t("save")}
+            {saveLabel ?? t("save")}
           </Button>
         </div>
       )}
@@ -121,5 +124,53 @@ export function DeleteWaiverForm({ id }: { id: string }) {
         </Button>
       )}
     </SettingsForm>
+  );
+}
+
+/** Under a payment to a sub that has no waiver yet. */
+export function RequestWaiverForm({ billPaymentId }: { billPaymentId: string }) {
+  const t = useTranslations("waivers");
+  return (
+    <SettingsForm action={() => requestPaymentWaiver(billPaymentId)} errors={ERRORS} className="flex flex-col items-start gap-1">
+      {(pending) => (
+        <Button type="submit" variant="outline" size="sm" disabled={pending}>
+          {t("request")}
+        </Button>
+      )}
+    </SettingsForm>
+  );
+}
+
+/** The sub signed on paper: the scan closes the request. */
+export function PaperWaiverForm({ id, orgId, jobId }: { id: string; orgId: string; jobId: string }) {
+  const t = useTranslations("waivers");
+  const [files, setFiles] = useState<File[]>([]);
+
+  async function submit() {
+    const [file] = files;
+    if (!file || file.size === 0) return { ok: false as const, error: "fileRequired" };
+    const form = new FormData();
+    try {
+      form.set("fileId", (await uploadJobFile({ orgId, jobId, file })).fileId);
+    } catch (error) {
+      return { ok: false as const, error: error instanceof UploadError ? error.message : "uploadFailed" };
+    }
+    return attachPaperWaiver(id, form);
+  }
+
+  return (
+    <details>
+      <summary className="w-fit cursor-pointer py-1 text-sm underline">{t("paper.title")}</summary>
+      <SettingsForm action={submit} errors={ERRORS} className="flex flex-col gap-3 pt-2">
+        {(pending) => (
+          <>
+            <PhotoPicker label={t("paper.file")} files={files} onChange={setFiles} accept="image/*,application/pdf" disabled={pending} />
+            <Button type="submit" disabled={pending} className="h-10 self-start">
+              {t("paper.attach")}
+            </Button>
+          </>
+        )}
+      </SettingsForm>
+    </details>
   );
 }

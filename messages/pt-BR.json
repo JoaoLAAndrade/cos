@@ -911,6 +911,33 @@
         "declinedTitle": "Você recusou este pedido.",
         "declinedHelp": "Fale conosco se tiver dúvidas.",
         "alreadyAccepted": "Este pedido já foi aceito."
+      },
+      "waiver": {
+        "title": "Lien waivers para assinar",
+        "open": "Ler e assinar",
+        "through": "Até {date}",
+        "forms": {
+          "interim": "Waiver de pagamento parcial",
+          "final": "Waiver do pagamento final"
+        },
+        "signTitle": "Assinar este waiver",
+        "signerName": "Seu nome completo",
+        "signerAddress": "Endereço da sua empresa",
+        "consent": "Concordo em assinar eletronicamente. Minha assinatura eletrônica vale como a manuscrita, e li este waiver inteiro, com o aviso (NOTICE).",
+        "sign": "Assinar waiver",
+        "thanksTitle": "Obrigado! O waiver está assinado.",
+        "thanksHelp": "Recebemos a sua assinatura.",
+        "errors": {
+          "nameRequired": "Digite seu nome completo.",
+          "addressRequired": "Digite o endereço da sua empresa.",
+          "signatureRequired": "Desenhe a assinatura no quadro.",
+          "consentRequired": "Marque a caixa para assinar eletronicamente.",
+          "changed": "Este waiver mudou. Recarregue a página e leia de novo.",
+          "incomplete": "A empresa ainda está completando este waiver. Volte mais tarde.",
+          "alreadySigned": "Este waiver já foi assinado.",
+          "invalidLink": "Este link não vale mais. Fale com a empresa.",
+          "generic": "Algo deu errado. Tente de novo."
+        }
       }
     }
   },
@@ -1211,6 +1238,21 @@
     "remove": "Apagar rascunho",
     "signedBy": "Assinado por {name} em {date}",
     "download": "Baixar PDF",
+    "incoming": "Waivers dos subs",
+    "incomingHelp": "Pedido automaticamente quando um sub é pago. Nunca segura o pagamento.",
+    "noneIncoming": "Nenhum waiver pedido a subs ainda.",
+    "request": "Pedir lien waiver",
+    "onPayment": "Lien waiver: {form} · {status}",
+    "incomplete": "Complete os dados que faltam: o sub ainda não pode assinar.",
+    "editDetails": "Editar dados",
+    "saveRequest": "Salvar dados",
+    "paper": {
+      "title": "Assinado no papel? Anexe a cópia",
+      "file": "Waiver escaneado (PDF ou foto)",
+      "attach": "Anexar e marcar como assinado",
+      "view": "Ver cópia"
+    },
+    "signedPaper": "Assinado no papel, anexado em {date}",
     "errors": {
       "forbidden": "Você não tem permissão para isso.",
       "invalidInput": "Confira os valores e tente de novo.",
@@ -1222,7 +1264,11 @@
       "locked": "Este waiver não pode mais ser alterado.",
       "nameRequired": "Informe o nome completo.",
       "signatureRequired": "Desenhe a assinatura.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "fileRequired": "Escolha o arquivo.",
+      "fileType": "Use um PDF ou uma foto.",
+      "fileTooLarge": "O arquivo passa de 5 MB.",
+      "uploadFailed": "Não foi possível enviar o arquivo."
     }
   }
 }

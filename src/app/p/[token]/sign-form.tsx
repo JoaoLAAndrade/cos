@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
+import { type FormEvent, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,18 +19,8 @@ type Props = {
   decline: (input: { signerName: string; reason: string }) => Promise<ActionResult>;
 };
 
-/** Texts arrive as props: a client document speaks its own language, not the visitor's cookie. */
-export function SignForm({ pdfHref, texts, accept: sendAccept, decline: sendDecline }: Props) {
-  const pad = useRef<SignatureCanvas>(null);
-  const [name, setName] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [reason, setReason] = useState("");
-  const [declineName, setDeclineName] = useState("");
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<"" | "accepted" | "declined">("");
-  const [pending, startTransition] = useTransition();
-
-  // The drawing area is measured in pixels; turning the phone changes its width.
+/** The drawing area is measured in pixels; turning the phone changes its width. */
+export function useResizingPad(pad: RefObject<SignatureCanvas | null>) {
   useEffect(() => {
     let width = pad.current?.getCanvas().offsetWidth;
     function resize() {
@@ -45,7 +35,21 @@ export function SignForm({ pdfHref, texts, accept: sendAccept, decline: sendDecl
     }
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, []);
+  }, [pad]);
+}
+
+/** Texts arrive as props: a client document speaks its own language, not the visitor's cookie. */
+export function SignForm({ pdfHref, texts, accept: sendAccept, decline: sendDecline }: Props) {
+  const pad = useRef<SignatureCanvas>(null);
+  const [name, setName] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [reason, setReason] = useState("");
+  const [declineName, setDeclineName] = useState("");
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<"" | "accepted" | "declined">("");
+  const [pending, startTransition] = useTransition();
+
+  useResizingPad(pad);
 
   const message = (key: string) => texts.errors[key as keyof Texts["errors"]] ?? texts.errors.generic;
 

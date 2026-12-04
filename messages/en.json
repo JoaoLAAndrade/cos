@@ -911,6 +911,33 @@
         "declinedTitle": "You declined this order.",
         "declinedHelp": "Contact us if you have questions.",
         "alreadyAccepted": "This order has already been accepted."
+      },
+      "waiver": {
+        "title": "Lien waivers to sign",
+        "open": "Read and sign",
+        "through": "Through {date}",
+        "forms": {
+          "interim": "Waiver for an interim payment",
+          "final": "Waiver for the final payment"
+        },
+        "signTitle": "Sign this waiver",
+        "signerName": "Your full name",
+        "signerAddress": "Your company address",
+        "consent": "I agree to sign electronically. My electronic signature is as valid as a handwritten one, and I have read this whole waiver and its notice.",
+        "sign": "Sign waiver",
+        "thanksTitle": "Thank you! The waiver is signed.",
+        "thanksHelp": "We received your signature.",
+        "errors": {
+          "nameRequired": "Enter your full name.",
+          "addressRequired": "Enter your company address.",
+          "signatureRequired": "Draw your signature in the box.",
+          "consentRequired": "Check the box to agree to sign electronically.",
+          "changed": "This waiver changed. Reload the page and read it again.",
+          "incomplete": "The company is still completing this waiver. Please come back later.",
+          "alreadySigned": "This waiver has already been signed.",
+          "invalidLink": "This link is no longer valid. Please contact the company.",
+          "generic": "Something went wrong. Please try again."
+        }
       }
     }
   },
@@ -1211,6 +1238,21 @@
     "remove": "Delete draft",
     "signedBy": "Signed by {name} on {date}",
     "download": "Download PDF",
+    "incoming": "Waivers from subs",
+    "incomingHelp": "Asked automatically when a sub is paid. It never holds the payment.",
+    "noneIncoming": "No waivers asked from subs yet.",
+    "request": "Request lien waiver",
+    "onPayment": "Lien waiver: {form} · {status}",
+    "incomplete": "Fill in the missing details: the sub cannot sign yet.",
+    "editDetails": "Edit details",
+    "saveRequest": "Save details",
+    "paper": {
+      "title": "Signed on paper? Attach the scan",
+      "file": "Scanned waiver (PDF or photo)",
+      "attach": "Attach and mark signed",
+      "view": "View scan"
+    },
+    "signedPaper": "Signed on paper, attached on {date}",
     "errors": {
       "forbidden": "You do not have permission for this.",
       "invalidInput": "Check the values and try again.",
@@ -1222,7 +1264,11 @@
       "locked": "This waiver can no longer be changed.",
       "nameRequired": "Enter the full name.",
       "signatureRequired": "Draw the signature.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "fileRequired": "Choose the file.",
+      "fileType": "Use a PDF or a photo.",
+      "fileTooLarge": "The file is larger than 5 MB.",
+      "uploadFailed": "The file could not be uploaded."
     }
   }
 }

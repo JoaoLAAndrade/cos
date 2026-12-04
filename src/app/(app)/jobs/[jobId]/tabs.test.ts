@@ -8,8 +8,8 @@ describe("job tabs by role", () => {
     expect(keys("field")).toEqual(["summary", "schedule", "logs"]);
   });
 
-  it("pm sees no estimate, proposal, change orders or invoices", () => {
-    expect(keys("pm")).toEqual(["summary", "schedule", "budget", "purchaseOrders", "bills", "expenses", "costing", "logs"]);
+  it("pm sees no estimate, proposal, change orders or invoices, and reads sub waivers", () => {
+    expect(keys("pm")).toEqual(["summary", "schedule", "budget", "waivers", "purchaseOrders", "bills", "expenses", "costing", "logs"]);
   });
 
   it.each(["owner", "admin", "accounting"] as const)("%s sees every tab", (role) => {
