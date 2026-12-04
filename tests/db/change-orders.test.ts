@@ -292,6 +292,20 @@ describe("change orders", () => {
     });
   });
 
+  it("users delete a change order only while it is a draft", async () => {
+    const remove = async (id: string) => (await db.query("delete from public.change_orders where id = $1", [id])).affectedRows ?? 0;
+    const open = await sent();
+    const revoked = await draft();
+    await asService(db, () => db.query("update public.change_orders set status = 'revoked' where id = $1", [revoked.order]));
+    for (const { order } of [open, revoked]) {
+      expect(await asUser(db, alice, () => remove(order))).toBe(0);
+      expect(await rows("select id from public.change_orders where id = $1", [order])).toHaveLength(1);
+    }
+    const mine = await draft();
+    expect(await asUser(db, bob, () => remove(mine.order))).toBe(0);
+    expect(await asUser(db, alice, () => remove(mine.order))).toBe(1);
+  });
+
   it("users cannot send, decide or number a change order", async () => {
     const d = await draft();
     await asUser(db, alice, async () => {

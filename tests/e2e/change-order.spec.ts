@@ -152,6 +152,7 @@ test("budget by cost code, a change order signed by the client, and the revised 
 
   const url = await send(page, o.send);
   await expect(page.getByText(o.statuses.open)).toBeVisible();
+  await expect(page.getByRole("button", { name: o.delete, exact: true })).toHaveCount(0);
   // Sent: nothing can change any more.
   await expect(page.getByRole("button", { name: e.addItem })).toHaveCount(0);
   const orderUrl = page.url();
@@ -237,6 +238,24 @@ test("a new link replaces the old one, a revoked link dies, and a field user can
   await sign(client, "Ann Customer");
   await expect(client.getByRole("alert").filter({ hasText: errors.invalidLink })).toBeVisible();
   expect((await db().from("budget_lines").select("id").eq("organization_id", owner.orgId).not("change_order_id", "is", null)).data).toEqual([]);
+});
+
+test("a draft change order is deleted after being asked", async ({ page }) => {
+  const owner = await enter(page);
+  await createOrder(page, owner.jobId);
+  await addClosetLine(page);
+  const number = (await db().from("change_orders").select("number").eq("job_id", owner.jobId).single()).data!.number;
+  const ask = page.getByRole("alertdialog", { name: o.deleteTitle.replace("{number}", number) });
+  await page.getByRole("button", { name: o.delete, exact: true }).click();
+  await ask.getByRole("button", { name: ptBR.common.cancel }).click();
+  await expect(ask).toHaveCount(0);
+  await page.getByRole("button", { name: o.delete, exact: true }).click();
+  await fits(page);
+  await ask.getByRole("button", { name: ptBR.common.confirmDelete }).click();
+  await expect(page).toHaveURL(/\/change-orders$/);
+  await expect(page.getByText(o.none)).toBeVisible();
+  expect((await db().from("change_orders").select("id").eq("organization_id", owner.orgId)).data).toEqual([]);
+  expect((await db().from("change_order_lines").select("id").eq("organization_id", owner.orgId)).data).toEqual([]);
 });
 
 test("a job that is not sold has no budget and cannot get a change order", async ({ page }) => {

@@ -585,7 +585,10 @@
       "invalidInput": "Check the values and try again.",
       "notFound": "This item no longer exists.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "delete": "Delete draft",
+    "deleteTitle": "Delete {number}?",
+    "deleteText": "The draft and its items are removed. This cannot be undone."
   },
   "invoices": {
     "title": "Invoices",

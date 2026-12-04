@@ -201,6 +201,27 @@ export async function deleteCoLine(coId: string, lineId: string): Promise<Action
   return error ? failed("generic") : done();
 }
 
+/** Only a draft: row level security refuses anything already sent, whatever the caller asks. */
+export async function deleteChangeOrder(coId: string): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "sales.write");
+  if (denied) return denied;
+  const { orgId } = membership;
+  if (!isUuid(coId)) return failed("invalidInput");
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("change_orders")
+    .delete()
+    .eq("organization_id", orgId)
+    .eq("id", coId)
+    .eq("status", "draft")
+    .select("job_id");
+  if (error) return failed("generic");
+  if (!data.length) return failed("coLocked");
+  revalidatePath("/jobs", "layout");
+  redirect(`/jobs/${data[0].job_id}/change-orders`);
+}
+
 /**
  * Freezes a draft and makes its public link. For a change order already sent, only
  * the link is replaced: what the client sees stays the same. The address is

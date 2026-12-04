@@ -12,7 +12,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation/crm";
 import { TotalsPanel } from "../../estimate/totals-panel";
 import { getJob } from "../../get-job";
-import { OrderForm, RevokeOrderForm, SendForm } from "../order-forms";
+import { DeleteOrderButton, OrderForm, RevokeOrderForm, SendForm } from "../order-forms";
 import { CoLines } from "./co-lines";
 
 export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobId]/change-orders/[coId]">) {
@@ -89,6 +89,7 @@ export default async function ChangeOrderPage({ params }: PageProps<"/jobs/[jobI
           </Button>
         )}
         {manages && (state === "open" || state === "expired") && <RevokeOrderForm id={order.id} />}
+        {manages && isDraft && <DeleteOrderButton id={order.id} number={order.number} />}
       </div>
       {isDraft && <TotalsPanel lines={lines.data} taxBp={org.data.sales_tax_enabled ? org.data.sales_tax_bp : null} title={t("totals")} />}
     </div>

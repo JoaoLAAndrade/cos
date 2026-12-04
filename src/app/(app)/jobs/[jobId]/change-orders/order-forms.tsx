@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Field } from "@/components/form-fields";
 import { SettingsForm } from "@/components/settings-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { createChangeOrder, revokeChangeOrder, saveChangeOrder, sendChangeOrder } from "./actions";
+import { createChangeOrder, deleteChangeOrder, revokeChangeOrder, saveChangeOrder, sendChangeOrder } from "./actions";
 
 type Order = { id: string; title: string; description: string | null };
 
@@ -104,5 +105,18 @@ export function RevokeOrderForm({ id }: { id: string }) {
         </>
       )}
     </SettingsForm>
+  );
+}
+
+export function DeleteOrderButton({ id, number }: { id: string; number: string }) {
+  const t = useTranslations("changeOrders");
+  return (
+    <ConfirmDelete
+      label={t("delete")}
+      title={t("deleteTitle", { number })}
+      description={t("deleteText")}
+      action={() => deleteChangeOrder(id)}
+      errors="changeOrders.errors"
+    />
   );
 }

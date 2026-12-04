@@ -585,7 +585,10 @@
       "invalidInput": "Confira os valores e tente de novo.",
       "notFound": "Este item não existe mais.",
       "generic": "Algo deu errado. Tente de novo."
-    }
+    },
+    "delete": "Apagar rascunho",
+    "deleteTitle": "Apagar {number}?",
+    "deleteText": "O rascunho e os itens dele são removidos. Não dá para desfazer."
   },
   "invoices": {
     "title": "Faturas",
