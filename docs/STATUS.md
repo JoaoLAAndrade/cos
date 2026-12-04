@@ -97,10 +97,9 @@ Detalhes em `docs/reviews/2026-12-04-auditoria-fase-2.md`.
 - **BAIXO-6:** accounting vê a localização (GPS) do ponto. O GPS vem do celular: é só indicativo.
 - **BAIXO-7:** o PM consegue ler todas as colunas do COI, não só status e validade.
 - **BAIXO-8:** o código do link do portal aparece no endereço da página (logs e histórico do navegador).
-- Pagamento de bill errado: o banco já deixa owner/admin apagar, mas **ainda não existe botão na tela**.
 - Não há exceção para o owner lançar pagamento antigo de sub com COI vencido hoje.
 - Pagamento de **cliente** com lien waiver assinado não pode ser apagado (o rascunho precisa ser removido antes).
-- Da Fase 1: editar despesa, apagar uma foto, apagar change order em rascunho.
+- Trocar o recibo de uma despesa enviado por outra pessoa (sem ser owner/admin): o recibo antigo fica sobrando no armazenamento.
 
 ## Checagem final da Fase 2 (03/12/2026)
 
