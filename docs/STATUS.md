@@ -80,9 +80,9 @@ Roteiros de conferência para os sócios: `docs/FASE-1-CHECKLIST.md` e `docs/FAS
 ## Pendências ANTES de usar com clientes reais
 
 - [ ] **Preços do catálogo:** trocar todos os itens "EDIT ·" pelos preços reais (D11).
-- [ ] **Texto de consentimento da assinatura e termos da proposta:** revisão por advogado.
+- [x] **Texto de consentimento da assinatura e termos da proposta:** revisado pelo Joao (02/12).
 - [ ] **Hospedagem (D12):** o Vercel grátis proíbe uso comercial. Decidir: Vercel Pro (pago, só com sua autorização) ou outra opção.
-- [ ] **Trocar a secret key do Supabase:** criar uma nova no painel, atualizar na Vercel e no arquivo `.env.local`, fazer Redeploy e apagar a antiga. Nunca mande a chave no chat.
+- [x] **Trocar a secret key do Supabase:** feito pelo Joao em 02/12 (nova chave conferida). Nunca mande a chave no chat.
 - [ ] **Desligar cadastro aberto:** no painel do Supabase, Authentication → Sign In / Providers → desligar "Allow new users to sign up". Fazer no cos-dev e no cos-prod.
 - [ ] **Criar/usar o cos-prod:** o projeto existe, mas está sem as tabelas. Falta aplicar as migrations, criar o usuário e a empresa, apontar a hospedagem para ele e rodar de novo a checagem de segurança. Crie sua conta e a empresa antes de desligar o cadastro, ou crie o usuário pelo painel.
 - [ ] **Advogado da Geórgia:** conferir o texto dos lien waivers contra a lei oficial (spec §8) e confirmar a assinatura eletrônica sem testemunha.
