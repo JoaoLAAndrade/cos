@@ -6,9 +6,14 @@ import { requireCapability } from "@/lib/auth/active-org";
 import { can } from "@/lib/auth/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-export default async function JobsPage() {
+// A home shortcut that needs a job sends `?next=`: the list then opens that screen.
+const NEXT = ["estimate", "invoices", "expenses", "logs"] as const;
+
+export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   const { orgId, role } = await requireCapability("jobs.read");
   const t = await getTranslations("jobs");
+  const wanted = (await searchParams).next;
+  const next = NEXT.find((screen) => screen === wanted);
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("jobs")
@@ -20,6 +25,7 @@ export default async function JobsPage() {
   return (
     <main className="flex w-full max-w-4xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      {next && <p className="rounded-lg bg-brand-muted p-3 font-medium">{t(`pick.${next}`)}</p>}
       {can(role, "jobs.write") && (
         <Link href="/jobs/new" className={buttonVariants({ className: "self-start" })}>
           {t("new")}
@@ -32,8 +38,8 @@ export default async function JobsPage() {
           {data.map((job) => (
             <li key={job.id}>
               <Link
-                href={`/jobs/${job.id}`}
-                className="flex flex-col gap-1 rounded-lg border p-3 hover:bg-muted md:flex-row md:items-center md:gap-4"
+                href={next ? `/jobs/${job.id}/${next}` : `/jobs/${job.id}`}
+                className="flex flex-col gap-1 rounded-lg border bg-card p-3 hover:bg-muted md:flex-row md:items-center md:gap-4"
               >
                 <span className="min-w-0 flex-1 font-medium break-words">{job.name}</span>
                 <span className="min-w-0 flex-1 text-sm break-words text-muted-foreground">

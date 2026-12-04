@@ -25,7 +25,7 @@ const fits = async (page: Page) =>
 test("the app uses a sans-serif font", async ({ page }) => {
   await page.goto("/login");
   const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(family).toMatch(/Geist.*sans-serif/);
+  expect(family).toMatch(/Inter.*sans-serif/);
 });
 
 test("create a customer, then a job linked to it, and change its status", async ({ page }) => {

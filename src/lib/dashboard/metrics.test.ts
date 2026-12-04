@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { APP_ROLES } from "../auth/members";
 import { todayIn } from "../proposals/rules";
-import { collectedLast30, complianceItems, dashboardBlocks, isActiveJob, jobReports, payables, receivables, soldInPeriod, todayAndWeek } from "./metrics";
+import {
+  billsDueSoon, collectedByMonth, collectedLast30, complianceItems, dashboardBlocks, dayPart, homeShortcuts, isActiveJob, jobReports, payables, receivables,
+  soldInPeriod, spentProgress, todayAndWeek,
+} from "./metrics";
 
 const invoice = (status: string, totalCents: number, paidCents: number, dueOn: string | null) => ({ status, totalCents, paidCents, dueOn });
 const bill = (status: "submitted" | "approved" | "rejected" | "partially_paid" | "paid" | "void", amountCents: number, paidCents: number, dueOn: string | null) => ({
@@ -158,6 +161,75 @@ describe("dashboardBlocks", () => {
       pm: ["alerts", "cost"],
       field: ["field"],
       accounting: ["alerts", "money"],
+    });
+  });
+});
+
+describe("collectedByMonth", () => {
+  it("gives the last six months, oldest first, across the year turn", () => {
+    const payments = [
+      { paidOn: "2026-02-10", amountCents: 100 },
+      { paidOn: "2026-02-28", amountCents: 50 },
+      { paidOn: "2025-12-31", amountCents: 7 },
+      { paidOn: "2025-09-30", amountCents: 999 },
+      { paidOn: "2026-03-05", amountCents: 999 },
+    ];
+    expect(collectedByMonth(payments, "2026-02-28")).toEqual([
+      { month: "2025-09", cents: 999 },
+      { month: "2025-10", cents: 0 },
+      { month: "2025-11", cents: 0 },
+      { month: "2025-12", cents: 7 },
+      { month: "2026-01", cents: 0 },
+      { month: "2026-02", cents: 150 },
+    ]);
+  });
+
+  it("leaves out money dated after today", () => {
+    expect(collectedByMonth([{ paidOn: "2026-12-04", amountCents: 5 }], "2026-12-03").at(-1)).toEqual({ month: "2026-12", cents: 0 });
+  });
+});
+
+describe("billsDueSoon", () => {
+  it("lists approved bills with a balance that are late or due within 7 days", () => {
+    const bills = [
+      { id: "late", ...bill("approved", 100, 0, "2026-11-01") },
+      { id: "soon", ...bill("partially_paid", 100, 40, "2026-12-10") },
+      { id: "far", ...bill("approved", 100, 0, "2026-12-11") },
+      { id: "waiting", ...bill("submitted", 100, 0, "2026-12-03") },
+      { id: "paid", ...bill("paid", 100, 100, "2026-12-03") },
+    ];
+    expect(billsDueSoon(bills, "2026-12-03").map((b) => [b.id, b.balanceCents, b.late])).toEqual([["late", 100, true], ["soon", 60, false]]);
+  });
+});
+
+describe("dayPart", () => {
+  it("follows the clock of the company, not UTC", () => {
+    const at = (iso: string) => dayPart(new Date(iso), "America/New_York");
+    expect(at("2026-12-03T13:00:00Z")).toBe("morning");
+    expect(at("2026-12-03T17:00:00Z")).toBe("afternoon");
+    expect(at("2026-12-03T23:00:00Z")).toBe("evening");
+    expect(at("2026-12-03T05:00:00Z")).toBe("morning");
+  });
+});
+
+describe("spentProgress", () => {
+  it("caps the bar at 100 and says when the plan was passed", () => {
+    expect(spentProgress(600, 150)).toEqual({ percent: 25, over: false });
+    expect(spentProgress(100, 250)).toEqual({ percent: 100, over: true });
+    expect(spentProgress(0, 0)).toEqual({ percent: 0, over: false });
+    expect(spentProgress(0, 10)).toEqual({ percent: 100, over: true });
+  });
+});
+
+describe("homeShortcuts", () => {
+  it("offers each role only what it may do", () => {
+    const all = ["newJob", "newEstimate", "clock", "payment", "expense", "photo"];
+    expect(Object.fromEntries(APP_ROLES.map((role) => [role, homeShortcuts(role).map((s) => s.id)]))).toMatchObject({
+      owner: all,
+      admin: all,
+      pm: ["clock", "expense", "photo"],
+      accounting: ["clock", "payment", "expense"],
+      field: ["clock", "photo"],
     });
   });
 });

@@ -4,7 +4,7 @@ import ptBR from "../../messages/pt-BR.json";
 
 const NAMESPACES = [
   "common", "nav", "auth", "settings", "contacts", "jobs", "catalog", "estimates",
-  "proposals", "changeOrders", "invoices", "expenses", "costing", "dailyLogs", "documents", "schedule", "time", "waivers", "myWeek", "purchasing", "bills", "reports", "dashboard",
+  "proposals", "changeOrders", "invoices", "expenses", "costing", "dailyLogs", "documents", "schedule", "time", "waivers", "myWeek", "purchasing", "bills", "reports", "dashboard", "home",
 ];
 
 function leaves(value: unknown, path = ""): [string, unknown][] {

@@ -335,6 +335,12 @@
       "noteTooLong": "The note is too long.",
       "generic": "Something went wrong. Try again.",
       "forbidden": "You do not have permission to do this."
+    },
+    "pick": {
+      "estimate": "Choose the job for the estimate.",
+      "invoices": "Choose the job to record the payment.",
+      "expenses": "Choose the job for the expense.",
+      "logs": "Choose the job for the photo."
     }
   },
   "catalog": {
@@ -1344,6 +1350,67 @@
       "noToday": "Nothing for today.",
       "noWeek": "Nothing else this week.",
       "allTasks": "See my week"
+    },
+    "title": "Dashboard",
+    "subtitle": "How the company is doing",
+    "kpi": {
+      "profit": "Profit so far",
+      "profitPlanned": "Planned",
+      "plannedCost": "Planned cost",
+      "spentCost": "Spent",
+      "lateTasks": "Late tasks",
+      "onClock": "On the clock",
+      "activeJobs": "{count, plural, one {# active job} other {# active jobs}}"
+    },
+    "charts": {
+      "collected": "Received per month",
+      "noCollected": "No payment received in the last 6 months.",
+      "costs": "Planned cost vs spent",
+      "month": "Month",
+      "amount": "Received",
+      "openJobs": "See jobs"
+    },
+    "jobs": {
+      "title": "Active jobs",
+      "used": "{percent}% of planned cost spent",
+      "over": "Over planned cost"
     }
+  },
+  "home": {
+    "title": "Home",
+    "slogan": "Rise Above the Surface",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "greetingName": "{greeting}, {name}",
+    "shortcutsTitle": "Quick actions",
+    "shortcuts": {
+      "newJob": "New job",
+      "newEstimate": "New estimate",
+      "clock": "Clock in / out",
+      "payment": "Record payment",
+      "expense": "New expense",
+      "photo": "Site photo"
+    },
+    "today": {
+      "title": "Today",
+      "tasks": "Tasks for today",
+      "noTasks": "No tasks for today.",
+      "onClock": "On the clock",
+      "noOnClock": "Nobody is on the clock.",
+      "bills": "Bills coming due",
+      "noBills": "No bill due in the next 7 days.",
+      "late": "Late",
+      "due": "Due {date}",
+      "since": "Since {time}"
+    },
+    "empty": {
+      "title": "Start your first job",
+      "text": "Jobs bring estimates, tasks, costs and invoices together.",
+      "action": "Create first job"
+    },
+    "seeDashboard": "See numbers and charts"
   }
 }

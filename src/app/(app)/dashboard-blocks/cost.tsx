@@ -1,40 +1,38 @@
-import Link from "next/link";
+import { CalendarX, ClipboardCheck, Clock, FileClock, HardHat, PackageCheck, Timer, Wallet } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { loadCost } from "@/lib/dashboard/data";
 import { formatDate, formatTime, formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
+import { Kpi, KpiGrid } from "./kpi";
 import { Block, LinkList } from "./parts";
 
-export async function CostBlock({ cost, timeZone }: { cost: Awaited<ReturnType<typeof loadCost>>; timeZone: string }) {
+type Cost = Awaited<ReturnType<typeof loadCost>>;
+
+/** The project manager's big numbers: cost, never sale or profit. */
+export async function CostKpis({ cost }: { cost: Cost }) {
+  const t = await getTranslations("dashboard");
+  const locale = parseLocale(await getLocale());
+  const total = (key: "budgetCostCents" | "actualCostCents") => formatUSD(cost.jobs.reduce((sum, job) => sum + job.report[key], 0), locale);
+
+  return (
+    <KpiGrid label={t("costs.title")}>
+      <Kpi icon={ClipboardCheck} label={t("kpi.plannedCost")} testId="dashboard-total-planned" value={total("budgetCostCents")} />
+      <Kpi icon={Wallet} label={t("kpi.spentCost")} testId="dashboard-total-spent" value={total("actualCostCents")} />
+      <Kpi icon={CalendarX} label={t("kpi.lateTasks")} testId="dashboard-total-late" value={String(cost.lateTasks.length)} alert={cost.lateTasks.length > 0} />
+      <Kpi icon={Timer} label={t("kpi.onClock")} testId="dashboard-total-on-clock" value={String(cost.onClock.length)} />
+    </KpiGrid>
+  );
+}
+
+export async function CostBlock({ cost, timeZone }: { cost: Cost; timeZone: string }) {
   const t = await getTranslations("dashboard");
   const locale = parseLocale(await getLocale());
 
   return (
-    <>
-      <Block title={t("costs.title")} testId="dashboard-costs">
-        {cost.jobs.length === 0 && <p className="text-sm text-muted-foreground">{t("noActiveJobs")}</p>}
-        <ul className="flex flex-col gap-2 tabular-nums">
-          {cost.jobs.map(({ id, name, report }) => (
-            <li key={id} aria-label={name} className="flex flex-col gap-1 rounded-lg border p-3">
-              <Link href={`/jobs/${id}/costing`} className="font-medium break-words underline">
-                {name}
-              </Link>
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                {([["planned", report.budgetCostCents], ["spent", report.actualCostCents]] as const).map(([key, cents]) => (
-                  <div key={key} className="min-w-0">
-                    <dt className="text-muted-foreground">{t(`costs.${key}`)}</dt>
-                    <dd data-testid={`cost-${key}`} className={`break-words ${key === "spent" && cents > report.budgetCostCents ? "font-semibold text-destructive" : ""}`}>
-                      {formatUSD(cents, locale)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      </Block>
-      <Block title={t("lateTasks.title")} testId="dashboard-late-tasks">
+    <div className="grid items-start gap-4 lg:grid-cols-3">
+      <Block title={t("lateTasks.title")} icon={FileClock} testId="dashboard-late-tasks">
         <LinkList
+          icon={HardHat}
           none={t("lateTasks.none")}
           items={cost.lateTasks.map((task) => ({
             id: task.id,
@@ -44,8 +42,9 @@ export async function CostBlock({ cost, timeZone }: { cost: Awaited<ReturnType<t
           }))}
         />
       </Block>
-      <Block title={t("onClock.title")} testId="dashboard-on-clock">
+      <Block title={t("onClock.title")} icon={Clock} testId="dashboard-on-clock">
         <LinkList
+          icon={Clock}
           none={t("onClock.none")}
           items={cost.onClock.map((e) => ({
             id: e.id,
@@ -55,12 +54,13 @@ export async function CostBlock({ cost, timeZone }: { cost: Awaited<ReturnType<t
           }))}
         />
       </Block>
-      <Block title={t("orders.title")} testId="dashboard-orders">
+      <Block title={t("orders.title")} icon={PackageCheck} testId="dashboard-orders">
         <LinkList
+          icon={PackageCheck}
           none={t("orders.none")}
           items={cost.orders.map((o) => ({ id: o.id, href: `/jobs/${o.jobId}/purchase-orders/${o.id}`, title: `${o.number} · ${o.vendor}`, detail: o.job }))}
         />
       </Block>
-    </>
+    </div>
   );
 }

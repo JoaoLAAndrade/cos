@@ -1,62 +1,51 @@
-import Link from "next/link";
+import { ArrowDownToLine, ArrowUpFromLine, Handshake, TrendingUp, Wallet } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { loadMoney, loadProfit } from "@/lib/dashboard/data";
+import type { loadMoney } from "@/lib/dashboard/data";
 import { formatUSD } from "@/lib/format";
 import { parseLocale } from "@/lib/locale";
-import { Block, Figure } from "./parts";
+import { Kpi, KpiGrid } from "./kpi";
 
-export async function MoneyBlock({ money }: { money: Awaited<ReturnType<typeof loadMoney>> }) {
-  const t = await getTranslations("dashboard.money");
-  const locale = parseLocale(await getLocale());
-  const figures = [
-    ["receivable", "receivable", money.receivable.openCents],
-    ["overdue", "overdue", money.receivable.overdueCents],
-    ["payable", "payable", money.payable.approvedUnpaidCents],
-    ["due7", "due7", money.payable.dueIn7DaysCents],
-    ["soldMonth", "sold-month", money.soldMonthCents],
-    ["soldYear", "sold-year", money.soldYearCents],
-    ["collected", "collected", money.collectedCents],
-  ] as const;
-
-  return (
-    <Block title={t("title")}>
-      <dl className="grid grid-cols-2 gap-2 tabular-nums">
-        {figures.map(([key, id, cents]) => (
-          <Figure key={key} label={t(key)} testId={`dashboard-${id}`} value={formatUSD(cents, locale)} alert={key === "overdue" && cents > 0} />
-        ))}
-      </dl>
-    </Block>
-  );
-}
-
-/** Owners and admins only: the caller checks dashboard.profit. */
-export async function ProfitBlock({ jobs }: { jobs: Awaited<ReturnType<typeof loadProfit>> }) {
+/** The big numbers. `profit` is only passed for who may see it (dashboard.profit). */
+export async function MoneyBlock({ money, profit }: { money: Awaited<ReturnType<typeof loadMoney>>; profit?: { currentCents: number; plannedCents: number } }) {
   const t = await getTranslations("dashboard");
   const locale = parseLocale(await getLocale());
+  const usd = (cents: number) => formatUSD(cents, locale);
 
   return (
-    <Block title={t("profit.title")} testId="dashboard-profit">
-      {jobs.length === 0 && <p className="text-sm text-muted-foreground">{t("noActiveJobs")}</p>}
-      <ul className="flex flex-col gap-2 tabular-nums">
-        {jobs.map(({ id, name, report }) => (
-          <li key={id} aria-label={name} className="flex flex-col gap-1 rounded-lg border p-3">
-            <Link href={`/jobs/${id}/costing`} className="font-medium break-words underline">
-              {name}
-            </Link>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
-              {([["planned", report.projectedProfitCents], ["real", report.currentProfitCents]] as const).map(([key, cents]) => (
-                <div key={key} className="min-w-0">
-                  <dt className="text-muted-foreground">{t(`profit.${key}`)}</dt>
-                  <dd data-testid={`profit-${key}`} className={`break-words ${cents < 0 ? "font-semibold text-destructive" : ""}`}>
-                    {formatUSD(cents, locale)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </li>
-        ))}
-      </ul>
-      {jobs.length > 0 && <p className="text-sm text-muted-foreground">{t("profit.hint")}</p>}
-    </Block>
+    <KpiGrid label={t("money.title")}>
+      <Kpi
+        icon={ArrowDownToLine}
+        label={t("money.receivable")}
+        testId="dashboard-receivable"
+        value={usd(money.receivable.openCents)}
+        note={{ label: t("money.overdue"), testId: "dashboard-overdue", value: usd(money.receivable.overdueCents), alert: money.receivable.overdueCents > 0 }}
+      />
+      <Kpi
+        icon={ArrowUpFromLine}
+        label={t("money.payable")}
+        testId="dashboard-payable"
+        value={usd(money.payable.approvedUnpaidCents)}
+        note={{ label: t("money.due7"), testId: "dashboard-due7", value: usd(money.payable.dueIn7DaysCents) }}
+      />
+      <Kpi
+        icon={Handshake}
+        label={t("money.soldMonth")}
+        testId="dashboard-sold-month"
+        value={usd(money.soldMonthCents)}
+        note={{ label: t("money.soldYear"), testId: "dashboard-sold-year", value: usd(money.soldYearCents) }}
+      />
+      <Kpi icon={Wallet} label={t("money.collected")} testId="dashboard-collected" value={usd(money.collectedCents)} />
+      {profit && (
+        <Kpi
+          highlight
+          icon={TrendingUp}
+          label={t("kpi.profit")}
+          testId="dashboard-profit-total"
+          value={usd(profit.currentCents)}
+          alert={profit.currentCents < 0}
+          note={{ label: t("kpi.profitPlanned"), testId: "dashboard-profit-planned-total", value: usd(profit.plannedCents) }}
+        />
+      )}
+    </KpiGrid>
   );
 }

@@ -6,7 +6,9 @@ import { isOverdue } from "@/lib/schedule/tasks";
 import { all } from "@/lib/supabase/all";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isForgotten } from "@/lib/time/entries";
-import { ACTIVE_JOB_STATUSES, collectedLast30, complianceItems, jobReports, payables, receivables, soldInPeriod } from "./metrics";
+import {
+  ACTIVE_JOB_STATUSES, billsDueSoon, collectedByMonth, collectedLast30, complianceItems, jobReports, payables, receivables, soldInPeriod, todayAndWeek,
+} from "./metrics";
 
 const daysBefore = (date: string, days: number) => new Date(Date.parse(date) - days * 86_400_000).toISOString().slice(0, 10);
 
@@ -24,7 +26,7 @@ export async function loadMoney(orgId: string, today: string) {
     ),
     all("payments", (from, to) =>
       supabase.from("payments").select("amount_cents, paid_on")
-        .eq("organization_id", orgId).gte("paid_on", daysBefore(today, 31)).order("id").range(from, to),
+        .eq("organization_id", orgId).gte("paid_on", daysBefore(today, 190)).order("id").range(from, to),
     ),
     // From the first of January in UTC, which is never after New York's.
     all("budgets", (from, to) =>
@@ -32,13 +34,15 @@ export async function loadMoney(orgId: string, today: string) {
         .eq("organization_id", orgId).gte("created_at", `${today.slice(0, 4)}-01-01`).order("id").range(from, to),
     ),
   ]);
+  const received = payments.map((p) => ({ amountCents: p.amount_cents, paidOn: p.paid_on }));
   const sold = budgets.map((b) => ({ createdAt: b.created_at, contractTotalCents: b.contract_total_cents }));
   return {
     receivable: receivables(invoices.map((i) => ({ status: i.status, totalCents: i.total_cents, paidCents: i.paid_cents, dueOn: i.due_date })), today),
     payable: payables(bills.map((b) => ({ status: b.status, amountCents: b.amount_cents, paidCents: b.paid_cents, dueOn: b.due_on })), today),
     soldMonthCents: soldInPeriod(sold, `${today.slice(0, 7)}-01`, today),
     soldYearCents: soldInPeriod(sold, `${today.slice(0, 4)}-01-01`, today),
-    collectedCents: collectedLast30(payments.map((p) => ({ amountCents: p.amount_cents, paidOn: p.paid_on })), today),
+    collectedCents: collectedLast30(received, today),
+    byMonth: collectedByMonth(received, today),
   };
 }
 
@@ -93,7 +97,7 @@ export async function loadProfit(orgId: string) {
 }
 
 /** Planned cost against spent, never a price: the database function returns none. Needs costing.cost. */
-async function loadJobCosts(orgId: string) {
+export async function loadJobCosts(orgId: string) {
   const supabase = await createServerSupabase();
   const [jobs, spent] = await Promise.all([activeJobs(orgId), spending(orgId)]);
   const budgets = await Promise.all(
@@ -194,4 +198,49 @@ export async function loadAlerts({ orgId, role }: Membership, today: string, for
     { kind: "forgot", entries: (clock?.forgot ?? []).map((e) => ({ id: e.id, label: `${e.name} · ${e.job}`, since: e.clockInAt, href: "/time/report" })) },
   );
   return alerts.filter((alert) => alert.entries.length > 0);
+}
+
+export async function loadFirstName(userId: string) {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+  if (error) throw new Error(`profile unavailable: ${error.message}`);
+  return data.full_name?.trim().split(/\s+/)[0] ?? "";
+}
+
+export async function hasJobs(orgId: string) {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("jobs").select("id").eq("organization_id", orgId).limit(1);
+  if (error) throw new Error(`jobs unavailable: ${error.message}`);
+  return data.length > 0;
+}
+
+/** The home screen's "Today": open tasks, who is working and bills coming due, as far as the role may know. */
+export async function loadToday({ orgId, role }: Membership, today: string, formerMember: string) {
+  const supabase = await createServerSupabase();
+  const [tasks, clock, bills] = await Promise.all([
+    all("tasks", (from, to) =>
+      supabase.from("tasks").select("id, job_id, title, status, start_on, due_on, jobs(name)")
+        .eq("organization_id", orgId).neq("status", "done").or(`start_on.lte.${today},due_on.lte.${today}`)
+        .order("due_on").order("id").range(from, to),
+    ),
+    can(role, "time.readAll") ? openEntries(orgId, formerMember) : null,
+    can(role, "bills.read")
+      ? all("bills", (from, to) =>
+          supabase.from("bills").select("id, status, amount_cents, paid_cents, due_on, contacts(name)")
+            .eq("organization_id", orgId).in("status", ["approved", "partially_paid"]).lte("due_on", daysBefore(today, -7))
+            .order("due_on").order("id").range(from, to),
+        )
+      : null,
+  ]);
+  const rows = tasks.map((t) => ({ id: t.id, jobId: t.job_id, title: t.title, job: t.jobs?.name ?? "", status: t.status, startOn: t.start_on, dueOn: t.due_on }));
+  return {
+    tasks: todayAndWeek(rows, today).today.map((t) => ({ ...t, late: isOverdue({ status: t.status, dueOn: t.dueOn }, today) })),
+    onClock: clock?.working ?? null,
+    bills:
+      bills &&
+      billsDueSoon(
+        bills.map((b) => ({ id: b.id, vendor: b.contacts?.name ?? "", status: b.status, amountCents: b.amount_cents, paidCents: b.paid_cents, dueOn: b.due_on })),
+        today,
+      ),
+  };
 }

@@ -109,3 +109,46 @@ export function dashboardBlocks(role: AppRole): DashboardBlock[] {
   if (can(role, "dashboard.money")) return can(role, "dashboard.profit") ? ["alerts", "money", "profit"] : ["alerts", "money"];
   return can(role, "costing.cost") ? ["alerts", "cost"] : ["field"];
 }
+
+/** Money received in each of the last `months` months, up to today. Oldest first. */
+export function collectedByMonth(payments: { paidOn: string; amountCents: Cents }[], today: string, months = 6) {
+  const [year, month] = today.split("-").map(Number);
+  return Array.from({ length: months }, (_, i) => {
+    const key = new Date(Date.UTC(year, month - months + i, 1)).toISOString().slice(0, 7);
+    return { month: key, cents: sum(payments.filter((p) => p.paidOn.startsWith(key) && p.paidOn <= today), (p) => p.amountCents) };
+  });
+}
+
+/** Approved bills still owed that are late or due within 7 days. */
+export function billsDueSoon<T extends { status: BillStatus; amountCents: Cents; paidCents: Cents; dueOn: string | null }>(bills: T[], today: string) {
+  const last = new Date(Date.parse(today) + 7 * 86_400_000).toISOString().slice(0, 10);
+  return bills
+    .filter((b) => billMatches(b, "topay", today) && b.dueOn !== null && b.dueOn <= last)
+    .map((b) => ({ ...b, balanceCents: b.amountCents - b.paidCents, late: b.dueOn! < today }));
+}
+
+export function dayPart(now: Date, timeZone: string): "morning" | "afternoon" | "evening" {
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+}
+
+/** How much of the planned cost is spent, as a bar that never leaves 0–100. */
+export function spentProgress(plannedCents: Cents, spentCents: Cents): { percent: number; over: boolean } {
+  const over = spentCents > plannedCents;
+  if (plannedCents <= 0) return { percent: over ? 100 : 0, over };
+  return { percent: Math.min(100, Math.max(0, Math.round((spentCents / plannedCents) * 100))), over };
+}
+
+// `?next=` makes the job list open that screen of the chosen job.
+const SHORTCUTS = [
+  { id: "newJob", href: "/jobs/new", capability: "jobs.write" },
+  { id: "newEstimate", href: "/jobs?next=estimate", capability: "sales.write" },
+  { id: "clock", href: "/time", capability: "time.own" },
+  { id: "payment", href: "/jobs?next=invoices", capability: "payments.write" },
+  { id: "expense", href: "/jobs?next=expenses", capability: "expenses.write" },
+  { id: "photo", href: "/jobs?next=logs", capability: "logs.write" },
+] as const;
+
+export function homeShortcuts(role: AppRole) {
+  return SHORTCUTS.filter((s) => can(role, s.capability));
+}

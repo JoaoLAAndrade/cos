@@ -335,6 +335,12 @@
       "noteTooLong": "A nota está longa demais.",
       "generic": "Algo deu errado. Tente de novo.",
       "forbidden": "Você não tem permissão para fazer isso."
+    },
+    "pick": {
+      "estimate": "Escolha a obra do orçamento.",
+      "invoices": "Escolha a obra para registrar o pagamento.",
+      "expenses": "Escolha a obra da despesa.",
+      "logs": "Escolha a obra da foto."
     }
   },
   "catalog": {
@@ -1344,6 +1350,67 @@
       "noToday": "Nada para hoje.",
       "noWeek": "Mais nada nesta semana.",
       "allTasks": "Ver minha semana"
+    },
+    "title": "Painel",
+    "subtitle": "Como a empresa está",
+    "kpi": {
+      "profit": "Lucro até agora",
+      "profitPlanned": "Previsto",
+      "plannedCost": "Custo previsto",
+      "spentCost": "Gasto",
+      "lateTasks": "Tarefas atrasadas",
+      "onClock": "No ponto",
+      "activeJobs": "{count, plural, one {# obra ativa} other {# obras ativas}}"
+    },
+    "charts": {
+      "collected": "Recebido por mês",
+      "noCollected": "Nenhum pagamento recebido nos últimos 6 meses.",
+      "costs": "Custo previsto x gasto",
+      "month": "Mês",
+      "amount": "Recebido",
+      "openJobs": "Ver obras"
+    },
+    "jobs": {
+      "title": "Obras ativas",
+      "used": "{percent}% do custo previsto gasto",
+      "over": "Acima do custo previsto"
     }
+  },
+  "home": {
+    "title": "Início",
+    "slogan": "Rise Above the Surface",
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "greetingName": "{greeting}, {name}",
+    "shortcutsTitle": "Atalhos",
+    "shortcuts": {
+      "newJob": "Nova obra",
+      "newEstimate": "Novo orçamento",
+      "clock": "Bater ponto",
+      "payment": "Registrar pagamento",
+      "expense": "Nova despesa",
+      "photo": "Foto da obra"
+    },
+    "today": {
+      "title": "Hoje",
+      "tasks": "Tarefas do dia",
+      "noTasks": "Nenhuma tarefa para hoje.",
+      "onClock": "No ponto agora",
+      "noOnClock": "Ninguém está no ponto.",
+      "bills": "Contas vencendo",
+      "noBills": "Nenhuma conta vence nos próximos 7 dias.",
+      "late": "Atrasada",
+      "due": "Vence {date}",
+      "since": "Desde {time}"
+    },
+    "empty": {
+      "title": "Comece sua primeira obra",
+      "text": "A obra reúne orçamento, tarefas, custos e faturas.",
+      "action": "Criar primeira obra"
+    },
+    "seeDashboard": "Ver números e gráficos"
   }
 }
