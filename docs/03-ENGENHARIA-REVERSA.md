@@ -100,7 +100,7 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 
 ## 5. Fases
 
-**Status (03/12/2026): Fase 1 concluída.** Detalhes e pendências antes do uso real: `docs/STATUS.md`.
+**Status (03/12/2026): Fases 1 e 2 concluídas.** Detalhes e pendências antes do uso real: `docs/STATUS.md`.
 
 | Fase | Entrega | Resultado para você |
 |---|---|---|
@@ -110,7 +110,11 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | **3 — Cliente** | Portal do cliente, selections, pagamento online (Stripe — autorização), warranty, mensagens, forms | Experiência premium |
 | **4 — SaaS** | Cobrança de assinantes, onboarding, QuickBooks, AIA, RFIs/submittals/punch list, IA | Vender para outras empresas |
 
-### Backlog da Fase 2 (auditoria de 03/12/2026 — `docs/reviews/2026-12-03-auditoria-fase-1.md`)
+### Backlog atual
+
+Aberto: ver "Backlog" em `docs/STATUS.md` (auditoria da Fase 2: `docs/reviews/2026-12-04-auditoria-fase-2.md`).
+
+### Backlog da Fase 1, resolvido na Fase 2 (auditoria `docs/reviews/2026-12-03-auditoria-fase-1.md`)
 
 - **Matriz de papéis (ALTO-1):** hoje só owner/admin podem ser atribuídos. Antes de liberar pm/field/accounting: criar a matriz, trocar `is_member` por `has_role(...)` nas policies de escrita (finanças, catálogo, jobs, estimates) e no RPC `create_final_invoice`, e espelhar a mesma regra nas actions.
 - **BAIXO-1:** link público de fatura nunca expira → dar validade (ex.: 90 dias após pagamento total) e botão "Revogar link".
@@ -139,6 +143,13 @@ Toda tabela tem `organization_id` (qual empresa é dona) + regra de segurança R
 | D14 | Estimate: a % de perda (waste) vale por padrão só para MATERIAL; mão de obra (labor), sub e demais usam a área real, sem perda (cômodo de 300 sq ft + 5% → material sobre 315, labor sobre 300). Cada linha pode ser mudada à mão | ✅ tomada (coordenador, 02/12) |
 | D15 | Fotos (Daily Logs e recibo de Despesas): dois botões lado a lado, "Tirar foto" (abre a câmera) e "Escolher foto" (galeria; no daily log aceita várias, no recibo aceita PDF) | ✅ tomada (Joao, 03/12) |
 | D16 | Home bonita + Dashboard visual (Task 23b da Fase 2), pedido do Joao em 03/12 | ✅ tomada |
+| D17 | Ponto só para controle de horas e dias; sem custo de mão de obra | ✅ tomada (Joao, 03/12) |
+| D18 | GPS gravado só na entrada e na saída; nunca bloqueia o ponto | ✅ tomada (Joao, 03/12) |
+| D19 | Portal do sub/fornecedor por link de contato, 30 dias, revogável, sem senha | ✅ tomada (Joao, 03/12) |
+| D20 | Lien waivers da Geórgia nos dois sentidos, texto de O.C.G.A. § 44-14-366 (versão 2021) | ✅ tomada (Joao, 03/12) |
+| D21 | Sub sem W-9 aceito ou sem COI de responsabilidade geral válido não é pago; 1099 = só relatório | ✅ tomada (Joao, 03/12) |
+| D22 | Matriz de 5 papéis da spec da Fase 2 §6 (lá chamada D16) | ✅ tomada |
+| D23 | Pagamento a sub não tem data futura e exige documentos válidos no dia do registro, sem exceção nem para owner | ✅ tomada (coordenador, 03/12 — Joao pode mudar) |
 
 ## 7. Primeiro prompt para o Claude Code (copiar e colar)
 
