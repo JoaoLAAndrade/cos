@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Field } from "@/components/form-fields";
 import { PhotoPicker } from "@/components/photo-picker";
 import { SettingsForm } from "@/components/settings-form";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { UploadError, uploadJobFile } from "@/lib/files/upload";
 import { parseDailyLog } from "@/lib/validation/daily-log";
-import { createDailyLog, deleteDailyLog, updateDailyLog } from "./actions";
+import { createDailyLog, deleteDailyLog, deletePhoto, updateDailyLog } from "./actions";
 
 type Log = { id: string; logDate: string; body: string };
 type Props = { orgId: string; jobId: string; today: string; log?: Log };
@@ -74,6 +75,19 @@ export function LogForm({ orgId, jobId, today, log }: Props) {
         </>
       )}
     </SettingsForm>
+  );
+}
+
+export function DeletePhotoButton({ id, number }: { id: string; number: number }) {
+  const t = useTranslations("dailyLogs");
+  return (
+    <ConfirmDelete
+      label={t("deletePhoto", { number })}
+      title={t("deletePhotoTitle", { number })}
+      description={t("deletePhotoText")}
+      action={() => deletePhoto(id)}
+      errors="dailyLogs.errors"
+    />
   );
 }
 

@@ -73,3 +73,27 @@ export async function deleteDailyLog(logId: string): Promise<ActionResult> {
   revalidatePath("/jobs", "layout");
   return { ok: true };
 }
+
+export async function deletePhoto(fileId: string): Promise<ActionResult> {
+  const membership = await getMembership();
+  const denied = assertCapability(membership, "logs.write");
+  if (denied) return denied;
+  const { orgId } = membership;
+  if (!isUuid(fileId)) return failed("invalidInput");
+  const supabase = await createServerSupabase();
+  // Row level security lets only an owner, an admin or whoever sent the photo remove it.
+  // The record goes first: storage keeps an object while a record points at it.
+  const { data, error } = await supabase
+    .from("files")
+    .delete()
+    .eq("organization_id", orgId)
+    .eq("id", fileId)
+    .not("daily_log_id", "is", null)
+    .select("storage_path");
+  if (error) return failed("generic");
+  if (!data.length) return failed("forbidden");
+  const removed = await supabase.storage.from(JOB_FILES).remove([data[0].storage_path]);
+  if (removed.error) console.error(`stored file left behind: ${removed.error.message}`);
+  revalidatePath("/jobs", "layout");
+  return { ok: true };
+}

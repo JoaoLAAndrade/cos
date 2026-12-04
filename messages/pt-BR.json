@@ -748,7 +748,10 @@
       "uploadFailed": "Não foi possível enviar a foto. Tente de novo.",
       "forbidden": "Só o autor, um dono ou um administrador pode fazer isso.",
       "generic": "Algo deu errado. Tente de novo."
-    }
+    },
+    "deletePhoto": "Apagar foto {number}",
+    "deletePhotoTitle": "Apagar a foto {number}?",
+    "deletePhotoText": "A foto é removida para todos. Não dá para desfazer."
   },
   "documents": {
     "depositLine": "Sinal",

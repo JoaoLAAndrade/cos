@@ -91,6 +91,19 @@ test("daily logs with photos on a phone, in date order", async ({ page }) => {
   await demolition.getByRole("button", { name: l.saveChanges }).click();
   await expect(page.getByRole("listitem", { name: "Demolition finished" })).toBeVisible();
 
+  // One photo leaves, record and stored object, after being asked.
+  const number = { number: 2 };
+  const text = (message: string) => message.replace("{number}", String(number.number));
+  await entry.getByRole("button", { name: text(l.deletePhoto) }).click();
+  const ask = page.getByRole("alertdialog", { name: text(l.deletePhotoTitle) });
+  await ask.getByRole("button", { name: ptBR.common.cancel }).click();
+  await expect(thumbs).toHaveCount(2);
+  await entry.getByRole("button", { name: text(l.deletePhoto) }).click();
+  await ask.getByRole("button", { name: ptBR.common.confirmDelete }).click();
+  await expect(thumbs).toHaveCount(1);
+  await expect.poll(async () => (await admin.storage.from("job-files").list(`${org}/${jobId}`)).data?.length).toBe(1);
+  expect((await admin.from("files").select("id").eq("organization_id", org)).data).toHaveLength(1);
+
   // Deleting a log also removes its photos.
   await entry.getByRole("button", { name: l.delete }).click();
   await expect(entry).toHaveCount(0);

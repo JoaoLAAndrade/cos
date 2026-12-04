@@ -748,7 +748,10 @@
       "uploadFailed": "The photo could not be uploaded. Try again.",
       "forbidden": "Only the author, an owner or an admin can do this.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "deletePhoto": "Delete photo {number}",
+    "deletePhotoTitle": "Delete photo {number}?",
+    "deletePhotoText": "The photo is removed for everyone. This cannot be undone."
   },
   "documents": {
     "depositLine": "Deposit",

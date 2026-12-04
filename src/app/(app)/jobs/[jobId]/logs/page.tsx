@@ -23,7 +23,7 @@ export default async function DailyLogsPage({ params }: PageProps<"/jobs/[jobId]
     supabase.from("organizations").select("timezone").eq("id", orgId).single(),
     supabase.from("daily_logs").select("*").eq("organization_id", orgId).eq("job_id", job.id)
       .order("log_date", { ascending: false }).order("created_at", { ascending: false }),
-    supabase.from("files").select("id, daily_log_id, storage_path").eq("organization_id", orgId).eq("job_id", job.id)
+    supabase.from("files").select("id, daily_log_id, storage_path, uploaded_by").eq("organization_id", orgId).eq("job_id", job.id)
       .not("daily_log_id", "is", null).order("created_at").order("id"),
     supabase.rpc("member_names", { p_org: orgId }),
   ]);
@@ -59,7 +59,14 @@ export default async function DailyLogsPage({ params }: PageProps<"/jobs/[jobId]
                 {[date, log.author_id && nameById.get(log.author_id)].filter(Boolean).join(" · ")}
               </p>
               <p className="break-words whitespace-pre-wrap">{log.body}</p>
-              <PhotoGrid photos={photos.flatMap((p) => (p.daily_log_id === log.id && p.url ? [{ id: p.id, url: p.url }] : []))} />
+              <PhotoGrid
+                photos={photos.flatMap((p) =>
+                  p.daily_log_id === log.id && p.url
+                    ? // Same rule as the files_delete policy.
+                      [{ id: p.id, url: p.url, canDelete: canManageCompany(role) || (writes && p.uploaded_by === userId) }]
+                    : [],
+                )}
+              />
               {canChange && (
                 <>
                   <details>
