@@ -1288,5 +1288,62 @@
       "corpExempt": "Corporation: generally exempt, confirm with your accountant",
       "noAddress": "No address"
     }
+  },
+  "dashboard": {
+    "money": {
+      "title": "Money",
+      "receivable": "To receive",
+      "overdue": "Overdue",
+      "payable": "To pay (approved bills)",
+      "due7": "Due in 7 days",
+      "soldMonth": "Sold this month",
+      "soldYear": "Sold this year",
+      "collected": "Received in the last 30 days"
+    },
+    "profit": {
+      "title": "Profit on active jobs",
+      "planned": "Planned",
+      "real": "So far",
+      "hint": "So far = money received minus money spent."
+    },
+    "costs": {
+      "title": "Active jobs: cost",
+      "planned": "Planned cost",
+      "spent": "Spent"
+    },
+    "noActiveJobs": "No sold or in-progress jobs.",
+    "lateTasks": {
+      "title": "Late tasks",
+      "none": "No late tasks.",
+      "due": "Due {date}"
+    },
+    "onClock": {
+      "title": "On the clock now",
+      "none": "Nobody is on the clock.",
+      "since": "Since {time}"
+    },
+    "orders": {
+      "title": "Orders waiting for acceptance",
+      "none": "No order is waiting."
+    },
+    "alerts": {
+      "title": "Needs attention",
+      "none": "Nothing needs attention.",
+      "coi_expired": "Insurance (COI) expired or missing",
+      "coi_expiring": "Insurance (COI) expiring within 30 days",
+      "w9_missing": "Subs without W-9",
+      "pending_review": "Documents waiting for review",
+      "bills_waiting": "Bills waiting for approval",
+      "waivers_pending": "Lien waivers pending",
+      "forgot": "Forgot to clock out",
+      "since": "since {date}"
+    },
+    "field": {
+      "today": "My tasks today",
+      "week": "Rest of the week",
+      "noToday": "Nothing for today.",
+      "noWeek": "Nothing else this week.",
+      "allTasks": "See my week"
+    }
   }
 }

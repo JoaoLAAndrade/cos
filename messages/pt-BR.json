@@ -1288,5 +1288,62 @@
       "corpExempt": "Corporação: geralmente isenta, confirme com o contador",
       "noAddress": "Sem endereço"
     }
+  },
+  "dashboard": {
+    "money": {
+      "title": "Dinheiro",
+      "receivable": "A receber",
+      "overdue": "Vencido",
+      "payable": "A pagar (contas aprovadas)",
+      "due7": "Vence em 7 dias",
+      "soldMonth": "Vendido no mês",
+      "soldYear": "Vendido no ano",
+      "collected": "Recebido nos últimos 30 dias"
+    },
+    "profit": {
+      "title": "Lucro das obras ativas",
+      "planned": "Previsto",
+      "real": "Até agora",
+      "hint": "Até agora = dinheiro recebido menos dinheiro gasto."
+    },
+    "costs": {
+      "title": "Obras ativas: custo",
+      "planned": "Custo orçado",
+      "spent": "Gasto"
+    },
+    "noActiveJobs": "Nenhuma obra vendida ou em andamento.",
+    "lateTasks": {
+      "title": "Tarefas atrasadas",
+      "none": "Nenhuma tarefa atrasada.",
+      "due": "Prazo {date}"
+    },
+    "onClock": {
+      "title": "No ponto agora",
+      "none": "Ninguém está no ponto.",
+      "since": "Desde {time}"
+    },
+    "orders": {
+      "title": "Pedidos esperando aceite",
+      "none": "Nenhum pedido esperando."
+    },
+    "alerts": {
+      "title": "Precisa de atenção",
+      "none": "Nada pendente.",
+      "coi_expired": "Seguro (COI) vencido ou faltando",
+      "coi_expiring": "Seguro (COI) vencendo em até 30 dias",
+      "w9_missing": "Subs sem W-9",
+      "pending_review": "Documentos esperando revisão",
+      "bills_waiting": "Contas esperando aprovação",
+      "waivers_pending": "Lien waivers pendentes",
+      "forgot": "Esqueceu de sair",
+      "since": "desde {date}"
+    },
+    "field": {
+      "today": "Minhas tarefas de hoje",
+      "week": "Resto da semana",
+      "noToday": "Nada para hoje.",
+      "noWeek": "Mais nada nesta semana.",
+      "allTasks": "Ver minha semana"
+    }
   }
 }

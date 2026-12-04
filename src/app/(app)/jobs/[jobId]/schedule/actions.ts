@@ -15,6 +15,7 @@ const ERROR_BY_FIELD: Record<string, string> = { title: "titleRequired", startOn
 function revalidate() {
   revalidatePath("/jobs", "layout");
   revalidatePath("/my-week");
+  revalidatePath("/");
 }
 
 /** Creates a task on the job, or changes `taskId`. */

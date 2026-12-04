@@ -1,20 +1,8 @@
 import "server-only";
 import { todayIn } from "@/lib/proposals/rules";
+import { all } from "@/lib/supabase/all";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { build1099Report } from "./report-1099";
-
-const PAGE = 1000;
-
-/** The API answers at most a page at a time: a total from a truncated list would be wrong. */
-async function all<T>(what: string, page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1);
-    if (error) throw new Error(`${what} unavailable: ${error.message}`);
-    rows.push(...data!);
-    if (data!.length < PAGE) return rows;
-  }
-}
 
 /** The 1099-NEC report of a year, read as the user. Without a valid year: the current one in New York. */
 export async function load1099Report(orgId: string, requested: unknown) {

@@ -17,6 +17,11 @@ function rpcLocation(input: ClockLocation) {
 }
 
 /** Starts the clock of whoever is asking. The time is the database's, never the phone's. */
+function revalidate() {
+  revalidatePath("/time", "layout");
+  revalidatePath("/");
+}
+
 export async function clockIn(jobId: string, loc: ClockLocation): Promise<ActionResult> {
   const membership = await getMembership();
   const denied = assertCapability(membership, "time.own");
@@ -28,7 +33,7 @@ export async function clockIn(jobId: string, loc: ClockLocation): Promise<Action
   if (!job.data) return failed("jobRequired");
   const { error } = await supabase.rpc("clock_in", { p_job: jobId, ...rpcLocation(loc) });
   // Also after a refusal: an old screen catches up.
-  revalidatePath("/time", "layout");
+  revalidate();
   // 23505: one open entry per person, so a second tap or a second phone changes nothing.
   if (error) return failed(error.code === "23505" ? "alreadyIn" : "generic");
   return { ok: true };
@@ -40,7 +45,7 @@ export async function clockOut(loc: ClockLocation): Promise<ActionResult> {
   if (denied) return denied;
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc("clock_out", rpcLocation(loc));
-  revalidatePath("/time", "layout");
+  revalidate();
   // P0002: nothing was open.
   if (error) return failed(error.code === "P0002" ? "notIn" : "generic");
   return { ok: true };
@@ -74,6 +79,6 @@ export async function editEntry(id: string, input: EditEntryInput): Promise<Acti
   if (Math.max(Date.parse(newIn), newOut ? Date.parse(newOut) : 0) > Date.now()) return failed("futureTime");
   const { error } = await supabase.rpc("edit_time_entry", { p_id: id, p_in: newIn, p_out: newOut as string, p_reason: reason });
   if (error) return failed(error.code === "23514" ? "invalidTimes" : "generic");
-  revalidatePath("/time", "layout");
+  revalidate();
   return { ok: true };
 }
